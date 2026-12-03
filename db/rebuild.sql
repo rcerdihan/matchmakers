@@ -19,3 +19,10 @@ CREATE SCHEMA public;
 \echo '== tables'
 SELECT count(*) AS tables FROM information_schema.tables
  WHERE table_schema = 'public' AND table_type = 'BASE TABLE';
+
+-- Optional seed data: add  -v with_seed=1  to the command above.
+-- db/seed/seed.sql is produced by  python db/seed/generate_seed.py  (see db/seed/README.md).
+\if :{?with_seed}
+\echo '== seed data'
+\i /db/seed/seed.sql
+\endif

@@ -58,15 +58,18 @@ Important rules are enforced by the database itself, not only by the application
 ---
 
 
-## Getting started *(planned)*
+## Getting started
 
 ```bash
 git clone https://github.com/rcerdihan/matchmakers.git
 cd matchmakers
-docker compose up -d          # starts PostgreSQL
-# one command will create the schema and load seed data (to be added in Milestone 3)
-flask --app app run
+docker compose up -d                       # starts PostgreSQL
+python db/seed/generate_seed.py            # writes db/seed/seed.sql (standard library only)
+docker compose exec -T db psql -U mm_owner -d matchmakers -v ON_ERROR_STOP=1 -v with_seed=1 -f /db/rebuild.sql
+flask --app app run                        # (planned)
 ```
+
+`rebuild.sql` drops and recreates the schema; with `-v with_seed=1` it also loads the seed data (2,000 users, 10,000 matches, ≈107,000 participations, ≈30,000 messages). Demo logins: `admin@matchmakers.test` and `demo@matchmakers.test`, password `MatchMakers2026!`. Details: [`db/seed/README.md`](db/seed/README.md).
 
 ---
 

@@ -1,0 +1,9 @@
+# generated seed data (rebuild with: python db/seed/generate_seed.py)
+db/seed/seed.sql
+# raw Overpass download (the cleaned istanbul_venues.json is committed)
+db/seed/data/osm_raw.json
+
+__pycache__/
+*.pyc
+.venv/
+.env

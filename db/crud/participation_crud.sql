@@ -1,0 +1,201 @@
+-- =====================================================================
+--  Raw SQL CRUD - Participation & skills (Yusuf Cavus)
+--  Tables: player_sports (FR-15), match_participants (FR-16, FR-17, FR-28)
+--
+--  Every statement uses named placeholders (%(name)s) exactly as psycopg
+--  binds them from Flask (NFR-03): user input is never concatenated.
+--  Ownership is enforced inside the SQL (WHERE user_id = %(user_id)s),
+--  so changing an id in a URL cannot touch another player's rows (NFR-02).
+--
+--  Demo: runs every statement through psycopg as mm_app, then rolls back:
+--    python db/crud/participation_crud_demo.py
+-- =====================================================================
+
+
+-- =====================================================================
+--  A. player_sports - full CRUD (FR-15)
+-- =====================================================================
+
+-- @C-PS-1  CREATE: a player adds a sport with level, optional preferred
+--          position and "looking for a team" flag.
+--          PK (user_id, sport_id) rejects a second entry for the same sport;
+--          ps_skill_chk rejects levels outside 1-5 and the composite FK
+--          (sport_id, preferred_position_id) rejects a position of another
+--          sport (BR-06).
+INSERT INTO player_sports (user_id, sport_id, skill_level, preferred_position_id, looking_for_team)
+VALUES (%(user_id)s, %(sport_id)s, %(skill_level)s, %(position_id)s, %(looking_for_team)s)
+RETURNING user_id, sport_id, skill_level, preferred_position_id, looking_for_team, created_at;
+
+-- @R-PS-1  READ: "my sports" list with sport and position names.
+SELECT s.sport_id, s.name AS sport, ps.skill_level,
+       p.name AS preferred_position, ps.looking_for_team, ps.created_at
+FROM player_sports ps
+JOIN sports s         ON s.sport_id = ps.sport_id
+LEFT JOIN positions p ON p.position_id = ps.preferred_position_id
+WHERE ps.user_id = %(user_id)s
+ORDER BY s.name;
+
+-- @U-PS-1  UPDATE: the player edits level, preferred position and flag of
+--          one of their own sports. 0 rows -> the sport is not in the profile.
+UPDATE player_sports
+   SET skill_level           = %(skill_level)s,
+       preferred_position_id = %(position_id)s,
+       looking_for_team      = %(looking_for_team)s
+ WHERE user_id  = %(user_id)s
+   AND sport_id = %(sport_id)s
+RETURNING user_id, sport_id, skill_level, preferred_position_id, looking_for_team;
+
+-- @D-PS-1  DELETE: the player removes a sport from their profile.
+--          Refused while the player still has an upcoming confirmed
+--          participation in that sport (otherwise BR-11 would be broken
+--          for a match they are already booked into).
+DELETE FROM player_sports ps
+ WHERE ps.user_id  = %(user_id)s
+   AND ps.sport_id = %(sport_id)s
+   AND NOT EXISTS (
+         SELECT 1
+           FROM match_participants mp
+           JOIN matches m ON m.match_id = mp.match_id
+           JOIN courts  c ON c.court_id = m.court_id
+          WHERE mp.user_id  = ps.user_id
+            AND mp.status   = 'confirmed'
+            AND c.sport_id  = ps.sport_id
+            AND m.status    = 'scheduled'
+            AND m.starts_at > now())
+RETURNING user_id, sport_id;
+
+
+-- =====================================================================
+--  B. match_participants - join / read / guests / leave
+--     (FR-16, FR-28, FR-17; BR-09, BR-10, BR-11, BR-25; NFR-06, NFR-07)
+--
+--  Join and guest changes run in ONE transaction with a fixed lock order:
+--  first the match row (SELECT ... FOR UPDATE), so concurrent requests for
+--  the last spot are serialized; the trigger mp_confirmed_count then keeps
+--  matches.confirmed_count = sum(1 + guest_count) and its CHECK
+--  (confirmed_count <= capacity) rejects any overflow.
+-- =====================================================================
+
+-- @C-MP-1a  JOIN step 1: lock the match row and read what the checks need.
+SELECT m.match_id, m.status, m.starts_at, m.ends_at, m.capacity, m.confirmed_count,
+       m.min_skill, m.max_skill, c.sport_id
+  FROM matches m
+  JOIN courts c ON c.court_id = m.court_id
+ WHERE m.match_id = %(match_id)s
+   FOR UPDATE OF m;
+
+-- @C-MP-1b  JOIN step 2: one statement that inserts the participation only
+--           if every rule of FR-16 / BR-11 holds; it returns 0 rows when a
+--           rule fails (the application then reports which one).
+--           - match is scheduled and in the future
+--           - enough free spots for the player + guests (BR-10, FR-28)
+--           - the player has the match's sport and fits the skill range
+--             (guests use the host's level, FR-28)
+--           - no overlapping confirmed match of the same player (BR-11)
+--           - a chosen position belongs to the match's sport (BR-12)
+--           Re-joining after "left" reactivates the same row; a
+--           "removed" player cannot come back (BR-09).
+INSERT INTO match_participants AS mp (match_id, user_id, status, guest_count, guest_note, position_id)
+SELECT m.match_id, %(user_id)s, 'confirmed', %(guest_count)s, %(guest_note)s, %(position_id)s
+  FROM matches m
+  JOIN courts c         ON c.court_id = m.court_id
+  JOIN player_sports ps ON ps.user_id = %(user_id)s AND ps.sport_id = c.sport_id
+ WHERE m.match_id = %(match_id)s
+   AND m.status   = 'scheduled'
+   AND m.starts_at > now()
+   AND m.capacity - m.confirmed_count >= 1 + %(guest_count)s
+   AND (m.min_skill IS NULL OR ps.skill_level BETWEEN m.min_skill AND m.max_skill)
+   AND (%(position_id)s::int IS NULL OR EXISTS (
+          SELECT 1 FROM positions p
+           WHERE p.position_id = %(position_id)s AND p.sport_id = c.sport_id))
+   AND NOT EXISTS (
+          SELECT 1
+            FROM match_participants o
+            JOIN matches om ON om.match_id = o.match_id
+           WHERE o.user_id  = %(user_id)s
+             AND o.status   = 'confirmed'
+             AND om.status  = 'scheduled'
+             AND om.match_id <> m.match_id
+             AND tstzrange(om.starts_at, om.ends_at, '[)') && tstzrange(m.starts_at, m.ends_at, '[)'))
+ON CONFLICT (match_id, user_id) DO UPDATE
+   SET status      = 'confirmed',
+       guest_count = EXCLUDED.guest_count,
+       guest_note  = EXCLUDED.guest_note,
+       position_id = EXCLUDED.position_id,
+       team_side   = NULL,
+       attended    = NULL,
+       joined_at   = now()
+ WHERE mp.status = 'left'
+RETURNING mp.match_id, mp.user_id, mp.status, mp.guest_count, mp.joined_at;
+
+-- @R-MP-1  READ: participants of a match page (FR-12, FR-16), with their
+--          level in the match's sport, position, guests and side.
+SELECT mp.user_id,
+       pp.first_name || ' ' || pp.last_name AS player,
+       ps.skill_level,
+       p.name AS position,
+       mp.guest_count, mp.guest_note, mp.team_side,
+       (mp.user_id = m.organizer_id) AS is_organizer,
+       mp.joined_at
+  FROM match_participants mp
+  JOIN matches m               ON m.match_id = mp.match_id
+  JOIN courts c                ON c.court_id = m.court_id
+  LEFT JOIN player_profiles pp ON pp.user_id = mp.user_id
+  LEFT JOIN player_sports ps   ON ps.user_id = mp.user_id AND ps.sport_id = c.sport_id
+  LEFT JOIN positions p        ON p.position_id = mp.position_id
+ WHERE mp.match_id = %(match_id)s
+   AND mp.status   = 'confirmed'
+ ORDER BY is_organizer DESC, mp.joined_at;
+
+-- @R-MP-2  READ: "my matches" - upcoming and past matches of a player (FR-19).
+SELECT m.match_id, m.title, s.name AS sport, v.name AS venue, v.district,
+       m.starts_at, m.status AS match_status, mp.status AS my_status,
+       mp.guest_count, mp.team_side, mp.attended, m.score_a, m.score_b,
+       (m.starts_at > now()) AS is_upcoming
+  FROM match_participants mp
+  JOIN matches m ON m.match_id = mp.match_id
+  JOIN courts  c ON c.court_id = m.court_id
+  JOIN venues  v ON v.venue_id = c.venue_id
+  JOIN sports  s ON s.sport_id = c.sport_id
+ WHERE mp.user_id = %(user_id)s
+ ORDER BY m.starts_at DESC
+ LIMIT 50;
+
+-- @U-MP-1  UPDATE: change +1 guests later, before the match starts (FR-28).
+--          Run after @C-MP-1a (match row locked). The free-spot check uses
+--          the difference to the current guest count; the trigger updates
+--          confirmed_count and its CHECK is the final guard (BR-10).
+UPDATE match_participants mp
+   SET guest_count = %(guest_count)s,
+       guest_note  = CASE WHEN %(guest_count)s = 0 THEN NULL ELSE %(guest_note)s END
+  FROM matches m
+ WHERE mp.match_id = m.match_id
+   AND mp.match_id = %(match_id)s
+   AND mp.user_id  = %(user_id)s
+   AND mp.status   = 'confirmed'
+   AND m.status    = 'scheduled'
+   AND m.starts_at > now()
+   AND m.capacity - m.confirmed_count >= %(guest_count)s - mp.guest_count
+RETURNING mp.match_id, mp.user_id, mp.guest_count, mp.guest_note;
+
+-- @U-MP-2  UPDATE (soft delete): leave a match before it starts (FR-17).
+--          The row is kept with status 'left' (BR-09); guests leave with the
+--          host (guest_count -> 0) and the trigger frees all their spots.
+--          The organizer cannot leave their own match (BR-21).
+UPDATE match_participants mp
+   SET status      = 'left',
+       guest_count = 0,
+       guest_note  = NULL,
+       team_side   = NULL
+  FROM matches m
+ WHERE mp.match_id = m.match_id
+   AND mp.match_id = %(match_id)s
+   AND mp.user_id  = %(user_id)s
+   AND mp.status   = 'confirmed'
+   AND m.status    = 'scheduled'
+   AND m.starts_at > now()
+   AND m.organizer_id <> mp.user_id
+RETURNING mp.match_id, mp.user_id, mp.status;
+
+-- Note: participation rows are never hard-deleted by players; they are
+-- removed only together with their match (ON DELETE CASCADE, BR-15).

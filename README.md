@@ -81,17 +81,26 @@ flask --app app run --debug                # http://localhost:5000
 
 `rebuild.sql` drops and recreates the schema; with `-v with_seed=1` it also loads the seed data (2,000 users, 10,000 matches, ≈107,000 participations, ≈30,000 messages). Demo logins: `admin@matchmakers.test` and `demo@matchmakers.test`, password `MatchMakers2026!`. Details: [`db/seed/README.md`](db/seed/README.md).
 
-The web application connects as the least-privilege role `mm_app` (DML only, see [`db/roles_m2.sql`](db/roles_m2.sql)) through a `psycopg_pool` connection pool. Every query is raw SQL with bound parameters. Current pages:
+The web application connects as the least-privilege role `mm_app` (DML only, see [`db/roles_m2.sql`](db/roles_m2.sql)) through a `psycopg_pool` connection pool. Every query is raw SQL with bound parameters. The CRUD statements are not copied into Python: `app/sql.py` loads them from `db/crud/*.sql` by their `-- @TAG`, so the routes run exactly the documented SQL. Until login is implemented, the app acts as the seed user `demo@matchmakers.test` (Deniz Yılmaz). Current pages:
 
 | URL | What it shows | SQL |
 |---|---|---|
 | `/` | Database connection (user, version, server time in Europe/Istanbul) and row counts of all 13 tables | `UNION ALL` of `COUNT(*)` |
 | `/matches` | Open match finder with sport and district filters | `v_open_matches` with optional parameters (FR-12) |
+| `/matches/<id>` | Match details, participants; join (with +1 guests), change guests, leave | `participation_crud.sql` R-MP-1, C-MP-1a/1b, U-MP-1, U-MP-2 (FR-16, FR-17, FR-28) |
+| `/me/matches` | My upcoming and past matches | R-MP-2 (FR-19) |
+| `/me/sports` | My sports: add, edit level / position / looking for a team, remove | C/R/U/D-PS-1 (FR-15) |
+| `/teams` | Recruiting teams by sport and city | `teams.sql` R1 (FR-22) |
+| `/teams/new` | Create a team (creator becomes captain) | C1 (FR-20) |
+| `/teams/<id>` | Team page: members, join request / cancel / leave; for the captain: approve / reject requests, remove members, edit, transfer captaincy, delete | R2–R4, U1–U7, D1, D2 (FR-21 – FR-23) |
+| `/me/teams` | My teams, requests and their history | R5 (FR-24, FR-30) |
 
 ### Project structure
 
 ```
-app/                Flask application (factory in __init__.py, pool in db.py, routes.py, templates/)
+app/                Flask application: factory (__init__.py), pool and transactions (db.py),
+                    SQL loader (sql.py), routes.py, teams.py, participation.py, templates/
+db/crud/            raw SQL CRUD per area, loaded by the routes, with runnable demos
 db/schema_m2.sql    13 tables, constraints, triggers, views
 db/roles_m2.sql     application role mm_app (NFR-03)
 db/rebuild.sql      one-command rebuild of the database (NFR-08)

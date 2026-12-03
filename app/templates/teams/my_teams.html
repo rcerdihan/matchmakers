@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}My teams · MatchMakers{% endblock %}
+{% block content %}
+<h1>My teams and requests</h1>
+<p><a href="{{ url_for('teams.create') }}">+ Create a team</a> · <a href="{{ url_for('teams.search') }}">Find a team</a></p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Team</th><th>Sport</th><th>Status</th><th>Requested</th><th>Joined</th><th>Ended</th></tr></thead>
+  <tbody>
+  {% for t in rows %}
+    <tr>
+      <td><a href="{{ url_for('teams.team_page', team_id=t.team_id) }}">{{ t.name }}</a>
+          {% if t.is_captain %}<span class="badge">captain</span>{% endif %}</td>
+      <td>{{ t.sport }}</td>
+      <td>{{ t.status }}</td>
+      <td>{{ t.requested_at.strftime('%d.%m.%Y') }}</td>
+      <td>{{ t.joined_at.strftime('%d.%m.%Y') if t.joined_at else '' }}</td>
+      <td>{{ t.ended_at.strftime('%d.%m.%Y') if t.ended_at else '' }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="muted">You are not in any team yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

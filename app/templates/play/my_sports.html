@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}My sports · MatchMakers{% endblock %}
+{% macro position_select(sport_id, selected_name) %}
+  <select name="position_id">
+    <option value="">no preference</option>
+    {% for p in positions if sport_id is none or p.sport_id == sport_id %}
+      <option value="{{ p.position_id }}" {% if p.name == selected_name %}selected{% endif %}>
+        {% if sport_id is none %}{{ p.sport }} – {% endif %}{{ p.name }}</option>
+    {% endfor %}
+  </select>
+{% endmacro %}
+{% macro level_select(selected) %}
+  <select name="skill_level">
+    {% for l in range(1, 6) %}<option {% if l == selected %}selected{% endif %}>{{ l }}</option>{% endfor %}
+  </select>
+{% endmacro %}
+{% block content %}
+<h1>My sports</h1>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Sport</th><th>Level (1–5)</th><th>Preferred position</th><th>Looking for a team</th><th></th></tr></thead>
+  <tbody>
+  {% for s in rows %}
+    <tr>
+      <td>{{ s.sport }}</td>
+      <td colspan="3">
+        <form class="row" method="post" action="{{ url_for('play.update_sport', sport_id=s.sport_id) }}">
+          {{ level_select(s.skill_level) }}
+          {{ position_select(s.sport_id, s.preferred_position) }}
+          <label class="check"><input type="checkbox" name="looking_for_team" {% if s.looking_for_team %}checked{% endif %}> yes</label>
+          <button type="submit">Save</button>
+        </form>
+      </td>
+      <td>
+        <form class="inline" method="post" action="{{ url_for('play.delete_sport', sport_id=s.sport_id) }}">
+          <button class="link danger" type="submit">remove</button></form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="muted">No sports in your profile yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+{% if missing %}
+<h2>Add a sport</h2>
+<form class="row card" method="post" action="{{ url_for('play.add_sport') }}">
+  <label>Sport
+    <select name="sport_id">{% for s in missing %}<option value="{{ s.sport_id }}">{{ s.name }}</option>{% endfor %}</select>
+  </label>
+  <label>Level {{ level_select(3) }}</label>
+  <label>Preferred position {{ position_select(none, none) }}</label>
+  <label class="check"><input type="checkbox" name="looking_for_team"> Looking for a team</label>
+  <button type="submit">Add</button>
+</form>
+<p class="muted">The position must belong to the chosen sport; the database rejects any other (composite FK, BR-06).</p>
+{% endif %}
+{% endblock %}

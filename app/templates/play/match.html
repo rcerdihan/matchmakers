@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{{ m.title }} · MatchMakers{% endblock %}
+{% block content %}
+<h1>{{ m.title }} <span class="badge">{{ m.status }}</span>
+  {% if mine and mine.status == 'confirmed' %}<span class="badge">you are in</span>{% endif %}</h1>
+
+<div class="card">
+  <div>{{ m.sport }} · {{ m.venue }} / {{ m.court }} · {{ m.district }}</div>
+  <div>{{ m.starts_at.strftime('%d.%m.%Y %a %H:%M') }}–{{ m.ends_at.strftime('%H:%M') }}
+       · organizer {{ m.organizer }}</div>
+  <div>{{ m.confirmed_count }} / {{ m.capacity }} spots taken ({{ m.free_spots }} free)
+       · level {% if m.min_skill %}{{ m.min_skill }}–{{ m.max_skill }}{% else %}any{% endif %}
+       · {{ '%.0f'|format(m.fee_per_player) }} TL per player
+       · your level: {{ my_level.skill_level if my_level else 'sport not in your profile' }}</div>
+  {% if m.description %}<p class="muted" style="margin:8px 0 0">{{ m.description }}</p>{% endif %}
+</div>
+
+{% if mine and mine.status == 'confirmed' %}
+  <div class="row">
+    <form class="row card" method="post" action="{{ url_for('play.change_guests', match_id=m.match_id) }}">
+      <label>Guests
+        <select name="guest_count">{% for g in range(0, 3) %}<option {% if g == mine.guest_count %}selected{% endif %}>{{ g }}</option>{% endfor %}</select>
+      </label>
+      <label>Guest note <input name="guest_note" value="{{ mine.guest_note or '' }}" maxlength="100"></label>
+      <button type="submit">Change guests</button>
+    </form>
+    <form class="card" method="post" action="{{ url_for('play.leave', match_id=m.match_id) }}">
+      <button type="submit">Leave match</button>
+    </form>
+  </div>
+{% else %}
+  <form class="row card" method="post" action="{{ url_for('play.join', match_id=m.match_id) }}">
+    <label>Position
+      <select name="position_id">
+        <option value="">any</option>
+        {% for p in positions %}<option value="{{ p.position_id }}">{{ p.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Guests (+1)
+      <select name="guest_count">{% for g in range(0, 3) %}<option>{{ g }}</option>{% endfor %}</select>
+    </label>
+    <label>Guest note <input name="guest_note" maxlength="100"></label>
+    <button type="submit">Join match</button>
+  </form>
+  {% if mine %}<p class="muted">Your earlier participation: {{ mine.status }}.</p>{% endif %}
+{% endif %}
+
+<h2>Participants</h2>
+<table>
+  <thead><tr><th>Player</th><th class="num">Level</th><th>Position</th><th class="num">Guests</th><th>Side</th><th>Joined</th></tr></thead>
+  <tbody>
+  {% for p in participants %}
+    <tr>
+      <td>{{ p.player }}{% if p.is_organizer %} <span class="badge">organizer</span>{% endif %}</td>
+      <td class="num">{{ p.skill_level or '' }}</td>
+      <td>{{ p.position or '' }}</td>
+      <td class="num">{{ p.guest_count or '' }}{% if p.guest_note %} <span class="muted">({{ p.guest_note }})</span>{% endif %}</td>
+      <td>{{ p.team_side or '' }}</td>
+      <td>{{ p.joined_at.strftime('%d.%m %H:%M') }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="muted">Nobody has joined yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

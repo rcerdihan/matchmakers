@@ -34,7 +34,7 @@
   {% for m in rows %}
     <tr>
       <td>{{ m.starts_at.strftime('%d.%m %a %H:%M') }}–{{ m.ends_at.strftime('%H:%M') }}</td>
-      <td>{{ m.title }}</td>
+      <td><a href="{{ url_for('play.match_page', match_id=m.match_id) }}">{{ m.title }}</a></td>
       <td>{{ m.sport_name }}</td>
       <td>{{ m.venue_name }}<br><span class="muted">{{ m.court_name }}{% if m.is_indoor %} · indoor{% endif %}</span></td>
       <td>{{ m.district }}</td>

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}My matches · MatchMakers{% endblock %}
+{% block content %}
+<h1>My matches</h1>
+<p><a href="{{ url_for('main.matches') }}">Find an open match</a></p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>When</th><th>Match</th><th>Sport</th><th>Venue</th><th>Match status</th><th>Me</th><th class="num">Guests</th><th>Score</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td>{{ r.starts_at.strftime('%d.%m.%Y %H:%M') }}{% if r.is_upcoming %} <span class="badge">upcoming</span>{% endif %}</td>
+      <td><a href="{{ url_for('play.match_page', match_id=r.match_id) }}">{{ r.title }}</a></td>
+      <td>{{ r.sport }}</td>
+      <td>{{ r.venue }}<br><span class="muted">{{ r.district }}</span></td>
+      <td>{{ r.match_status }}</td>
+      <td>{{ r.my_status }}{% if r.team_side %} · side {{ r.team_side }}{% endif %}{% if r.attended is false %} · no-show{% endif %}</td>
+      <td class="num">{{ r.guest_count or '' }}</td>
+      <td>{% if r.score_a is not none %}{{ r.score_a }}–{{ r.score_b }}{% endif %}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="8" class="muted">You have not joined any match yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

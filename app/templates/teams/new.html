@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}New team · MatchMakers{% endblock %}
+{% block content %}
+<h1>Create a team</h1>
+<form class="stack card" method="post">
+  <label>Team name
+    <input name="name" value="{{ form.name or '' }}" maxlength="60" required>
+  </label>
+  <label>Sport
+    <select name="sport_id">
+      {% for s in sports %}
+        <option value="{{ s.sport_id }}" {% if s.sport_id == form.sport_id %}selected{% endif %}>{{ s.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <div class="row">
+    <label>City <input name="city" value="{{ form.city or '' }}" maxlength="50" required></label>
+    <label>District <input name="district" value="{{ form.district or '' }}" maxlength="50"></label>
+  </div>
+  <label>Description
+    <textarea name="description" rows="3" maxlength="500">{{ form.description or '' }}</textarea>
+  </label>
+  <div class="row">
+    <label>Max members (2–40) <input type="number" name="max_members" value="{{ form.max_members or '' }}" min="2" max="40" required></label>
+    <label class="check"><input type="checkbox" name="is_recruiting" {% if form.is_recruiting %}checked{% endif %}> Looking for players</label>
+  </div>
+  <div><button type="submit">Create team</button></div>
+</form>
+<p class="muted">You become the captain. You need the sport in your profile (My sports).</p>
+{% endblock %}

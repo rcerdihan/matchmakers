@@ -23,8 +23,21 @@
     .card { background:#fff; border:1px solid var(--line); padding:14px 16px; margin-bottom:20px; }
     form.filters { display:flex; gap:12px; flex-wrap:wrap; align-items:end; margin-bottom:16px; }
     label { display:flex; flex-direction:column; font-size:13px; color:var(--muted); gap:4px; }
-    select, button { font:inherit; padding:6px 10px; }
+    select, button, input, textarea { font:inherit; padding:6px 10px; }
     .table-wrap { overflow-x:auto; }
+    nav .me { font-size:13px; color:var(--muted); }
+    .flash { padding:10px 14px; margin-bottom:16px; border:1px solid; }
+    .flash.ok { background:#eaf7ee; border-color:#9fd4ae; }
+    .flash.error { background:#fdeeee; border-color:#eba6a6; }
+    form.inline { display:inline; margin:0; }
+    form.stack { display:grid; gap:12px; max-width:520px; }
+    form.stack label.check { flex-direction:row; align-items:center; gap:8px; color:var(--fg); }
+    button.link { background:none; border:none; padding:0; color:var(--accent); cursor:pointer; }
+    button.danger { color:#b42318; }
+    .badge { display:inline-block; font-size:12px; padding:1px 8px; border:1px solid var(--line); background:#fafbfc; }
+    .row { display:flex; gap:12px; flex-wrap:wrap; align-items:end; }
+    h2 { font-size:17px; margin:24px 0 10px; }
+    a { color:var(--accent); }
   </style>
 </head>
 <body>
@@ -33,8 +46,18 @@
       <span class="brand">MatchMakers</span>
       <a href="{{ url_for('main.index') }}">Database</a>
       <a href="{{ url_for('main.matches') }}">Open matches</a>
+      <a href="{{ url_for('teams.search') }}">Teams</a>
+      <a href="{{ url_for('teams.my_teams') }}">My teams</a>
+      <a href="{{ url_for('play.my_sports') }}">My sports</a>
+      <a href="{{ url_for('play.my_matches') }}">My matches</a>
+      {% if me %}<span class="me">{{ me.name }} · demo user</span>{% endif %}
     </nav>
   </header>
-  <main>{% block content %}{% endblock %}</main>
+  <main>
+    {% for category, text in get_flashed_messages(with_categories=true) %}
+      <div class="flash {{ category }}">{{ text }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
 </body>
 </html>

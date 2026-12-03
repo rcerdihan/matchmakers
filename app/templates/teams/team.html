@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}{{ team.name }} · MatchMakers{% endblock %}
+{% block content %}
+<h1>{{ team.name }}
+  {% if team.is_recruiting %}<span class="badge">recruiting</span>{% endif %}
+  {% if my_status %}<span class="badge">you: {{ 'captain' if is_captain else my_status }}</span>{% endif %}
+</h1>
+
+<div class="card">
+  <div>{{ team.sport }} · {{ team.city }}{% if team.district %} / {{ team.district }}{% endif %}
+       · captain {{ team.captain }} · {{ members|length }} / {{ team.max_members }} members
+       · since {{ team.created_at.strftime('%d.%m.%Y') }}</div>
+  {% if team.description %}<p class="muted" style="margin:8px 0 0">{{ team.description }}</p>{% endif %}
+
+  <div class="row" style="margin-top:12px">
+  {% if is_captain %}
+    <span class="muted">Captain actions are below.</span>
+  {% elif my_status == 'active' %}
+    <form class="inline" method="post" action="{{ url_for('teams.leave', team_id=team.team_id) }}">
+      <button type="submit">Leave team</button></form>
+  {% elif my_status == 'pending' %}
+    <form class="inline" method="post" action="{{ url_for('teams.cancel_request', team_id=team.team_id) }}">
+      <button type="submit">Cancel my request</button></form>
+  {% elif my_status != 'removed' %}
+    <form class="inline" method="post" action="{{ url_for('teams.request_join', team_id=team.team_id) }}">
+      <button type="submit">Request to join</button></form>
+  {% endif %}
+  </div>
+</div>
+
+<h2>Members</h2>
+<table>
+  <thead><tr><th>Player</th><th class="num">Level</th><th>Preferred position</th><th>Joined</th>{% if is_captain %}<th></th>{% endif %}</tr></thead>
+  <tbody>
+  {% for m in members %}
+    <tr>
+      <td>{{ m.player }}{% if m.is_captain %} <span class="badge">captain</span>{% endif %}</td>
+      <td class="num">{{ m.skill_level or '' }}</td>
+      <td>{{ m.preferred_position or '' }}</td>
+      <td>{{ m.joined_at.strftime('%d.%m.%Y') if m.joined_at else '' }}</td>
+      {% if is_captain %}<td>
+        {% if not m.is_captain %}
+        <form class="inline" method="post" action="{{ url_for('teams.remove', team_id=team.team_id, user_id=m.user_id) }}">
+          <button class="link danger" type="submit">remove</button></form>
+        {% endif %}
+      </td>{% endif %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% if is_captain %}
+<h2>Join requests</h2>
+<table>
+  <thead><tr><th>Player</th><th class="num">Level</th><th>Requested</th><th></th></tr></thead>
+  <tbody>
+  {% for r in pending %}
+    <tr>
+      <td>{{ r.player }}</td>
+      <td class="num">{{ r.skill_level or '' }}</td>
+      <td>{{ r.requested_at.strftime('%d.%m.%Y %H:%M') }}</td>
+      <td>
+        <form class="inline" method="post" action="{{ url_for('teams.approve', team_id=team.team_id, user_id=r.user_id) }}">
+          <button class="link" type="submit">approve</button></form> ·
+        <form class="inline" method="post" action="{{ url_for('teams.reject', team_id=team.team_id, user_id=r.user_id) }}">
+          <button class="link danger" type="submit">reject</button></form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="4" class="muted">No pending requests.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>Team settings (captain)</h2>
+<form class="stack card" method="post" action="{{ url_for('teams.edit', team_id=team.team_id) }}">
+  <label>Team name <input name="name" value="{{ team.name }}" maxlength="60" required></label>
+  <div class="row">
+    <label>City <input name="city" value="{{ team.city }}" maxlength="50" required></label>
+    <label>District <input name="district" value="{{ team.district or '' }}" maxlength="50"></label>
+  </div>
+  <label>Description <textarea name="description" rows="3" maxlength="500">{{ team.description or '' }}</textarea></label>
+  <div class="row">
+    <label>Max members <input type="number" name="max_members" value="{{ team.max_members }}" min="2" max="40" required></label>
+    <label class="check"><input type="checkbox" name="is_recruiting" {% if team.is_recruiting %}checked{% endif %}> Looking for players</label>
+  </div>
+  <div><button type="submit">Save</button></div>
+</form>
+
+<div class="row">
+  <form class="row card" method="post" action="{{ url_for('teams.transfer', team_id=team.team_id) }}">
+    <label>New captain
+      <select name="new_captain">
+        {% for m in members if not m.is_captain %}<option value="{{ m.user_id }}">{{ m.player }}</option>{% endfor %}
+      </select>
+    </label>
+    <button type="submit">Transfer captaincy</button>
+  </form>
+  <form class="card" method="post" action="{{ url_for('teams.leave', team_id=team.team_id) }}">
+    <button type="submit">Leave team</button>
+    <div class="muted" style="font-size:13px">blocked for the captain (BR-13)</div>
+  </form>
+  <form class="card" method="post" action="{{ url_for('teams.delete', team_id=team.team_id) }}"
+        onsubmit="return confirm('Delete this team and all its memberships?')">
+    <button class="danger" type="submit">Delete team</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

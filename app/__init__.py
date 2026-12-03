@@ -22,7 +22,15 @@ def create_app(test_config=None):
 
     db.init_app(app)
 
-    from .routes import bp
-    app.register_blueprint(bp)
+    from . import participation, routes, teams
+    app.register_blueprint(routes.bp)
+    app.register_blueprint(teams.bp)
+    app.register_blueprint(participation.bp)
+
+    from .helpers import current_user
+
+    @app.context_processor
+    def inject_user():
+        return {"me": current_user()}
 
     return app

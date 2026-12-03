@@ -120,35 +120,32 @@ Each member commits their own work from their own GitHub account.
 |---|---|---|---|
 | M1 | Project proposal and requirements | 16.10.2026 | Done |
 | M2 | ER diagram and data model design | 22.11.2026 | Done |
-| M3 | Database implementation, data population, Flask setup, routes | 11.12.2026 | In progress |
+| M3 | Database queries and web app development: implemented database, data, Flask connectivity and main routes, documented in a progress report | 11.12.2026 | In progress |
 | M4 | CRUD UI, complex queries, normalization, demo & presentation | 22.12.2026 | Planned |
 
-## Milestone 3 work plan
+## Milestone 3 plan (due 11.12.2026)
 
-Status after the mandatory TA meeting week (30.11 – 04.12.2026).
+Milestone 3 is a **progress report** on the actual implementation, written in the course template and uploaded to Ninova by the team leader. Each report section needs real SQL, code and screenshots from our repository. The table follows the report sections; the dates are a proposal for the team to agree on.
 
-### Done
-
-| Item | Owner |
-|---|---|
-| Schema of all 13 tables with keys, constraints, triggers and views (`db/schema_m2.sql`), application role (`db/roles_m2.sql`) | Team (uploaded by Eren Yahya Yöndeş) |
-| Complex queries Q-01 – Q-11 written against the schema (`db/complex_queries_m2.sql`) | Each member, two queries per area |
-| Docker setup, one-command rebuild (`db/rebuild.sql`), ER diagrams in `docs/` | Regaip Cuma Erdihan |
-| Seed data generator, OSM import script and seed checks (`db/seed/`) | Ramazan Keskin |
-| Flask application skeleton with connection pool and first raw SQL pages | Regaip Cuma Erdihan |
-
-### Remaining
-
-| # | Task | Owner | Target date |
+| Report section (points) | What we still need | Owner | Target |
 |---|---|---|---|
-| 1 | Raw SQL CRUD for `users`, `player_profiles`, `password_reset_tokens` (`db/crud/`) | Ferhat Altın | 05.12 |
-| 2 | Raw SQL CRUD for `sports`, `positions`, `messages` | Eren Yahya Yöndeş | 05.12 |
-| 3 | Raw SQL CRUD for `venues`, `courts`, `matches` | Ramazan Keskin | 05.12 |
-| 4 | Raw SQL CRUD for `match_participants`, `player_sports` | Yusuf Çavuş | 05.12 |
-| 5 | Raw SQL CRUD for `teams`, `team_members` | Regaip Cuma Erdihan | 05.12 |
-| 6 | Register, login / logout, session handling (FR-01, FR-02); needed by every other page | Ferhat Altın | 07.12 |
-| 7 | Flask routes and templates for each member's area, using the CRUD statements above | Each member | 10.12 |
-| 8 | Run the complex queries from Flask with bound parameters and real seed data | Each member, own queries | 10.12 |
-| 9 | Real İstanbul venues from OpenStreetMap (`db/seed/fetch_osm.py`), commit the cleaned JSON | Ramazan Keskin | 08.12 |
-| 10 | Maintenance job (unreported matches, expired requests and tokens, reference prices; NFR-12) | Ramazan Keskin, Regaip Cuma Erdihan | 10.12 |
-| 11 | Final check: rebuild from scratch, all pages work, README up to date | Team | 11.12 |
+| 2. Schema implementation (20) | Implementation status of each table, `CREATE TABLE` excerpts, DBeaver / `psql` screenshots of the tables, changes from M2 | Each member for their own tables; assembled by Eren Yahya Yöndeş | 08.12 |
+| 3. Keys, relationships, constraints (15) | Key and constraint tables; **verification tests** for the important constraints (rejected `INSERT`s with the error output, rolled back afterwards) | Each member for their own tables | 08.12 |
+| 4. Data population (10) | Source and row count per table, generator excerpts, sample records and related-record queries; optionally real OSM venues (`fetch_osm.py`) | Ramazan Keskin | 08.12 |
+| 5. Flask structure and configuration (10) | Technology stack, directory structure, configuration and start-up code | Regaip Cuma Erdihan | 07.12 |
+| 6. Connectivity and raw SQL (15) | Connection code, parameterized queries executed through Flask, screenshots of Flask output (DBMS screenshots alone are not accepted) | Each member for their own routes | 10.12 |
+| 7. Routes and endpoints (20) | Main routes of each area working end to end (request → route → SQL → response), route table, code snippets and screenshots | Each member for their own area; login / register by Ferhat Altın first | 10.12 |
+| 9. Individual contributions (5) | Completed and remaining work per member, GitHub usernames; every member commits from their own account | Each member; assembled by Eren Yahya Yöndeş | 11.12 |
+| Final check | Rebuild from scratch, all pages work, report complete, checklist ticked, guidance text removed | Team | 11.12 |
+
+Main routes per area (Section 7):
+
+| Member | Area | Routes to implement in M3 |
+|---|---|---|
+| Ferhat Altın | Accounts & profiles | register, login / logout, view and edit profile (FR-01 – FR-03) |
+| Eren Yahya Yöndeş | Sports, discovery & messaging | sports and positions list, player search (FR-06 – FR-08), match / team room messages (FR-26) |
+| Ramazan Keskin | Venues, courts & matches | venue and court list, create match, open match finder (FR-10 – FR-12) |
+| Yusuf Çavuş | Participation & skills | my sports, join / leave a match, match history and statistics (FR-15 – FR-17, FR-19) |
+| Regaip Cuma Erdihan | Teams | create team, team list and page, join request, approve / reject (FR-20 – FR-23) |
+
+The complete, fully integrated application (all FRs, CRUD UI, complex queries in the UI) is Milestone 4.

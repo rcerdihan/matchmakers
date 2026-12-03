@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Popular venues · MatchMakers{% endblock %}
+{% block content %}
+<h1>Popular venues <span class="muted" style="font-size:15px;font-weight:400">last 90 days</span></h1>
+<form class="filters" method="get">
+  <label>District
+    <select name="district">
+      <option value="">All districts</option>
+      {% for p in places if p.city == f.city %}
+        <option {% if p.district == f.district %}selected{% endif %}>{{ p.district }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Sport
+    <select name="sport_id">
+      <option value="">All sports</option>
+      {% for s in sports %}
+        <option value="{{ s.sport_id }}" {% if s.sport_id == f.sport_id %}selected{% endif %}>{{ s.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Indoor / outdoor
+    <select name="indoor">
+      <option value="">Any</option>
+      <option value="indoor" {% if indoor == 'indoor' %}selected{% endif %}>Indoor court</option>
+      <option value="outdoor" {% if indoor == 'outdoor' %}selected{% endif %}>Outdoor court</option>
+    </select>
+  </label>
+  <label>Status
+    <select name="status">
+      <option value="">Any</option>
+      <option value="verified" {% if f.venue_status == 'verified' %}selected{% endif %}>Verified</option>
+      <option value="unverified" {% if f.venue_status == 'unverified' %}selected{% endif %}>Unverified</option>
+    </select>
+  </label>
+  <button type="submit">Rank</button>
+</form>
+
+<p class="muted">Ranked by completed matches in the last 90 days, then by average fill rate (occupied spots ÷ capacity).
+   Venues without matches are listed too (LEFT JOIN). Showing {{ rows|length }} of {{ total }}.</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th class="num">#</th><th>Venue</th><th>District</th><th>Status</th><th class="num">Completed matches</th><th class="num">Avg. fill rate</th></tr></thead>
+  <tbody>
+  {% for v in rows %}
+    <tr>
+      <td class="num">{{ loop.index }}</td>
+      <td><a href="{{ url_for('venues.venue_page', venue_id=v.venue_id) }}">{{ v.name }}</a></td>
+      <td>{{ v.district }}</td>
+      <td>{{ v.status }}</td>
+      <td class="num">{{ v.completed_last_90d }}</td>
+      <td class="num">{% if v.avg_fill_pct is not none %}{{ v.avg_fill_pct }} %{% else %}<span class="muted">–</span>{% endif %}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="muted">No venues for these filters.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="muted">SQL: Q-06 in <code>db/complex_queries_m2.sql</code>, run unchanged with bound parameters.</p>
+{% endblock %}

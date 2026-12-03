@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Venues · MatchMakers{% endblock %}
+{% block content %}
+<h1>Venues</h1>
+<form class="filters" method="get">
+  <label>District
+    <select name="district">
+      <option value="">All districts</option>
+      {% for p in places if p.city == f.city %}
+        <option {% if p.district == f.district %}selected{% endif %}>{{ p.district }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Sport
+    <select name="sport_id">
+      <option value="">All sports</option>
+      {% for s in sports %}
+        <option value="{{ s.sport_id }}" {% if s.sport_id == f.sport_id %}selected{% endif %}>{{ s.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Indoor / outdoor
+    <select name="indoor">
+      <option value="">Any</option>
+      <option value="indoor" {% if indoor == 'indoor' %}selected{% endif %}>Indoor court</option>
+      <option value="outdoor" {% if indoor == 'outdoor' %}selected{% endif %}>Outdoor court</option>
+    </select>
+  </label>
+  <label>Status
+    <select name="status">
+      <option value="">Any</option>
+      <option value="verified" {% if f.status == 'verified' %}selected{% endif %}>Verified</option>
+      <option value="unverified" {% if f.status == 'unverified' %}selected{% endif %}>Unverified</option>
+    </select>
+  </label>
+  <label>Name <input name="q" value="{{ f.q or '' }}" maxlength="100"></label>
+  <input type="hidden" name="city" value="{{ f.city }}">
+  <button type="submit">Search</button>
+</form>
+<p><a href="{{ url_for('venues.popular_venues') }}">Most popular venues (last 90 days)</a></p>
+
+<p class="muted">{{ rows|length }} venue{{ '' if rows|length == 1 else 's' }} in {{ f.city }}{% if rows|length == 50 %} (first 50){% endif %}.
+   Open a venue and pick a court to create a match.</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Venue</th><th>District</th><th>Sports</th><th class="num">Courts</th><th>Indoor</th><th class="num">Upcoming matches</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for v in rows %}
+    <tr>
+      <td><a href="{{ url_for('venues.venue_page', venue_id=v.venue_id) }}">{{ v.name }}</a></td>
+      <td>{{ v.district }}</td>
+      <td>{{ v.sports }}</td>
+      <td class="num">{{ v.courts }}</td>
+      <td>{{ 'yes' if v.has_indoor else '' }}</td>
+      <td class="num">{{ v.upcoming_matches or '' }}</td>
+      <td>{% if v.status == 'unverified' %}<span class="badge">unverified</span>{% else %}verified{% endif %}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="muted">No venues for these filters.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

@@ -94,12 +94,16 @@ The web application connects as the least-privilege role `mm_app` (DML only, see
 | `/teams/new` | Create a team (creator becomes captain) | C1 (FR-20) |
 | `/teams/<id>` | Team page: members, join request / cancel / leave; for the captain: approve / reject requests, remove members, edit, transfer captaincy, delete | R2–R4, U1–U7, D1, D2 (FR-21 – FR-23) |
 | `/me/teams` | My teams, requests and their history | R5 (FR-24, FR-30) |
+| `/venues` | Browse venues by district, sport, indoor/outdoor, status and name | `venues_matches_crud.sql` R-V-1 (FR-10) |
+| `/venues/popular` | Venue popularity ranking: completed matches and average fill rate in the last 90 days | complex query Q-06 of `complex_queries_m2.sql` (FR-10) |
+| `/venues/<id>` | Venue page with its courts and reference prices | R-V-2, R-C-1 (FR-10) |
+| `/matches/new?court_id=` | Create a match on a court; the organizer joins in the same statement, the DB computes the fee | C-M-1 (FR-11) |
 
 ### Project structure
 
 ```
 app/                Flask application: factory (__init__.py), pool and transactions (db.py),
-                    SQL loader (sql.py), routes.py, teams.py, participation.py, templates/
+                    SQL loader (sql.py), routes.py, teams.py, participation.py, venues.py, templates/
 db/crud/            raw SQL CRUD per area, loaded by the routes, with runnable demos
 db/schema_m2.sql    13 tables, constraints, triggers, views
 db/roles_m2.sql     application role mm_app (NFR-03)

@@ -22,10 +22,11 @@ def create_app(test_config=None):
 
     db.init_app(app)
 
-    from . import participation, routes, teams
+    from . import participation, routes, teams, venues
     app.register_blueprint(routes.bp)
     app.register_blueprint(teams.bp)
     app.register_blueprint(participation.bp)
+    app.register_blueprint(venues.bp)
 
     from .helpers import current_user
 

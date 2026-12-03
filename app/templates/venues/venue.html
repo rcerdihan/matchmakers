@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ v.name }} · MatchMakers{% endblock %}
+{% block content %}
+<h1>{{ v.name }} <span class="badge">{{ v.status }}</span>{% if not v.is_active %} <span class="badge">inactive</span>{% endif %}</h1>
+
+<div class="card">
+  <div>{{ v.district }}, {{ v.city }}{% if v.address %} · {{ v.address }}{% endif %}</div>
+  {% if v.latitude is not none %}<div class="muted">{{ v.latitude }}, {{ v.longitude }}</div>{% endif %}
+  <div class="muted">
+    {% if v.osm_id %}Imported from OpenStreetMap ({{ v.osm_id }})
+    {% elif v.created_by_name %}Added by {{ v.created_by_name }} on {{ v.created_at.strftime('%d.%m.%Y') }}
+    {% else %}Added on {{ v.created_at.strftime('%d.%m.%Y') }}{% endif %}
+  </div>
+  {% if v.merged_into %}
+    <div>Merged into <a href="{{ url_for('venues.venue_page', venue_id=v.merged_into) }}">{{ v.merged_into_name }}</a>.</div>
+  {% endif %}
+</div>
+
+<h2>Courts</h2>
+<table>
+  <thead><tr><th>Court</th><th>Sport</th><th>Indoor</th><th class="num">Reference price / hour</th><th class="num">Upcoming matches</th><th></th></tr></thead>
+  <tbody>
+  {% for c in courts %}
+    <tr>
+      <td>{{ c.name }}{% if not c.is_active %} <span class="badge">inactive</span>{% endif %}</td>
+      <td>{{ c.sport }}</td>
+      <td>{{ 'indoor' if c.is_indoor else 'outdoor' }}</td>
+      <td class="num">{% if c.reference_price_per_hour is not none %}{{ '%.0f'|format(c.reference_price_per_hour) }} TL{% else %}<span class="muted">no data</span>{% endif %}</td>
+      <td class="num">{{ c.upcoming_matches or '' }}</td>
+      <td>{% if c.is_active and v.is_active %}<a href="{{ url_for('venues.new_match', court_id=c.court_id) }}">Create match</a>{% endif %}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="muted">No courts.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<p class="muted">The reference price is the median hourly cost of the court's matches in the last 180 days, computed by the database (BR-19).</p>
+{% endblock %}

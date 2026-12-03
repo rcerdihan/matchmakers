@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}New match · MatchMakers{% endblock %}
+{% block content %}
+<h1>Create a match</h1>
+<div class="card">
+  <div><a href="{{ url_for('venues.venue_page', venue_id=c.venue_id) }}">{{ c.venue }}</a> / {{ c.name }} · {{ c.district }}
+       · {{ c.sport }} · {{ 'indoor' if c.is_indoor else 'outdoor' }}</div>
+  <div class="muted">Your level: {{ c.my_level if c.my_level else c.sport ~ ' is not in your profile' }}
+    {% if c.reference_price_per_hour is not none %} · reference price {{ '%.0f'|format(c.reference_price_per_hour) }} TL / hour{% endif %}</div>
+</div>
+
+<form class="stack card" method="post">
+  <input type="hidden" name="court_id" value="{{ c.court_id }}">
+  <label>Title <input name="title" value="{{ form.title or '' }}" maxlength="100" required></label>
+  <label>Description <textarea name="description" rows="2" maxlength="1000">{{ form.description or '' }}</textarea></label>
+  <div class="row">
+    <label>Start (İstanbul time) <input type="datetime-local" name="starts_at" value="{{ form.starts_at or '' }}" required></label>
+    <label>Duration
+      <select name="duration_min">
+        {% for d in durations %}<option value="{{ d }}" {% if d|string == form.duration_min|string %}selected{% endif %}>{{ d }} min</option>{% endfor %}
+      </select>
+    </label>
+  </div>
+  <div class="row">
+    <label>Capacity (2–30) <input type="number" name="capacity" value="{{ form.capacity }}" min="2" max="30" required></label>
+    <label>Total court cost (TL) <input type="number" name="court_cost" value="{{ form.court_cost or '' }}" min="0" max="50000" step="0.01" required
+      {% if c.reference_price_per_hour is not none %}placeholder="≈ {{ '%.0f'|format(c.reference_price_per_hour) }} per hour"{% endif %}></label>
+  </div>
+  <div class="row">
+    <label>Min level
+      <select name="min_skill"><option value="">any</option>{% for l in range(1, 6) %}<option {% if l|string == form.min_skill %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+    </label>
+    <label>Max level
+      <select name="max_skill"><option value="">any</option>{% for l in range(1, 6) %}<option {% if l|string == form.max_skill %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+    </label>
+  </div>
+  <div><button type="submit">Create match</button></div>
+</form>
+<p class="muted">You join the match as its organizer. The fee per player is computed by the database: total court cost ÷ capacity, rounded up (BR-19).</p>
+{% endblock %}

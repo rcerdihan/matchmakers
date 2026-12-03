@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Database · MatchMakers{% endblock %}
+{% block content %}
+<h1>Database connection</h1>
+<div class="card">
+  Connected to <strong>{{ info.db_name }}</strong> as <strong>{{ info.db_user }}</strong>
+  (PostgreSQL {{ info.version }}).
+  <span class="muted">Server time: {{ info.server_time.strftime('%d.%m.%Y %H:%M') }} (Europe/Istanbul)</span>
+</div>
+
+<h1>Tables</h1>
+<table>
+  <thead><tr><th>Table</th><th class="num">Rows</th></tr></thead>
+  <tbody>
+  {% for c in counts %}
+    <tr><td>{{ c.table_name }}</td><td class="num">{{ "{:,}".format(c.row_count) }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

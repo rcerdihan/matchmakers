@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}MatchMakers{% endblock %}</title>
+  <style>
+    :root { --fg:#1d2330; --muted:#5d6675; --line:#dde2ea; --accent:#1f6feb; --bg:#f7f8fa; }
+    * { box-sizing: border-box; }
+    body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--fg); background:var(--bg); }
+    header { background:#fff; border-bottom:1px solid var(--line); }
+    nav { max-width:1100px; margin:0 auto; padding:12px 16px; display:flex; gap:20px; align-items:center; }
+    nav .brand { font-weight:700; margin-right:auto; }
+    nav a { color:var(--fg); text-decoration:none; }
+    nav a:hover { color:var(--accent); }
+    main { max-width:1100px; margin:0 auto; padding:24px 16px; }
+    h1 { font-size:22px; margin:0 0 16px; }
+    table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); }
+    th, td { padding:8px 10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+    th { font-size:13px; color:var(--muted); font-weight:600; background:#fafbfc; }
+    td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+    .muted { color:var(--muted); }
+    .card { background:#fff; border:1px solid var(--line); padding:14px 16px; margin-bottom:20px; }
+    form.filters { display:flex; gap:12px; flex-wrap:wrap; align-items:end; margin-bottom:16px; }
+    label { display:flex; flex-direction:column; font-size:13px; color:var(--muted); gap:4px; }
+    select, button { font:inherit; padding:6px 10px; }
+    .table-wrap { overflow-x:auto; }
+  </style>
+</head>
+<body>
+  <header>
+    <nav>
+      <span class="brand">MatchMakers</span>
+      <a href="{{ url_for('main.index') }}">Database</a>
+      <a href="{{ url_for('main.matches') }}">Open matches</a>
+    </nav>
+  </header>
+  <main>{% block content %}{% endblock %}</main>
+</body>
+</html>

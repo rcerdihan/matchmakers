@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Open matches · MatchMakers{% endblock %}
+{% block content %}
+<h1>Open matches</h1>
+<form class="filters" method="get">
+  <label>Sport
+    <select name="sport_id">
+      <option value="">All sports</option>
+      {% for s in sports %}
+        <option value="{{ s.sport_id }}" {% if s.sport_id == sport_id %}selected{% endif %}>{{ s.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>District (İstanbul)
+    <select name="district">
+      <option value="">All districts</option>
+      {% for d in districts %}
+        <option {% if d.district == district %}selected{% endif %}>{{ d.district }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button type="submit">Search</button>
+</form>
+
+<p class="muted">{{ rows|length }} match{{ '' if rows|length == 1 else 'es' }} with free spots{% if rows|length == 50 %} (first 50){% endif %}.</p>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>When</th><th>Match</th><th>Sport</th><th>Venue / court</th><th>District</th>
+        <th>Level</th><th class="num">Free</th><th class="num">Fee (TL)</th></tr>
+  </thead>
+  <tbody>
+  {% for m in rows %}
+    <tr>
+      <td>{{ m.starts_at.strftime('%d.%m %a %H:%M') }}–{{ m.ends_at.strftime('%H:%M') }}</td>
+      <td>{{ m.title }}</td>
+      <td>{{ m.sport_name }}</td>
+      <td>{{ m.venue_name }}<br><span class="muted">{{ m.court_name }}{% if m.is_indoor %} · indoor{% endif %}</span></td>
+      <td>{{ m.district }}</td>
+      <td>{% if m.min_skill %}{{ m.min_skill }}–{{ m.max_skill }}{% else %}<span class="muted">any</span>{% endif %}</td>
+      <td class="num">{{ m.free_spots }} / {{ m.capacity }}</td>
+      <td class="num">{{ '%.0f'|format(m.fee_per_player) }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="8" class="muted">No open matches for these filters.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

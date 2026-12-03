@@ -1,9 +1,8 @@
 """Pages for the TA demo: database status and the open match finder."""
-from datetime import date, datetime
-from zoneinfo import ZoneInfo
+
 
 from flask import Blueprint, render_template, request
-from werkzeug.security import generate_password_hash
+
 
 from .db import query, query_one
 

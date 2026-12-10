@@ -9,7 +9,8 @@
 <div class="card">
   <div>{{ team.sport }} · {{ team.city }}{% if team.district %} / {{ team.district }}{% endif %}
        · captain {{ team.captain }} · {{ members|length }} / {{ team.max_members }} members
-       · since {{ team.created_at.strftime('%d.%m.%Y') }}</div>
+       · since {{ team.created_at.strftime('%d.%m.%Y') }}
+       · <a href="{{ url_for('messages.team_room', room_id=team.team_id) }}">message room</a></div>
   {% if team.description %}<p class="muted" style="margin:8px 0 0">{{ team.description }}</p>{% endif %}
 
   <div class="row" style="margin-top:12px">

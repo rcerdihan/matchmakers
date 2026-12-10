@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}{{ sport.name }} · MatchMakers{% endblock %}
+{% block content %}
+<h1>{{ sport.name }} {% if not sport.is_active %}<span class="badge">inactive</span>{% endif %}</h1>
+<div class="card">{{ sport.default_team_size }} player{{ '' if sport.default_team_size == 1 else 's' }} per side
+  · default match capacity {{ 2 * sport.default_team_size }}
+  · <a href="{{ url_for('catalog.players', sport_id=sport.sport_id) }}">find players</a>
+  · <a href="{{ url_for('main.matches', sport_id=sport.sport_id) }}">open matches</a></div>
+
+<h2>Positions</h2>
+<table>
+  <thead><tr><th>Code</th><th>Position</th><th class="num">Players preferring it</th>{% if me.role == 'admin' %}<th></th>{% endif %}</tr></thead>
+  <tbody>
+  {% for p in positions %}
+    <tr>
+      {% if me.role == 'admin' %}
+      <td colspan="2">
+        <form class="row" method="post" action="{{ url_for('catalog.position_edit', position_id=p.position_id) }}">
+          <input type="hidden" name="sport_id" value="{{ sport.sport_id }}">
+          <input name="code" value="{{ p.code }}" maxlength="5" size="5" required>
+          <input name="name" value="{{ p.name }}" maxlength="40" required>
+          <button class="link" type="submit">save</button>
+        </form>
+      </td>
+      {% else %}
+      <td>{{ p.code }}</td><td>{{ p.name }}</td>
+      {% endif %}
+      <td class="num">{{ p.players_preferring }}</td>
+      {% if me.role == 'admin' %}
+      <td>
+        <form class="inline" method="post" action="{{ url_for('catalog.position_delete', position_id=p.position_id) }}"
+              onsubmit="return confirm('Delete {{ p.name }}? Players who prefer it keep their sport without a preferred position.')">
+          <input type="hidden" name="sport_id" value="{{ sport.sport_id }}">
+          <button class="link danger" type="submit">delete</button></form>
+      </td>
+      {% endif %}
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="muted">This sport has no positions.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+{% if me.role == 'admin' %}
+<h2>Add a position (admin)</h2>
+<form class="row card" method="post" action="{{ url_for('catalog.position_create', sport_id=sport.sport_id) }}">
+  <label>Code <input name="code" maxlength="5" size="5" required></label>
+  <label>Name <input name="name" maxlength="40" required></label>
+  <button type="submit">Add position</button>
+</form>
+
+<h2>Sport settings (admin)</h2>
+<form class="row card" method="post" action="{{ url_for('catalog.sport_edit', sport_id=sport.sport_id) }}">
+  <label>Name <input name="name" value="{{ sport.name }}" maxlength="40" required></label>
+  <label>Players per side <input type="number" name="default_team_size" value="{{ sport.default_team_size }}" required></label>
+  <label class="check" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="is_active" {% if sport.is_active %}checked{% endif %}> Active</label>
+  <button type="submit">Save</button>
+</form>
+<form class="card" method="post" action="{{ url_for('catalog.sport_delete', sport_id=sport.sport_id) }}"
+      onsubmit="return confirm('Delete {{ sport.name }} and its positions?')">
+  <button class="danger" type="submit">Delete sport</button>
+  <span class="muted" style="font-size:13px">only possible while no court, team or player uses it</span>
+</form>
+{% endif %}
+{% endblock %}

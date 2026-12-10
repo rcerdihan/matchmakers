@@ -178,6 +178,8 @@ LIMIT 50;
 SELECT msg.message_id, msg.created_at, msg.match_id, msg.team_id,
        COALESCE(m.title, t.name) AS about,
        (msg.sender_id = %(me)s) AS sent_by_me,
+       CASE WHEN msg.sender_id = %(me)s THEN msg.recipient_id
+            ELSE msg.sender_id END AS other_id,
        COALESCE(op.first_name || ' ' || op.last_name, 'Deleted user') AS other_person,
        CASE WHEN msg.deleted_at IS NOT NULL THEN '(message deleted)'
             ELSE msg.body

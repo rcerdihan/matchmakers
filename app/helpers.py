@@ -12,7 +12,8 @@ from .db import query_one
 DEMO_EMAIL = "demo@matchmakers.test"
 
 _USER_SQL = """
-SELECT u.user_id, pp.first_name || ' ' || pp.last_name AS name
+SELECT u.user_id, u.role,
+       COALESCE(pp.first_name || ' ' || pp.last_name, u.email) AS name
 FROM users u
 LEFT JOIN player_profiles pp ON pp.user_id = u.user_id
 WHERE (%(user_id)s::bigint IS NOT NULL AND u.user_id = %(user_id)s::bigint)
@@ -21,7 +22,7 @@ WHERE (%(user_id)s::bigint IS NOT NULL AND u.user_id = %(user_id)s::bigint)
 
 
 def current_user():
-    """The signed-in user as {user_id, name}; the demo user for now."""
+    """The signed-in user as {user_id, role, name}; the demo user for now."""
     if "me" not in g:
         g.me = query_one(_USER_SQL, {"user_id": session.get("user_id"),
                                      "email": DEMO_EMAIL})
@@ -30,6 +31,11 @@ def current_user():
 
 def me_id():
     return current_user()["user_id"]
+
+
+def is_admin():
+    """Only decides what the page shows: the SQL checks the role again (NFR-02)."""
+    return current_user()["role"] == "admin"
 
 
 def to_int(value):

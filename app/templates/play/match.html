@@ -7,7 +7,8 @@
 <div class="card">
   <div>{{ m.sport }} · {{ m.venue }} / {{ m.court }} · {{ m.district }}</div>
   <div>{{ m.starts_at.strftime('%d.%m.%Y %a %H:%M') }}–{{ m.ends_at.strftime('%H:%M') }}
-       · organizer {{ m.organizer }}</div>
+       · organizer {{ m.organizer }}
+       · <a href="{{ url_for('messages.match_room', room_id=m.match_id) }}">message room</a></div>
   <div>{{ m.confirmed_count }} / {{ m.capacity }} spots taken ({{ m.free_spots }} free)
        · level {% if m.min_skill %}{{ m.min_skill }}–{{ m.max_skill }}{% else %}any{% endif %}
        · {{ '%.0f'|format(m.fee_per_player) }} TL per player

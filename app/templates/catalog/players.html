@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Find players · MatchMakers{% endblock %}
+{% block content %}
+<h1>Find players</h1>
+<form class="filters" method="get">
+  <label>Sport
+    <select name="sport_id" onchange="this.form.position_id.value=''; this.form.submit()">
+      {% for s in sports %}<option value="{{ s.sport_id }}" {% if s.sport_id == form.sport_id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Level
+    <span><input type="number" name="min_level" value="{{ form.min_level }}" min="1" max="5" style="width:60px">
+    – <input type="number" name="max_level" value="{{ form.max_level }}" min="1" max="5" style="width:60px"></span>
+  </label>
+  <label>Preferred position
+    <select name="position_id">
+      <option value="">Any</option>
+      {% for p in positions %}<option value="{{ p.position_id }}" {% if p.position_id == form.position_id %}selected{% endif %}>{{ p.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>District ({{ form.city }})
+    <select name="district">
+      <option value="">All districts</option>
+      {% for d in districts %}<option {% if d.district == form.district %}selected{% endif %}>{{ d.district }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Looking for a team
+    <select name="looking">
+      <option value="">Any</option>
+      <option value="yes" {% if form.looking == true %}selected{% endif %}>Yes</option>
+      <option value="no" {% if form.looking == false %}selected{% endif %}>No</option>
+    </select>
+  </label>
+  <label>Free on (optional)
+    <span><input type="date" name="day" value="{{ form.day }}">
+      <input type="time" name="start" value="{{ form.start }}"> – <input type="time" name="end" value="{{ form.end }}"></span>
+  </label>
+  <button type="submit">Search</button>
+</form>
+
+<p class="muted">{{ rows|length }} player{{ '' if rows|length == 1 else 's' }}{% if rows|length == 50 %} (first 50){% endif %}{% if slot %}, without a confirmed match between {{ form.start }} and {{ form.end }} on {{ form.day }}{% endif %}.</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Player</th><th>District</th><th class="num">Level</th><th>Preferred position</th><th>Looking for a team</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td>{{ r.first_name }} {{ r.last_name }}</td>
+      <td>{{ r.district or '' }}</td>
+      <td class="num">{{ r.skill_level }}</td>
+      <td>{{ r.preferred_position or '' }}</td>
+      <td>{{ 'yes' if r.looking_for_team else '' }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="muted">No players for these filters.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

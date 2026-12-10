@@ -12,7 +12,7 @@ MatchMakers is a database-backed web application that helps amateur players find
 |---|---|
 | **Accounts & profiles** | Register and log in, account lock after 5 failed logins (15 min), edit profile, change password, reset a forgotten password, delete the account (data is anonymized so match history stays consistent). Admins manage users. |
 | **Sports catalog & discovery** | Admins manage sports (default team size) and their positions. Players search other players by sport, skill level, position, district and availability at a given time. Admin dashboard with position supply vs. demand. |
-| **Venues, courts & matches** | Venues imported from OpenStreetMap; players can add missing venues (admins verify / merge). Players create matches on a court: time slot, capacity, skill range and total court cost – the **fee per player is computed by the database**. Search, edit, cancel, record results, transfer the organizer role. |
+| **Venues, courts & matches** | İstanbul venues and courts (generated for now; the OpenStreetMap import `fetch_osm.py` replaces them in M4); players can add missing venues (admins verify / merge). Players create matches on a court: time slot, capacity, skill range and total court cost – the **fee per player is computed by the database**. Search, edit, cancel, record results, transfer the organizer role. |
 | **Participation** | Players list their sports and skill levels, join and leave matches, bring up to 2 guests, choose a position. Organizers remove players and get balanced side suggestions. Match history and per-sport statistics (W/D/L, attendance, reliability). |
 | **Teams** | Create a team, request to join, approve / reject / remove members, transfer captaincy, team page with recent activity. |
 | **Messaging** | A message room for every match and team, private inquiries to organizers or captains, system messages, moderation by admins. |
@@ -31,8 +31,8 @@ MatchMakers is a database-backed web application that helps amateur players find
 | Front end | Server-rendered Jinja templates |
 | Passwords | Salted scrypt hashes (Werkzeug) |
 | Environment | Docker Compose |
-| Testing | pytest against a disposable PostgreSQL database, GitHub Actions |
-| Data | OpenStreetMap (Overpass API) for İstanbul venues and courts; synthetic data (Faker, `tr_TR`) for users, matches, teams and messages |
+| Testing | Runnable SQL walkthroughs and constraint tests in `db/crud/` (M3); pytest against a disposable PostgreSQL database with GitHub Actions is planned for M4 (NFR-10) |
+| Data | Synthetic data from `db/seed/generate_seed.py` (standard library only, curated Turkish name lists and text templates) for all 13 tables; OpenStreetMap (Overpass API) import of İstanbul venues prepared in `fetch_osm.py` |
 
 ---
 

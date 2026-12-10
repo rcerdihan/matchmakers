@@ -22,7 +22,7 @@ BEGIN;
 --   demo_id      demo@matchmakers.test (Deniz Yılmaz), a player
 --   match_id     an upcoming match the demo player has joined; organizer_id is its organizer
 --   outsider_id  an active player who is not in that match
---   team_id      a team the demo player captains
+--   team_id      a team the demo player is an active member of
 -- ---------------------------------------------------------------------
 SELECT user_id AS admin_id FROM users WHERE email = 'admin@matchmakers.test' \gset
 SELECT user_id AS demo_id  FROM users WHERE email = 'demo@matchmakers.test'  \gset
@@ -43,7 +43,9 @@ WHERE u.status = 'active' AND u.role = 'player' AND u.user_id <> :demo_id
 ORDER BY u.user_id
 LIMIT 1 \gset
 
-SELECT team_id FROM teams WHERE captain_id = :demo_id ORDER BY team_id LIMIT 1 \gset
+SELECT team_id FROM team_members
+WHERE user_id = :demo_id AND status = 'active'
+ORDER BY team_id LIMIT 1 \gset
 
 \echo 'admin_id=' :admin_id ' demo_id=' :demo_id ' match_id=' :match_id ' organizer_id=' :organizer_id ' outsider_id=' :outsider_id ' team_id=' :team_id
 

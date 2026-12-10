@@ -35,5 +35,16 @@
   </tbody>
 </table>
 
+{% if v.is_active and not v.merged_into %}
+<h2>Add a missing court</h2>
+<form class="row card" method="post" action="{{ url_for('venues.add_court', venue_id=v.venue_id) }}">
+  <label>Court name <input name="court_name" maxlength="60" required placeholder="Saha 3"></label>
+  <label>Sport
+    <select name="sport_id">{% for s in sports %}<option value="{{ s.sport_id }}">{{ s.name }}</option>{% endfor %}</select>
+  </label>
+  <label class="check" style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" name="is_indoor"> Indoor</label>
+  <button type="submit">Add court</button>
+</form>
+{% endif %}
 <p class="muted">The reference price is the median hourly cost of the court's matches in the last 180 days, computed by the database (BR-19).</p>
 {% endblock %}

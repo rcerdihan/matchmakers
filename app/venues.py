@@ -1,10 +1,11 @@
-"""Venues, courts and matches (Ramazan Keskin): FR-10, FR-11.
+"""Venues, courts and matches (Ramazan Keskin): FR-10, FR-11, FR-13, FR-14,
+FR-29, FR-31.
 
 Every statement comes from db/crud/venues_matches_crud.sql (loaded by its
 -- @TAG). The current user is passed as %(user_id)s and the SQL itself
-checks the rules (active court, own sport and level, no clash).
-0 returned rows = refused; constraint errors raised by the DBMS (booked
-court slot, capacity, ...) are shown as messages.
+checks that the user may do the action (organizer, active court, own
+level, ...). 0 returned rows = refused; constraint errors raised by the
+DBMS (booked court slot, capacity, unique names) are shown as messages.
 The open match finder (/matches) and the match page with join / leave are
 in routes.py and participation.py.
 """
@@ -15,7 +16,7 @@ import psycopg
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
 from .db import execute, query, query_one
-from .helpers import flash_db_error, me_id, to_int
+from .helpers import flash_db_error, flash_result, me_id, to_int
 from .sql import load
 
 bp = Blueprint("venues", __name__)
@@ -49,11 +50,25 @@ JOIN venues v ON v.venue_id = c.venue_id
 LEFT JOIN player_sports ps ON ps.user_id = %(user_id)s AND ps.sport_id = c.sport_id
 WHERE c.court_id = %(court_id)s
 """
+SAME_SPORT_COURTS_SQL = """
+SELECT court_id, name FROM courts
+WHERE venue_id = %(venue_id)s AND sport_id = %(sport_id)s
+  AND (is_active OR court_id = %(court_id)s)
+ORDER BY name
+"""
+PARTICIPANTS_SQL = """
+SELECT mp.user_id, pp.first_name || ' ' || pp.last_name AS player
+FROM match_participants mp
+JOIN player_profiles pp ON pp.user_id = mp.user_id
+WHERE mp.match_id = %(match_id)s AND mp.status = 'confirmed' AND mp.user_id <> %(user_id)s
+ORDER BY mp.joined_at
+"""
 CLASH_SQL = """
 SELECT om.title, om.starts_at, om.ends_at
 FROM match_participants o
 JOIN matches om ON om.match_id = o.match_id
 WHERE o.user_id = %(user_id)s AND o.status = 'confirmed' AND om.status = 'scheduled'
+  AND om.match_id <> %(match_id)s
   AND tstzrange(om.starts_at, om.ends_at, '[)')
    && tstzrange(%(starts_at)s::timestamptz,
                 %(starts_at)s::timestamptz + make_interval(mins => %(duration_min)s::int), '[)')
@@ -117,12 +132,65 @@ def popular_venues():
 
 @bp.get("/venues/<int:venue_id>")
 def venue_page(venue_id):
-    """R-V-2 venue + R-C-1 its courts, each with a 'create match' link (FR-10)."""
+    """R-V-2 venue + R-C-1 its courts, with the add-court form (FR-10, FR-31)."""
     venue = query_one(V()["R-V-2"], {"venue_id": venue_id})
     if venue is None:
         abort(404)
     return render_template("venues/venue.html", v=venue,
-                           courts=query(V()["R-C-1"], {"venue_id": venue_id}))
+                           courts=query(V()["R-C-1"], {"venue_id": venue_id}),
+                           sports=query(SPORTS_SQL))
+
+
+def _venue_form():
+    f = request.form
+    city, _, district = (f.get("place") or "").partition("|")
+    return {"name": _text("name", 100) or "", "city": city or None, "district": district or None,
+            "address": _text("address", 255),
+            "latitude": _decimal(f.get("latitude")), "longitude": _decimal(f.get("longitude")),
+            "sport_id": to_int(f.get("sport_id")), "court_name": _text("court_name", 60) or "",
+            "is_indoor": f.get("is_indoor") == "on"}
+
+
+@bp.route("/venues/new", methods=["GET", "POST"])
+def new_venue():
+    """R-V-3 similar venues, then C-V-1 venue + first court (FR-31)."""
+    form, similar = {"place": "İstanbul|Kadıköy", "court_name": "Saha 1"}, []
+    if request.method == "POST":
+        p = {"user_id": me_id(), **_venue_form()}
+        form = {**request.form}
+        if not (p["name"] and p["city"] and p["court_name"] and p["sport_id"]):
+            flash("Name, district, sport and court name are required.", "error")
+        else:
+            similar = query(V()["R-V-3"], p)
+            if similar and request.form.get("confirm") != "on":
+                flash("Similar venues already exist in this district. Use one of them, "
+                      "or tick 'Add anyway'.", "error")
+            else:
+                try:
+                    rows = execute(V()["C-V-1"], p)
+                except psycopg.Error as err:
+                    flash_db_error(err)
+                else:
+                    if flash_result(rows, "Venue added (unverified until an admin checks it).",
+                                    "Not added: you can add at most 5 venues in 24 hours."):
+                        return redirect(url_for("venues.venue_page", venue_id=rows[0]["venue_id"]))
+    return render_template("venues/new.html", form=form, similar=similar,
+                           sports=query(SPORTS_SQL), places=query(PLACES_SQL))
+
+
+@bp.post("/venues/<int:venue_id>/courts")
+def add_court(venue_id):
+    """C-C-1: add a missing court to a venue (FR-31)."""
+    p = {"user_id": me_id(), "venue_id": venue_id, "sport_id": to_int(request.form.get("sport_id")),
+         "court_name": _text("court_name", 60) or "", "is_indoor": request.form.get("is_indoor") == "on"}
+    try:
+        rows = execute(V()["C-C-1"], p)
+    except psycopg.Error as err:
+        flash_db_error(err)
+    else:
+        flash_result(rows, f"Court '{p['court_name']}' added.",
+                     "Not added: the venue is inactive or merged.")
+    return redirect(url_for("venues.venue_page", venue_id=venue_id))
 
 
 # ---------------------------------------------------------------- matches
@@ -149,7 +217,7 @@ def _create_refusal(court, p):
     if p["min_skill"] is not None and not p["min_skill"] <= court["my_level"] <= p["max_skill"]:
         return (f"the skill range {p['min_skill']}–{p['max_skill']} must include "
                 f"your own level ({court['my_level']}).")
-    clash = query_one(CLASH_SQL, p)
+    clash = query_one(CLASH_SQL, {**p, "match_id": 0})
     if clash:
         return (f"you already play '{clash['title']}' at that time "
                 f"({clash['starts_at']:%d.%m %H:%M}–{clash['ends_at']:%H:%M}).")
@@ -184,3 +252,85 @@ def new_match():
                     return redirect(url_for("play.match_page", match_id=m["match_id"]))
                 flash("Not created: " + _create_refusal(court, p), "error")
     return render_template("organize/new_match.html", c=court, form=form, durations=DURATIONS)
+
+
+@bp.get("/me/organized")
+def my_organized():
+    """R-M-1: matches I organize, with edit / cancel / delete / result actions."""
+    return render_template("organize/my_organized.html",
+                           rows=query(V()["R-M-1"], {"user_id": me_id()}),
+                           now=datetime.now(timezone.utc))
+
+
+def _organizer_write(tag, ok, refused, **params):
+    try:
+        rows = execute(V()[tag], {"user_id": me_id(), **params})
+    except psycopg.Error as err:
+        flash_db_error(err)
+        return []
+    return flash_result(rows, ok, refused)
+
+
+@bp.route("/matches/<int:match_id>/edit", methods=["GET", "POST"])
+def edit_match(match_id):
+    """R-M-2 + U-M-1: edit an upcoming match under the BR-17 rules (FR-13)."""
+    p = {"match_id": match_id, "user_id": me_id()}
+    m = query_one(V()["R-M-2"], p)
+    if m is None:
+        abort(404)      # not a match of mine
+    if request.method == "POST":
+        params = {**p, "court_id": to_int(request.form.get("court_id")) or m["court_id"], **_match_form()}
+        if not (params["title"] and params["starts_at"] and params["duration_min"]
+                and params["capacity"] and params["court_cost"] is not None):
+            flash("Title, start, duration, capacity and court cost are required.", "error")
+        elif _organizer_write(
+                "U-M-1", "Match updated.",
+                "Not changed. Once another player has joined, court, time, capacity and cost "
+                "are frozen and the skill range can only be widened (BR-17); the range must "
+                "include your level, and the new time must not clash with your other matches.",
+                **params):
+            return redirect(url_for("venues.my_organized"))
+        m = query_one(V()["R-M-2"], p)
+    return render_template(
+        "organize/edit_match.html", m=m, durations=DURATIONS,
+        courts=query(SAME_SPORT_COURTS_SQL, m), participants=query(PARTICIPANTS_SQL, p))
+
+
+@bp.post("/matches/<int:match_id>/cancel")
+def cancel_match(match_id):
+    """U-M-2: cancel an upcoming match; a system message goes to the room (FR-13)."""
+    _organizer_write("U-M-2", "Match cancelled; the court slot is free again.",
+                     "Not cancelled: only the organizer can cancel a match before it starts.",
+                     match_id=match_id)
+    return redirect(url_for("venues.my_organized"))
+
+
+@bp.post("/matches/<int:match_id>/delete")
+def delete_match(match_id):
+    """D-M-1: delete a match while nobody else has joined (FR-13)."""
+    _organizer_write("D-M-1", "Match deleted.",
+                     "Not deleted: other players have joined. Cancel the match instead.",
+                     match_id=match_id)
+    return redirect(url_for("venues.my_organized"))
+
+
+@bp.post("/matches/<int:match_id>/result")
+def record_result(match_id):
+    """U-M-3: record or correct the score inside the 72-hour window (FR-14)."""
+    _organizer_write("U-M-3", "Result saved; the match is completed.",
+                     "Not saved: the result can be recorded only between the end of the "
+                     "match and 72 hours later (BR-20).",
+                     match_id=match_id, score_a=to_int(request.form.get("score_a")),
+                     score_b=to_int(request.form.get("score_b")))
+    return redirect(url_for("venues.my_organized"))
+
+
+@bp.post("/matches/<int:match_id>/transfer")
+def transfer_match(match_id):
+    """U-M-4: hand the organizer role to another confirmed participant (FR-29)."""
+    if _organizer_write("U-M-4", "You handed over the organizer role.",
+                        "Not transferred: choose a confirmed participant of an upcoming match.",
+                        match_id=match_id,
+                        new_organizer_id=to_int(request.form.get("new_organizer_id"))):
+        return redirect(url_for("play.match_page", match_id=match_id))
+    return redirect(url_for("venues.edit_match", match_id=match_id))

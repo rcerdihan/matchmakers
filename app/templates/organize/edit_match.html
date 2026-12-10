@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ m.title }} · MatchMakers{% endblock %}
+{% block content %}
+<h1>Edit match <span class="badge">{{ m.status }}</span></h1>
+<div class="card">
+  <div><a href="{{ url_for('play.match_page', match_id=m.match_id) }}">{{ m.title }}</a> · {{ m.sport }} · {{ m.venue }}</div>
+  <div>{{ m.confirmed_count }} / {{ m.capacity }} spots taken · {{ '%.0f'|format(m.fee_per_player) }} TL per player</div>
+  {% if not m.editable %}
+    <div class="muted">Other players have joined: court, time, capacity and cost are frozen, and the skill range can only be widened (BR-17).</div>
+  {% endif %}
+</div>
+
+<form class="stack card" method="post">
+  <label>Title <input name="title" value="{{ m.title }}" maxlength="100" required></label>
+  <label>Description <textarea name="description" rows="2" maxlength="1000">{{ m.description or '' }}</textarea></label>
+  <label>Court
+    <select name="court_id" {% if not m.editable %}disabled{% endif %}>
+      {% for c in courts %}<option value="{{ c.court_id }}" {% if c.court_id == m.court_id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <div class="row">
+    <label>Start (İstanbul time)
+      <input type="datetime-local" name="starts_at" value="{{ m.starts_at.strftime('%Y-%m-%dT%H:%M') }}" {% if not m.editable %}readonly{% endif %} required></label>
+    <label>Duration
+      <select name="duration_min">
+        {% for d in durations %}<option value="{{ d }}" {% if d == m.duration_min %}selected{% elif not m.editable %}disabled{% endif %}>{{ d }} min</option>{% endfor %}
+      </select>
+    </label>
+  </div>
+  <div class="row">
+    <label>Capacity <input type="number" name="capacity" value="{{ m.capacity }}" min="2" max="30" {% if not m.editable %}readonly{% endif %} required></label>
+    <label>Total court cost (TL) <input type="number" name="court_cost" value="{{ m.court_cost }}" min="0" max="50000" step="0.01" {% if not m.editable %}readonly{% endif %} required></label>
+  </div>
+  <div class="row">
+    <label>Min level
+      <select name="min_skill"><option value="">any</option>{% for l in range(1, 6) %}<option {% if l == m.min_skill %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+    </label>
+    <label>Max level
+      <select name="max_skill"><option value="">any</option>{% for l in range(1, 6) %}<option {% if l == m.max_skill %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+    </label>
+  </div>
+  {% if not m.editable %}<input type="hidden" name="court_id" value="{{ m.court_id }}">{% endif %}
+  <div><button type="submit">Save changes</button></div>
+</form>
+
+{% if participants %}
+<h2>Hand over the organizer role</h2>
+<form class="row card" method="post" action="{{ url_for('venues.transfer_match', match_id=m.match_id) }}">
+  <label>New organizer
+    <select name="new_organizer_id">{% for p in participants %}<option value="{{ p.user_id }}">{{ p.player }}</option>{% endfor %}</select>
+  </label>
+  <button type="submit">Transfer</button>
+</form>
+{% endif %}
+{% endblock %}

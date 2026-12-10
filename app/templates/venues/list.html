@@ -40,7 +40,7 @@
 <p><a href="{{ url_for('venues.popular_venues') }}">Most popular venues (last 90 days)</a></p>
 
 <p class="muted">{{ rows|length }} venue{{ '' if rows|length == 1 else 's' }} in {{ f.city }}{% if rows|length == 50 %} (first 50){% endif %}.
-   Open a venue and pick a court to create a match.</p>
+   Missing a venue? <a href="{{ url_for('venues.new_venue') }}">Add it</a>.</p>
 
 <div class="table-wrap">
 <table>

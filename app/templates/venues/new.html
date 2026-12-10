@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Add a venue · MatchMakers{% endblock %}
+{% block content %}
+<h1>Add a missing venue</h1>
+
+{% if similar %}
+<div class="card">
+  <strong>Similar venues in this district:</strong>
+  <ul>
+  {% for s in similar %}
+    <li><a href="{{ url_for('venues.venue_page', venue_id=s.venue_id) }}">{{ s.name }}</a>
+        {% if s.address %}<span class="muted">· {{ s.address }}</span>{% endif %}
+        <span class="badge">{{ s.status }}</span></li>
+  {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<form class="stack card" method="post">
+  <label>Venue name <input name="name" value="{{ form.name or '' }}" maxlength="100" required></label>
+  <label>District
+    <select name="place">
+      {% for p in places %}
+        {% set key = p.city ~ '|' ~ p.district %}
+        <option value="{{ key }}" {% if key == form.place %}selected{% endif %}>{{ p.district }}, {{ p.city }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Address <input name="address" value="{{ form.address or '' }}" maxlength="255"></label>
+  <div class="row">
+    <label>Latitude <input name="latitude" value="{{ form.latitude or '' }}" inputmode="decimal" placeholder="40.98"></label>
+    <label>Longitude <input name="longitude" value="{{ form.longitude or '' }}" inputmode="decimal" placeholder="29.03"></label>
+  </div>
+  <div class="row">
+    <label>First court <input name="court_name" value="{{ form.court_name or '' }}" maxlength="60" required></label>
+    <label>Sport
+      <select name="sport_id">
+        {% for s in sports %}<option value="{{ s.sport_id }}" {% if s.sport_id|string == form.sport_id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" name="is_indoor" {% if form.is_indoor %}checked{% endif %}> Indoor</label>
+  </div>
+  {% if similar %}<label class="check"><input type="checkbox" name="confirm"> Add anyway, it is a different venue</label>{% endif %}
+  <div><button type="submit">Add venue</button></div>
+</form>
+<p class="muted">New venues are "unverified" until an admin checks them, but you can create matches on them right away. You can add at most 5 venues in 24 hours.</p>
+{% endblock %}

@@ -1,12 +1,13 @@
 -- =====================================================================
 --  Raw SQL CRUD - Venues, courts & matches (Ramazan Keskin)
---  Tables: venues, courts (FR-10), matches (FR-11)
+--  Tables: venues, courts (FR-10, FR-31), matches (FR-11, FR-13, FR-14, FR-29)
 --
 --  Every statement uses named placeholders (%(name)s) exactly as psycopg
 --  binds them from Flask (NFR-03): user input is never concatenated.
---  The current user (%(user_id)s) is part of the WHERE clause that checks
---  the rules (NFR-02). A write that returns no row means "a rule failed";
---  the route then shows a message.
+--  The current user (%(user_id)s) is part of every WHERE clause that checks
+--  ownership or the admin role (NFR-02), so changing an id in a URL cannot
+--  touch somebody else's match. A write that returns no row means "not
+--  allowed or a rule failed"; the route then shows a message.
 --  Time values from forms are local times (Europe/Istanbul): each pooled
 --  connection sets that session time zone, so ::timestamptz reads them
 --  correctly and the database stores UTC (BR-16).
@@ -18,7 +19,7 @@
 
 
 -- =====================================================================
---  A. venues and courts - browse (FR-10)
+--  A. venues and courts - browse, add, verify (FR-10, FR-31; BR-07, BR-27)
 -- =====================================================================
 
 -- @R-V-1  READ: browse venues with optional filters (FR-10): city,
@@ -79,8 +80,98 @@ JOIN sports s ON s.sport_id = c.sport_id
 WHERE c.venue_id = %(venue_id)s
 ORDER BY c.is_active DESC, s.name, c.name;
 
+-- @R-V-3  READ: similar venues in the same city and district, shown before
+--         a player adds a new one, to avoid duplicates (FR-31). A venue is
+--         similar if one name contains the other (case-insensitive).
+SELECT v.venue_id, v.name, v.address, v.status
+FROM venues v
+WHERE v.is_active
+  AND v.merged_into IS NULL
+  AND v.city = %(city)s
+  AND v.district = %(district)s
+  AND (strpos(lower(v.name), lower(%(name)s::varchar)) > 0
+       OR strpos(lower(%(name)s::varchar), lower(v.name)) > 0)
+ORDER BY v.name
+LIMIT 10;
+
+-- @C-V-1  CREATE: a player adds a missing venue together with its first
+--         court, in ONE statement (FR-31; a venue never exists without a
+--         court). It starts 'unverified' (BR-27) and can be used at once.
+--         Refused (0 rows) when the player already added 5 venues in the
+--         last 24 hours or has no player profile.
+--         venues_name_uq rejects the same name in the same city/district
+--         (BR-07); venues_coords_chk rejects only one of lat/lon.
+WITH allowed AS (
+    SELECT 1
+    WHERE EXISTS (SELECT 1 FROM player_profiles WHERE user_id = %(user_id)s)
+      AND (SELECT COUNT(*) FROM venues
+            WHERE created_by = %(user_id)s
+              AND created_at > now() - INTERVAL '24 hours') < 5
+), new_venue AS (
+    INSERT INTO venues (name, city, district, address, latitude, longitude, created_by)
+    SELECT %(name)s, %(city)s, %(district)s, %(address)s, %(latitude)s, %(longitude)s, %(user_id)s
+    FROM allowed
+    RETURNING venue_id, name, city, district, status, created_at
+), new_court AS (
+    INSERT INTO courts (venue_id, sport_id, name, is_indoor, created_by)
+    SELECT venue_id, %(sport_id)s, %(court_name)s, %(is_indoor)s, %(user_id)s
+    FROM new_venue
+    RETURNING court_id, venue_id, sport_id, name, is_indoor
+)
+SELECT v.venue_id, v.name, v.city, v.district, v.status, v.created_at,
+       c.court_id, c.name AS court_name, c.sport_id, c.is_indoor
+FROM new_venue v
+JOIN new_court c ON c.venue_id = v.venue_id;
+
+-- @C-C-1  CREATE: a player adds a missing court to an existing, active
+--         venue (FR-31). courts_name_uq rejects a second court with the
+--         same name in the venue (BR-07).
+INSERT INTO courts (venue_id, sport_id, name, is_indoor, created_by)
+SELECT v.venue_id, s.sport_id, %(court_name)s, %(is_indoor)s, %(user_id)s
+FROM venues v
+JOIN sports s ON s.sport_id = %(sport_id)s AND s.is_active
+WHERE v.venue_id = %(venue_id)s
+  AND v.is_active
+  AND v.merged_into IS NULL
+RETURNING court_id, venue_id, sport_id, name, is_indoor, created_at;
+
+-- @U-V-1  UPDATE (admin): verify a player-added venue (BR-27).
+--         0 rows -> not an admin, or the venue is already verified / merged.
+UPDATE venues v
+   SET status = 'verified'
+ WHERE v.venue_id = %(venue_id)s
+   AND v.status = 'unverified'
+   AND v.merged_into IS NULL
+   AND EXISTS (SELECT 1 FROM users a
+                WHERE a.user_id = %(user_id)s AND a.role = 'admin' AND a.status = 'active')
+RETURNING v.venue_id, v.name, v.status;
+
+-- @U-C-1  UPDATE (admin): deactivate or reactivate a court (FR-10). A court
+--         with matches is never deleted, only deactivated; a deactivated
+--         court cannot get new matches (C-M-1). The application role can
+--         update only name, venue, indoor and active flag of a court
+--         (column privileges, NFR-03): its sport and reference price are fixed.
+UPDATE courts c
+   SET is_active = %(is_active)s
+ WHERE c.court_id = %(court_id)s
+   AND EXISTS (SELECT 1 FROM users a
+                WHERE a.user_id = %(user_id)s AND a.role = 'admin' AND a.status = 'active')
+RETURNING c.court_id, c.name, c.is_active;
+
+-- @D-C-1  DELETE (admin): delete a court that never hosted a match (FR-10).
+--         A used court returns 0 rows here; even without that check,
+--         matches.court_id ON DELETE RESTRICT would reject the delete.
+DELETE FROM courts c
+ WHERE c.court_id = %(court_id)s
+   AND NOT EXISTS (SELECT 1 FROM matches m WHERE m.court_id = c.court_id)
+   AND EXISTS (SELECT 1 FROM users a
+                WHERE a.user_id = %(user_id)s AND a.role = 'admin' AND a.status = 'active')
+RETURNING c.court_id, c.venue_id, c.name;
+
+
 -- =====================================================================
---  B. matches - create (FR-11; BR-08, BR-11, BR-18, BR-19, BR-21)
+--  B. matches - create, read, edit, cancel, result, transfer, delete
+--     (FR-11, FR-13, FR-14, FR-29; BR-08, BR-11, BR-17 - BR-21)
 -- =====================================================================
 
 -- @C-M-1  CREATE: a player creates a match and becomes its first confirmed
@@ -136,3 +227,188 @@ WITH new_match AS (
 SELECT n.*
 FROM new_match n
 JOIN organizer o ON o.match_id = n.match_id;
+
+-- @R-M-1  READ: the matches I organize (FR-13, FR-14): upcoming ones first,
+--         then the past ones. "editable" = nobody else has joined, so court,
+--         time, capacity and cost may still change (BR-17); "result_open" =
+--         inside the 72-hour result window (BR-20).
+SELECT m.match_id, m.title, m.status, m.starts_at, m.ends_at,
+       s.name AS sport, v.name AS venue, c.name AS court,
+       m.capacity, m.confirmed_count, m.court_cost, m.fee_per_player,
+       m.min_skill, m.max_skill, m.score_a, m.score_b, m.result_recorded_at,
+       NOT EXISTS (SELECT 1 FROM match_participants o
+                    WHERE o.match_id = m.match_id
+                      AND o.user_id <> m.organizer_id
+                      AND o.status = 'confirmed')                         AS editable,
+       (m.status IN ('scheduled', 'completed')
+        AND now() BETWEEN m.ends_at AND m.ends_at + INTERVAL '72 hours')  AS result_open
+FROM matches m
+JOIN courts c ON c.court_id = m.court_id
+JOIN venues v ON v.venue_id = c.venue_id
+JOIN sports s ON s.sport_id = c.sport_id
+WHERE m.organizer_id = %(user_id)s
+ORDER BY (m.starts_at > now()) DESC,
+         CASE WHEN m.starts_at > now() THEN m.starts_at END ASC,
+         m.starts_at DESC
+LIMIT 40;
+
+-- @R-M-2  READ: one of my matches for the edit form, with its sport and
+--         venue (courts of the same venue and sport may replace the court).
+SELECT m.match_id, m.title, m.description, m.status, m.court_id, m.starts_at,
+       (EXTRACT(EPOCH FROM m.ends_at - m.starts_at) / 60)::int AS duration_min,
+       m.capacity, m.confirmed_count, m.min_skill, m.max_skill, m.court_cost,
+       m.fee_per_player, c.sport_id, c.venue_id, s.name AS sport, v.name AS venue,
+       NOT EXISTS (SELECT 1 FROM match_participants o
+                    WHERE o.match_id = m.match_id
+                      AND o.user_id <> m.organizer_id
+                      AND o.status = 'confirmed') AS editable
+FROM matches m
+JOIN courts c ON c.court_id = m.court_id
+JOIN venues v ON v.venue_id = c.venue_id
+JOIN sports s ON s.sport_id = c.sport_id
+WHERE m.match_id = %(match_id)s
+  AND m.organizer_id = %(user_id)s;
+
+-- @U-M-1  UPDATE: the organizer edits an upcoming match (FR-13, BR-17).
+--         While nobody else has joined, everything may change: court (same
+--         sport, active), time, capacity, court cost and skill range; the
+--         fee is recomputed by the generated column (BR-19).
+--         Once another player has joined, court, time, capacity and cost
+--         must stay as they are, and the skill range may only be widened.
+--         The new range must include the organizer's level (FR-11) and a new
+--         time must not clash with the organizer's other matches (BR-11).
+--         0 rows -> not the organizer, not upcoming, or a BR-17 rule failed.
+--         The DBMS still rejects a booked slot (matches_court_no_overlap),
+--         a capacity below the occupied spots (matches_count_chk) and the
+--         other CHECKs of C-M-1.
+UPDATE matches m
+   SET title       = %(title)s,
+       description = %(description)s,
+       court_id    = %(court_id)s,
+       starts_at   = %(starts_at)s::timestamptz,
+       ends_at     = %(starts_at)s::timestamptz + make_interval(mins => %(duration_min)s::int),
+       capacity    = %(capacity)s,
+       court_cost  = %(court_cost)s,
+       min_skill   = %(min_skill)s,
+       max_skill   = %(max_skill)s
+  FROM courts oc, courts nc, player_sports ps
+ WHERE m.match_id     = %(match_id)s
+   AND m.organizer_id = %(user_id)s
+   AND m.status       = 'scheduled'
+   AND m.starts_at    > now()
+   AND %(starts_at)s::timestamptz > now()
+   AND oc.court_id = m.court_id
+   AND nc.court_id = %(court_id)s
+   AND nc.sport_id = oc.sport_id
+   AND (nc.court_id = oc.court_id OR nc.is_active)
+   AND ps.user_id  = m.organizer_id
+   AND ps.sport_id = oc.sport_id
+   AND (%(min_skill)s::smallint IS NULL
+        OR ps.skill_level BETWEEN %(min_skill)s::smallint AND %(max_skill)s::smallint)
+   AND (
+        -- nobody else has joined: every field may change (FR-13)
+        NOT EXISTS (SELECT 1 FROM match_participants o
+                     WHERE o.match_id = m.match_id
+                       AND o.user_id <> m.organizer_id
+                       AND o.status = 'confirmed')
+        OR (-- somebody joined: frozen fields unchanged, range only widened (BR-17)
+                %(court_id)s::int = m.court_id
+            AND %(starts_at)s::timestamptz = m.starts_at
+            AND %(starts_at)s::timestamptz + make_interval(mins => %(duration_min)s::int) = m.ends_at
+            AND %(capacity)s::smallint = m.capacity
+            AND %(court_cost)s::numeric = m.court_cost
+            AND (%(min_skill)s::smallint IS NULL
+                 OR (m.min_skill IS NOT NULL
+                     AND %(min_skill)s::smallint <= m.min_skill
+                     AND %(max_skill)s::smallint >= m.max_skill))))
+   AND NOT EXISTS (
+         SELECT 1
+           FROM match_participants o
+           JOIN matches om ON om.match_id = o.match_id
+          WHERE o.user_id = m.organizer_id
+            AND o.status  = 'confirmed'
+            AND om.status = 'scheduled'
+            AND om.match_id <> m.match_id
+            AND tstzrange(om.starts_at, om.ends_at, '[)')
+             && tstzrange(%(starts_at)s::timestamptz,
+                          %(starts_at)s::timestamptz + make_interval(mins => %(duration_min)s::int), '[)'))
+RETURNING m.match_id, m.title, m.court_id, m.starts_at, m.ends_at, m.capacity,
+          m.court_cost, m.fee_per_player, m.min_skill, m.max_skill;
+
+-- @U-M-2  UPDATE: the organizer cancels an upcoming match (FR-13) and a
+--         system message is posted in the match room (FR-26), in ONE
+--         statement. Cancelling frees the court slot: the exclusion
+--         constraint ignores cancelled matches (BR-18).
+WITH cancelled AS (
+    UPDATE matches
+       SET status = 'cancelled'
+     WHERE match_id     = %(match_id)s
+       AND organizer_id = %(user_id)s
+       AND status       = 'scheduled'
+       AND starts_at    > now()
+    RETURNING match_id, title, status
+), note AS (
+    INSERT INTO messages (match_id, kind, body)
+    SELECT match_id, 'system', 'Bu maç organizatör tarafından iptal edildi.'
+    FROM cancelled
+    RETURNING message_id
+)
+SELECT c.match_id, c.title, c.status, (SELECT COUNT(*) FROM note) AS system_messages
+FROM cancelled c;
+
+-- @U-M-3  UPDATE: the organizer records or corrects the final score, only
+--         inside the 72-hour window after the end (FR-14, BR-20). The match
+--         becomes 'completed'; matches_result_chk and matches_recorded_chk
+--         keep score, status and result time consistent.
+UPDATE matches
+   SET score_a            = %(score_a)s,
+       score_b            = %(score_b)s,
+       status             = 'completed',
+       result_recorded_at = now()
+ WHERE match_id     = %(match_id)s
+   AND organizer_id = %(user_id)s
+   AND status IN ('scheduled', 'completed')
+   AND now() BETWEEN ends_at AND ends_at + INTERVAL '72 hours'
+RETURNING match_id, status, score_a, score_b, result_recorded_at;
+
+-- @U-M-4  UPDATE: the organizer transfers the organizer role of an upcoming
+--         match to another confirmed participant (FR-29), with a system
+--         message in the match room. The deferred composite FK
+--         (match_id, organizer_id) -> match_participants guarantees that the
+--         new organizer is a participant (BR-21).
+WITH moved AS (
+    UPDATE matches m
+       SET organizer_id = %(new_organizer_id)s
+     WHERE m.match_id     = %(match_id)s
+       AND m.organizer_id = %(user_id)s
+       AND m.status       = 'scheduled'
+       AND m.starts_at    > now()
+       AND %(new_organizer_id)s::bigint <> %(user_id)s::bigint
+       AND EXISTS (SELECT 1 FROM match_participants p
+                    WHERE p.match_id = m.match_id
+                      AND p.user_id  = %(new_organizer_id)s
+                      AND p.status   = 'confirmed')
+    RETURNING m.match_id, m.organizer_id
+), note AS (
+    INSERT INTO messages (match_id, kind, body)
+    SELECT mv.match_id, 'system',
+           'Organizatörlük ' || pp.first_name || ' ' || pp.last_name || ' adlı oyuncuya devredildi.'
+    FROM moved mv
+    JOIN player_profiles pp ON pp.user_id = mv.organizer_id
+    RETURNING message_id
+)
+SELECT mv.match_id, mv.organizer_id, (SELECT COUNT(*) FROM note) AS system_messages
+FROM moved mv;
+
+-- @D-M-1  DELETE: the organizer deletes a scheduled or cancelled match while
+--         nobody else has joined (FR-13). The organizer's participation row
+--         and the room messages go with it (ON DELETE CASCADE).
+DELETE FROM matches m
+ WHERE m.match_id     = %(match_id)s
+   AND m.organizer_id = %(user_id)s
+   AND m.status IN ('scheduled', 'cancelled')
+   AND NOT EXISTS (SELECT 1 FROM match_participants o
+                    WHERE o.match_id = m.match_id
+                      AND o.user_id <> m.organizer_id
+                      AND o.status = 'confirmed')
+RETURNING m.match_id, m.title;

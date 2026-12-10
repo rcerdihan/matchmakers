@@ -97,8 +97,11 @@ The web application connects as the least-privilege role `mm_app` (DML only, see
 | `/me/teams` | My teams, requests and their history | R5 (FR-24, FR-30) |
 | `/venues` | Browse venues by district, sport, indoor/outdoor, status and name | `venues_matches_crud.sql` R-V-1 (FR-10) |
 | `/venues/popular` | Venue popularity ranking: completed matches and average fill rate in the last 90 days | complex query Q-06 of `complex_queries_m2.sql` (FR-10) |
-| `/venues/<id>` | Venue page with its courts and reference prices | R-V-2, R-C-1 (FR-10) |
+| `/venues/<id>` | Venue page with its courts and reference prices; add a missing court | R-V-2, R-C-1, C-C-1 (FR-10, FR-31) |
+| `/venues/new` | Add a missing venue with its first court; similar venues are shown first | R-V-3, C-V-1 (FR-31) |
 | `/matches/new?court_id=` | Create a match on a court; the organizer joins in the same statement, the DB computes the fee | C-M-1 (FR-11) |
+| `/me/organized` | Matches I organize: edit, cancel, delete, record the result | R-M-1, U-M-2, D-M-1, U-M-3 (FR-13, FR-14) |
+| `/matches/<id>/edit` | Edit a match under the BR-17 rules; hand over the organizer role | R-M-2, U-M-1, U-M-4 (FR-13, FR-29) |
 
 ### Project structure
 

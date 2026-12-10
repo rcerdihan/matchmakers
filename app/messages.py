@@ -150,3 +150,11 @@ def hide(message_id):
     _write("U-MS-1", message_id=message_id, is_hidden=True, ok="Message hidden.",
            refused="Only an admin can hide messages.")
     return _back()
+
+
+@bp.post("/messages/<int:message_id>/show")
+def show(message_id):
+    """U-MS-1: an admin shows a hidden message again."""
+    _write("U-MS-1", message_id=message_id, is_hidden=False, ok="Message visible again.",
+           refused="Only an admin can show hidden messages.")
+    return _back()

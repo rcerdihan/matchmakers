@@ -107,7 +107,7 @@ The web application connects as the least-privilege role `mm_app` (DML only, see
 | `/sports/demand` | Admin dashboard: position supply vs. demand in upcoming matches | complex query Q-04 of `complex_queries_m2.sql` (FR-09) |
 | `/players` | Player search by sport, level range, position, district, "looking for a team", optionally only players free in a time slot | complex query Q-03 (FR-08) |
 | `/matches/<id>/room`, `/teams/<id>/room` | Message room of a match / team: read the latest 50 messages and post (members only); outsiders send a private message to the organizer / captain | R-MS-1, C-MS-1, C-MS-2 (FR-26, FR-27) |
-| `/me/messages` | My private messages with reply; delete own messages; admins hide messages | R-MS-2, C-MS-2, D-MS-1, U-MS-1 (FR-27) |
+| `/me/messages` | My private messages with reply; delete own messages; admins hide a room message and show it again | R-MS-2, C-MS-2, D-MS-1, U-MS-1 (FR-27) |
 
 ### Project structure
 

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}My messages · MatchMakers{% endblock %}
+{% block content %}
+<h1>My private messages</h1>
+<p class="muted">Inquiries to organizers and captains and their replies (FR-27), newest first.</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>When</th><th>About</th><th>With</th><th>Message</th><th>Reply</th></tr></thead>
+  <tbody>
+  {% for m in rows %}
+    <tr>
+      <td>{{ m.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+      <td>
+        {% if m.match_id %}<a href="{{ url_for('messages.match_room', room_id=m.match_id) }}">{{ m.about }}</a> <span class="badge">match</span>
+        {% else %}<a href="{{ url_for('messages.team_room', room_id=m.team_id) }}">{{ m.about }}</a> <span class="badge">team</span>{% endif %}
+      </td>
+      <td>{{ 'to' if m.sent_by_me else 'from' }} {{ m.other_person }}</td>
+      <td {% if m.body == '(message deleted)' %}class="muted"{% endif %}>{{ m.body }}
+        {% if m.sent_by_me and m.body != '(message deleted)' %}
+          <form class="inline" method="post" action="{{ url_for('messages.delete', message_id=m.message_id) }}">
+            <button class="link danger" type="submit">delete</button></form>
+        {% endif %}
+      </td>
+      <td>
+        {% if m.other_id %}
+        <form class="row" method="post" action="{{ url_for('messages.send_private') }}">
+          {% if m.match_id %}<input type="hidden" name="match_id" value="{{ m.match_id }}">
+          {% else %}<input type="hidden" name="team_id" value="{{ m.team_id }}">{% endif %}
+          <input type="hidden" name="recipient_id" value="{{ m.other_id }}">
+          <input name="body" maxlength="1000" required placeholder="Reply…">
+          <button class="link" type="submit">send</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="muted">No private messages yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Position supply vs. demand · MatchMakers{% endblock %}
+{% block content %}
+<h1>Position supply vs. demand</h1>
+<p class="muted">Admin dashboard (FR-09, complex query Q-04). Supply: active players who prefer the position.
+Demand: open spots for it in upcoming matches with free spots, from the sport's players per side
+divided over its positions, minus the participants already playing there.</p>
+
+<table>
+  <thead><tr><th>Sport</th><th>Position</th><th class="num">Supply</th><th class="num">Demand</th><th class="num">Players per open spot</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td>{{ r.sport }}</td>
+      <td>{{ r.position }}</td>
+      <td class="num">{{ r.supply }}</td>
+      <td class="num">{{ r.demand }}</td>
+      <td class="num">{{ r.players_per_open_spot if r.players_per_open_spot is not none else '–' }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="muted">No positions.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

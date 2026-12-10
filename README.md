@@ -81,7 +81,7 @@ flask --app app run --debug                # http://localhost:5000
 
 `rebuild.sql` drops and recreates the schema; with `-v with_seed=1` it also loads the seed data (2,000 users, 10,000 matches, ≈107,000 participations, ≈30,000 messages). Demo logins: `admin@matchmakers.test` and `demo@matchmakers.test`, password `MatchMakers2026!`. Details: [`db/seed/README.md`](db/seed/README.md).
 
-The web application connects as the least-privilege role `mm_app` (DML only, see [`db/roles_m2.sql`](db/roles_m2.sql)) through a `psycopg_pool` connection pool. Every query is raw SQL with bound parameters. The CRUD statements are not copied into Python: `app/sql.py` loads them from `db/crud/*.sql` by their `-- @TAG`, so the routes run exactly the documented SQL. Until login is implemented, the app acts as the seed user `demo@matchmakers.test` (Deniz Yılmaz). Current pages:
+The web application connects as the least-privilege role `mm_app` (DML only, see [`db/roles_m2.sql`](db/roles_m2.sql)) through a `psycopg_pool` connection pool. Every query is raw SQL with bound parameters. The CRUD statements are not copied into Python: `app/sql.py` loads them from `db/crud/*.sql` by their `-- @TAG`, so the routes run exactly the documented SQL. Until login is implemented, the app acts as the seed user `demo@matchmakers.test` (Deniz Yılmaz); the "switch to admin" link in the menu acts as `admin@matchmakers.test` instead, to show the admin pages (temporary, removed once login is merged). Current pages:
 
 | URL | What it shows | SQL |
 |---|---|---|
@@ -102,12 +102,19 @@ The web application connects as the least-privilege role `mm_app` (DML only, see
 | `/matches/new?court_id=` | Create a match on a court; the organizer joins in the same statement, the DB computes the fee | C-M-1 (FR-11) |
 | `/me/organized` | Matches I organize: edit, cancel, delete, record the result | R-M-1, U-M-2, D-M-1, U-M-3 (FR-13, FR-14) |
 | `/matches/<id>/edit` | Edit a match under the BR-17 rules; hand over the organizer role | R-M-2, U-M-1, U-M-4 (FR-13, FR-29) |
+| `/sports` | Sports with players per side, number of positions and players; admins also see inactive sports and add a sport | `catalog_messaging.sql` R-SP-1, C-SP-1 (FR-06) |
+| `/sports/<id>` | Positions of a sport and how many players prefer each; for admins: add, rename, delete positions, edit, deactivate or delete the sport | R-PO-1, C/U/D-PO-1, U-SP-1, D-SP-1 (FR-06, FR-07) |
+| `/sports/demand` | Admin dashboard: position supply vs. demand in upcoming matches | complex query Q-04 of `complex_queries_m2.sql` (FR-09) |
+| `/players` | Player search by sport, level range, position, district, "looking for a team", optionally only players free in a time slot | complex query Q-03 (FR-08) |
+| `/matches/<id>/room`, `/teams/<id>/room` | Message room of a match / team: read the latest 50 messages and post (members only); outsiders send a private message to the organizer / captain | R-MS-1, C-MS-1, C-MS-2 (FR-26, FR-27) |
+| `/me/messages` | My private messages with reply; delete own messages; admins hide messages | R-MS-2, C-MS-2, D-MS-1, U-MS-1 (FR-27) |
 
 ### Project structure
 
 ```
 app/                Flask application: factory (__init__.py), pool and transactions (db.py),
-                    SQL loader (sql.py), routes.py, teams.py, participation.py, venues.py, templates/
+                    SQL loader (sql.py), routes.py, teams.py, participation.py, venues.py,
+                    catalog.py, messages.py, templates/
 db/crud/            raw SQL CRUD per area, loaded by the routes, with runnable demos
 db/schema_m2.sql    13 tables, constraints, triggers, views
 db/roles_m2.sql     application role mm_app (NFR-03)

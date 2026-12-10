@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Room: {{ room.name }} · MatchMakers{% endblock %}
+{% block content %}
+{% set back = url_for('play.match_page', match_id=room.room_id) if kind == 'match' else url_for('teams.team_page', team_id=room.room_id) %}
+<h1>Room: {{ room.name }}
+  {% if room.is_member %}<span class="badge">you are a member</span>{% endif %}
+  {% if room.status %}<span class="badge">{{ room.status }}</span>{% endif %}</h1>
+<p class="muted"><a href="{{ back }}">← back to the {{ kind }}</a>
+  · {{ 'organizer' if kind == 'match' else 'captain' }}: {{ room.owner }}</p>
+
+{% if can_read %}
+{% if room.is_member %}
+<form class="stack" method="post" action="{{ url_for('messages.' ~ kind ~ '_post', room_id=room.room_id) }}" style="margin-bottom:20px">
+  <label>New message <textarea name="body" rows="2" maxlength="1000" required></textarea></label>
+  <div><button type="submit">Post</button></div>
+</form>
+{% else %}
+<p class="muted">You can read this room as an admin; only members can post.</p>
+{% endif %}
+<h2>Latest messages <span class="muted" style="font-weight:normal;font-size:13px">newest first</span></h2>
+<div class="card">
+  {% for m in rows %}
+    <div style="padding:8px 0;border-bottom:1px solid var(--line)">
+      <div style="font-size:13px" class="muted">
+        <strong style="color:var(--fg)">{{ m.sender }}</strong>
+        {% if m.kind == 'system' %}<span class="badge">system</span>{% endif %}
+        {% if m.recipient_id %}<span class="badge">private</span>{% endif %}
+        · {{ m.created_at.strftime('%d.%m.%Y %H:%M') }}
+        {% if m.sender_id == me.user_id and m.body != '(message deleted)' %}
+          · <form class="inline" method="post" action="{{ url_for('messages.delete', message_id=m.message_id) }}">
+              <button class="link danger" type="submit">delete</button></form>
+        {% endif %}
+        {% if me.role == 'admin' %}
+          · <form class="inline" method="post" action="{{ url_for('messages.hide', message_id=m.message_id) }}">
+              <button class="link danger" type="submit">hide</button></form>
+        {% endif %}
+      </div>
+      <div {% if m.body == '(message deleted)' %}class="muted"{% endif %}>{{ m.body }}</div>
+    </div>
+  {% else %}
+    <div class="muted">No messages yet.</div>
+  {% endfor %}
+  {% if rows|length == 50 %}<div class="muted" style="font-size:13px;margin-top:8px">Only the latest 50 messages are shown.</div>{% endif %}
+</div>
+
+{% else %}
+<div class="card">Only {{ 'confirmed participants of this match' if kind == 'match' else 'active members of this team' }}
+  can read this room. You can send a private message to the {{ 'organizer' if kind == 'match' else 'captain' }} instead.</div>
+<form class="stack" method="post" action="{{ url_for('messages.send_private') }}">
+  <input type="hidden" name="{{ kind }}_id" value="{{ room.room_id }}">
+  <input type="hidden" name="recipient_id" value="{{ room.owner_id }}">
+  <label>Message to {{ room.owner }} <textarea name="body" rows="3" maxlength="1000" required
+         placeholder="{{ 'Do you still need a goalkeeper?' if kind == 'match' else 'Are you still looking for players?' }}"></textarea></label>
+  <div><button type="submit">Send private message</button>
+    <a href="{{ url_for('messages.inbox') }}" style="margin-left:12px">my messages</a></div>
+</form>
+{% endif %}
+{% endblock %}

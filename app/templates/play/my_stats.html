@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}My statistics · MatchMakers{% endblock %}
+{% block content %}
+<h1>My statistics</h1>
+<p class="muted">Completed matches per sport (Q-08, view v_player_stats). Win rate counts matches with a reported score;
+attendance rate counts matches where the organizer recorded attendance.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Sport</th><th class="num">Played</th><th class="num">W</th><th class="num">D</th><th class="num">L</th>
+    <th class="num">Win rate</th><th class="num">Attendance</th><th class="num">Organized</th><th class="num">Results reported</th><th>Last played</th></tr></thead>
+  <tbody>
+  {% for r in stats %}
+    <tr>
+      <td>{{ r.sport }}</td>
+      <td class="num">{{ r.matches_played }}</td>
+      <td class="num">{{ r.wins }}</td>
+      <td class="num">{{ r.draws }}</td>
+      <td class="num">{{ r.losses }}</td>
+      <td class="num">{% if r.win_rate_pct is not none %}{{ r.win_rate_pct }} %{% else %}–{% endif %}</td>
+      <td class="num">{% if r.attendance_rate_pct is not none %}{{ r.attendance_rate_pct }} %{% else %}–{% endif %}</td>
+      <td class="num">{{ r.matches_organized }}</td>
+      <td class="num">{% if r.reporting_rate_pct is not none %}{{ r.reporting_rate_pct }} %{% else %}–{% endif %}</td>
+      <td>{{ r.last_played_at.strftime('%d.%m.%Y') if r.last_played_at else '–' }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="10" class="muted">No completed or organized matches yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<h2>Reliability leaderboard</h2>
+<form class="filters" method="get">
+  <label>Sport
+    <select name="sport_id">
+      {% for s in sports %}
+        <option value="{{ s.sport_id }}" {% if s.sport_id == sport_id %}selected{% endif %}>{{ s.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button type="submit">Show</button>
+</form>
+<p class="muted">Players with at least 10 completed matches with recorded attendance, ranked by attendance rate (Q-09, RANK() OVER).</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th class="num">Rank</th><th>Player</th><th class="num">Counted matches</th><th class="num">Attendance</th></tr></thead>
+  <tbody>
+  {% for r in leaders %}
+    <tr>
+      <td class="num">{{ r.rank }}</td>
+      <td>{{ r.player }}</td>
+      <td class="num">{{ r.counted_matches }}</td>
+      <td class="num">{{ r.attendance_rate_pct }} %</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="4" class="muted">No player has 10 counted matches in this sport yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

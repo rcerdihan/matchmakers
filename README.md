@@ -90,6 +90,7 @@ The web application connects as the least-privilege role `mm_app` (DML only, see
 | `/matches/<id>` | Match details, participants; join (with +1 guests), change guests, leave | `participation_crud.sql` R-MP-1, C-MP-1a/1b, U-MP-1, U-MP-2 (FR-16, FR-17, FR-28) |
 | `/me/matches` | My upcoming and past matches | R-MP-2 (FR-19) |
 | `/me/sports` | My sports: add, edit level / position / looking for a team, remove | C/R/U/D-PS-1 (FR-15) |
+| `/me/stats` | My statistics per sport and the reliability leaderboard of a sport | `complex_queries_m2.sql` Q-08 (`v_player_stats`), Q-09 (FR-19) |
 | `/teams` | Recruiting teams by sport and city | `teams.sql` R1 (FR-22) |
 | `/teams/new` | Create a team (creator becomes captain) | C1 (FR-20) |
 | `/teams/<id>` | Team page: members, join request / cancel / leave; for the captain: approve / reject requests, remove members, edit, transfer captaincy, delete | R2–R4, U1–U7, D1, D2 (FR-21 – FR-23) |

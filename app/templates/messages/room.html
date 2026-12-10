@@ -25,17 +25,21 @@
         <strong style="color:var(--fg)">{{ m.sender }}</strong>
         {% if m.kind == 'system' %}<span class="badge">system</span>{% endif %}
         {% if m.recipient_id %}<span class="badge">private</span>{% endif %}
+        {% if m.is_hidden %}<span class="badge">hidden</span>{% endif %}
         · {{ m.created_at.strftime('%d.%m.%Y %H:%M') }}
         {% if m.sender_id == me.user_id and m.body != '(message deleted)' %}
           · <form class="inline" method="post" action="{{ url_for('messages.delete', message_id=m.message_id) }}">
               <button class="link danger" type="submit">delete</button></form>
         {% endif %}
-        {% if me.role == 'admin' %}
+        {% if me.role == 'admin' and m.is_hidden %}
+          · <form class="inline" method="post" action="{{ url_for('messages.show', message_id=m.message_id) }}">
+              <button class="link" type="submit">show</button></form>
+        {% elif me.role == 'admin' %}
           · <form class="inline" method="post" action="{{ url_for('messages.hide', message_id=m.message_id) }}">
               <button class="link danger" type="submit">hide</button></form>
         {% endif %}
       </div>
-      <div {% if m.body == '(message deleted)' %}class="muted"{% endif %}>{{ m.body }}</div>
+      <div {% if m.body == '(message deleted)' or m.is_hidden %}class="muted"{% endif %}>{{ m.body }}</div>
     </div>
   {% else %}
     <div class="muted">No messages yet.</div>

@@ -148,9 +148,10 @@ WHERE room.owner_id IN (%(me)s, %(recipient_id)s)
 RETURNING message_id, match_id, team_id, sender_id, recipient_id, created_at;
 
 -- @R-MS-1  READ: the latest 50 messages of a room (FR-26), for its members
---          and for admins. Hidden messages are left out, deleted ones show
---          a placeholder, private messages only to their two people.
-SELECT msg.message_id, msg.kind, msg.created_at, msg.sender_id,
+--          and for admins. Hidden messages are shown only to admins (marked,
+--          so they can be shown again), deleted ones show a placeholder,
+--          private messages only to their two people.
+SELECT msg.message_id, msg.kind, msg.created_at, msg.sender_id, msg.is_hidden,
        CASE WHEN msg.kind = 'system' THEN 'MatchMakers'
             ELSE COALESCE(pp.first_name || ' ' || pp.last_name, 'Deleted user')
        END AS sender,
@@ -161,7 +162,9 @@ SELECT msg.message_id, msg.kind, msg.created_at, msg.sender_id,
 FROM messages msg
 LEFT JOIN player_profiles pp ON pp.user_id = msg.sender_id
 WHERE (msg.match_id = %(match_id)s::bigint OR msg.team_id = %(team_id)s::bigint)
-  AND NOT msg.is_hidden
+  AND (NOT msg.is_hidden
+       OR EXISTS (SELECT 1 FROM users a
+                  WHERE a.user_id = %(me)s AND a.role = 'admin' AND a.status = 'active'))
   AND (msg.recipient_id IS NULL OR %(me)s IN (msg.sender_id, msg.recipient_id))
   AND (EXISTS (SELECT 1 FROM match_participants mp
                WHERE mp.match_id = %(match_id)s::bigint

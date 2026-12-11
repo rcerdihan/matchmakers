@@ -1,31 +1,26 @@
-"""Small helpers shared by the route modules.
-
-Current user: until the login pages (Ferhat) are in place, the app acts as
-the fixed seed user demo@matchmakers.test. Once login stores the user id
-in the session, current_user() picks it up without any route changing.
-"""
+"""Small helpers shared by the route modules."""
 import psycopg
 from flask import flash, g, session
 
 from .db import query_one
-
-DEMO_EMAIL = "demo@matchmakers.test"
 
 _USER_SQL = """
 SELECT u.user_id, u.role,
        COALESCE(pp.first_name || ' ' || pp.last_name, u.email) AS name
 FROM users u
 LEFT JOIN player_profiles pp ON pp.user_id = u.user_id
-WHERE (%(user_id)s::bigint IS NOT NULL AND u.user_id = %(user_id)s::bigint)
-   OR (%(user_id)s::bigint IS NULL     AND u.email   = %(email)s)
+WHERE u.user_id = %(user_id)s AND u.status = 'active'
+  AND u.session_version = %(session_version)s
 """
 
 
 def current_user():
-    """The signed-in user as {user_id, role, name}; the demo user for now."""
+    """Return the active user for the current session, if any."""
     if "me" not in g:
-        g.me = query_one(_USER_SQL, {"user_id": session.get("user_id"),
-                                     "email": DEMO_EMAIL})
+        user_id = session.get("user_id")
+        g.me = query_one(_USER_SQL, {
+            "user_id": user_id, "session_version": session.get("session_version")
+        }) if user_id is not None else None
     return g.me
 
 

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Register · MatchMakers{% endblock %}
+{% block content %}
+<h1>Create an account</h1>
+<form class="card stack" method="post">
+  <input type="hidden" name="csrf_token" value="{{ account_csrf() }}">
+  <label>Email<input type="email" name="email" autocomplete="email" maxlength="254" value="{{ request.form.get('email', '') }}" required></label>
+  <label>Password<input type="password" name="password" autocomplete="new-password" minlength="8" maxlength="128" required></label>
+  <label>First name<input name="first_name" autocomplete="given-name" maxlength="50" value="{{ request.form.get('first_name', '') }}" required></label>
+  <label>Last name<input name="last_name" autocomplete="family-name" maxlength="50" value="{{ request.form.get('last_name', '') }}" required></label>
+  <label>Date of birth<input type="date" name="birth_date" autocomplete="bday" value="{{ request.form.get('birth_date', '') }}" required></label>
+  <label>City<input name="city" maxlength="50" value="{{ request.form.get('city', '') }}" required></label>
+  <button>Create account</button>
+</form>
+{% endblock %}

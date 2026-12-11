@@ -9,7 +9,7 @@ from datetime import datetime
 
 import psycopg
 from flask import (Blueprint, abort, flash, redirect, render_template, request,
-                   session, url_for)
+                   url_for)
 
 from .db import execute, query, query_one
 from .helpers import flash_db_error, flash_result, is_admin, me_id, to_int
@@ -192,21 +192,3 @@ def players():
         positions=query(POSITIONS_OF_SPORT_SQL, {"sport_id": sport_id}),
         districts=query(DISTRICTS_SQL, {"city": form["city"]}),
     )
-
-
-# ---------------------------------------------------------------- demo switch
-
-DEMO_ACCOUNTS = {"player": "demo@matchmakers.test", "admin": "admin@matchmakers.test"}
-
-
-@bp.post("/demo/act-as/<role>")
-def act_as(role):
-    """Until the login pages exist: switch between the seed demo player and the
-    seed admin, so admin-only pages can be shown. Remove when login is merged."""
-    email = DEMO_ACCOUNTS.get(role)
-    if email is None:
-        abort(404)
-    row = query_one("SELECT user_id FROM users WHERE email = %(email)s", {"email": email})
-    if row:
-        session["user_id"] = row["user_id"]
-    return redirect(request.referrer or url_for("main.index"))

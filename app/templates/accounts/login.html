@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Log in · MatchMakers{% endblock %}
+{% block content %}
+<h1>Log in</h1>
+<form class="card stack" method="post">
+  <input type="hidden" name="csrf_token" value="{{ account_csrf() }}">
+  <label>Email<input type="email" name="email" autocomplete="username" maxlength="254" value="{{ request.form.get('email', '') }}" required></label>
+  <label>Password<input type="password" name="password" autocomplete="current-password" maxlength="128" required></label>
+  <button>Log in</button>
+</form>
+{% endblock %}

@@ -45,6 +45,7 @@
     <nav>
       <span class="brand">MatchMakers</span>
       <a href="{{ url_for('main.index') }}">Database</a>
+      {% if me %}
       <a href="{{ url_for('main.matches') }}">Open matches</a>
       <a href="{{ url_for('venues.venue_list') }}">Venues</a>
       <a href="{{ url_for('venues.my_organized') }}">Organize</a>
@@ -56,9 +57,16 @@
       <a href="{{ url_for('catalog.sports') }}">Sports</a>
       <a href="{{ url_for('catalog.players') }}">Find players</a>
       <a href="{{ url_for('messages.inbox') }}">Messages</a>
-      {% if me %}<span class="me">{{ me.name }} · demo {{ me.role }}
-        <form class="inline" method="post" action="{{ url_for('catalog.act_as', role='player' if me.role == 'admin' else 'admin') }}">
-          <button class="link" type="submit" title="Until login exists: switch between the seed demo player and the seed admin">switch to {{ 'player' if me.role == 'admin' else 'admin' }}</button></form></span>{% endif %}
+      <a href="{{ url_for('accounts.profile') }}">My profile</a>
+      <span class="me">{{ me.name }} · {{ me.role }}</span>
+      <form class="inline" method="post" action="{{ url_for('accounts.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ account_csrf() }}">
+        <button class="link" type="submit">Log out</button>
+      </form>
+      {% else %}
+      <a href="{{ url_for('accounts.login') }}">Log in</a>
+      <a href="{{ url_for('accounts.register') }}">Register</a>
+      {% endif %}
     </nav>
   </header>
   <main>

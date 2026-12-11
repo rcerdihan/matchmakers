@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}My profile · MatchMakers{% endblock %}
+{% block content %}
+<h1>My profile</h1>
+{% if profile %}
+<form class="card stack" method="post">
+  <input type="hidden" name="csrf_token" value="{{ account_csrf() }}">
+  <label>First name<input name="first_name" maxlength="50" value="{{ request.form.get('first_name', profile.first_name) }}" required></label>
+  <label>Last name<input name="last_name" maxlength="50" value="{{ request.form.get('last_name', profile.last_name) }}" required></label>
+  <label>City<input name="city" maxlength="50" value="{{ request.form.get('city', profile.city) }}" required></label>
+  <label>District<input name="district" maxlength="50" value="{{ request.form.get('district', profile.district or '') }}"></label>
+  <label>Bio<textarea name="bio" maxlength="500">{{ request.form.get('bio', profile.bio or '') }}</textarea></label>
+  <button>Save profile</button>
+</form>
+{% else %}
+<p>This administrator account has no player profile.</p>
+{% endif %}
+{% endblock %}

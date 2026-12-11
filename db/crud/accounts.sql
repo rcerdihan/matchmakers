@@ -65,3 +65,24 @@ SELECT a.user_id, a.status,
        (SELECT count(*) FROM removed_profile) AS profiles_removed,
        (SELECT count(*) FROM removed_tokens) AS tokens_removed
 FROM anonymized a;
+
+-- @R2 Lock the account while evaluating a login attempt (FR-02)
+SELECT user_id, password_hash, role, status, session_version,
+       COALESCE(locked_until > now(), false) AS locked
+FROM users
+WHERE lower(email) = %(email)s
+FOR UPDATE;
+
+-- @U2 Record a failed login; lock on the fifth attempt (NFR-11)
+UPDATE users
+SET failed_login_count = CASE WHEN locked_until <= now() THEN 1
+                              ELSE failed_login_count + 1 END,
+    locked_until = CASE WHEN locked_until <= now() THEN NULL
+                        WHEN failed_login_count + 1 >= 5 THEN now() + INTERVAL '15 minutes'
+                        ELSE NULL END
+WHERE user_id = %(user_id)s;
+
+-- @U3 Record successful login and clear the failure counter (FR-02)
+UPDATE users
+SET failed_login_count = 0, locked_until = NULL, last_login_at = now()
+WHERE user_id = %(user_id)s;

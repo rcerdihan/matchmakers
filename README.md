@@ -81,7 +81,7 @@ flask --app app run --debug                # http://localhost:5000
 
 `rebuild.sql` drops and recreates the schema; with `-v with_seed=1` it also loads the seed data (2,000 users, 10,000 matches, ≈107,000 participations, ≈30,000 messages). Demo logins: `admin@matchmakers.test` and `demo@matchmakers.test`, password `MatchMakers2026!`. Details: [`db/seed/README.md`](db/seed/README.md).
 
-The web application connects as the least-privilege role `mm_app` (DML only, see [`db/roles_m2.sql`](db/roles_m2.sql)) through a `psycopg_pool` connection pool. Every query is raw SQL with bound parameters. The CRUD statements are not copied into Python: `app/sql.py` loads them from `db/crud/*.sql` by their `-- @TAG`, so the routes run exactly the documented SQL. Until login is implemented, the app acts as the seed user `demo@matchmakers.test` (Deniz Yılmaz); the "switch to admin" link in the menu acts as `admin@matchmakers.test` instead, to show the admin pages (temporary, removed once login is merged). Current pages:
+The web application connects as the least-privilege role `mm_app` (DML only, see [`db/roles_m2.sql`](db/roles_m2.sql)) through a `psycopg_pool` connection pool. Every query is raw SQL with bound parameters. The CRUD statements are not copied into Python: `app/sql.py` loads them from `db/crud/*.sql` by their `-- @TAG`, so the routes run exactly the documented SQL. Register a new player or sign in with a seeded account before using the feature pages. The login form, logout action and editable profile use the tagged statements in `db/crud/accounts.sql`. Current pages:
 
 | URL | What it shows | SQL |
 |---|---|---|

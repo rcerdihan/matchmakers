@@ -19,6 +19,17 @@ BEGIN;
 -- combine "=" on court_id with "&&" on a time range in one GiST index.
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 
+-- name_key(): case-insensitive comparison key for names (BR-07, M4 fix),
+-- used by venues_name_uq and courts_name_uq; any unique name index can use it.
+-- The database collation is en_US.utf8, so plain lower() turns the capital
+-- I into i, while Turkish writes it as the dotless ı: 'AVCILAR' and
+-- 'Avcılar' were two different names, and so was 'Avcilar' typed without a
+-- Turkish keyboard. name_key() first maps İ, I and ı to i, then lowercases;
+-- the three spellings get the same key. IMMUTABLE, so it can be indexed.
+CREATE FUNCTION name_key(text) RETURNS text
+    LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE
+    RETURN lower(translate($1, 'İIı', 'iii'));
+
 -- ---------------------------------------------------------------------
 -- 1. users  (Ferhat Altin) - login accounts. Never hard-deleted while
 --    history exists: account deletion anonymizes the row (FR-04, BR-15).
@@ -130,7 +141,7 @@ CREATE TABLE venues (
     CONSTRAINT venues_merge_self_chk CHECK (merged_into <> venue_id),                  -- BR-27
     CONSTRAINT venues_merge_off_chk  CHECK (merged_into IS NULL OR NOT is_active)
 );
-CREATE UNIQUE INDEX venues_name_uq      ON venues (lower(name), city, district);       -- BR-07, FR-31
+CREATE UNIQUE INDEX venues_name_uq      ON venues (name_key(name), city, district);    -- BR-07, FR-31
 CREATE INDEX        venues_location_idx ON venues (city, district);                         -- FR-12, Q-05, Q-06
 CREATE INDEX        venues_creator_idx  ON venues (created_by, created_at) WHERE created_by IS NOT NULL; -- FR-31
 
@@ -149,7 +160,7 @@ CREATE TABLE courts (
     created_at                TIMESTAMPTZ   NOT NULL DEFAULT now(),
     CONSTRAINT courts_price_chk CHECK (reference_price_per_hour >= 0)
 );
-CREATE UNIQUE INDEX courts_name_uq   ON courts (venue_id, lower(name));                -- BR-07, FR-10
+CREATE UNIQUE INDEX courts_name_uq   ON courts (venue_id, name_key(name));             -- BR-07, FR-10
 CREATE INDEX        courts_sport_idx ON courts (sport_id, venue_id);                        -- Q-04, Q-05, Q-06
 
 -- ---------------------------------------------------------------------

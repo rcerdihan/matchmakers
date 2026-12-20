@@ -21,6 +21,11 @@ SELECT m.match_id AS up_id, m.court_id AS up_court, m.organizer_id AS up_org,
        to_char(m.starts_at + interval '30 minutes', 'YYYY-MM-DD HH24:MI') AS clash_start
   FROM matches m WHERE m.status = 'scheduled' AND m.starts_at > now() + interval '1 day' ORDER BY m.match_id LIMIT 1 \gset
 SELECT v.venue_id AS v1, v.name AS v1_name, v.district AS v1_district FROM venues v WHERE venue_id = 1 \gset
+-- a venue whose name has a dotless ı, written in capitals as a Turkish user types it (ı -> I, i -> İ)
+SELECT v.name AS v2_name, v.district AS v2_district,
+       translate(upper(translate(v.name, 'iı', 'İI')), 'ı', 'I') AS v2_upper,
+       translate(v.name, 'ıİ', 'iI') AS v2_ascii
+  FROM venues v WHERE v.name LIKE '%ı%' AND v.city = 'İstanbul' AND v.is_active ORDER BY v.venue_id LIMIT 1 \gset
 SELECT count(*) AS m_before FROM matches \gset
 SELECT count(*) AS v_before FROM venues \gset
 SELECT count(*) AS c_before FROM courts \gset
@@ -114,6 +119,15 @@ ROLLBACK;
 \echo '[T14] BR-07 courts_name_uq: a second "SAHA 1" in venue 1'
 BEGIN;
 INSERT INTO courts (venue_id, sport_id, name) VALUES (1, 1, 'SAHA 1');
+ROLLBACK;
+
+\echo
+\echo '[T15] BR-07 venues_name_uq with Turkish letters: ' :'v2_name' 'typed as' :'v2_upper' 'and as' :'v2_ascii'
+BEGIN;
+INSERT INTO venues (name, city, district) VALUES (:'v2_upper', 'İstanbul', :'v2_district');
+ROLLBACK;
+BEGIN;
+INSERT INTO venues (name, city, district) VALUES (:'v2_ascii', 'İstanbul', :'v2_district');
 ROLLBACK;
 
 \echo

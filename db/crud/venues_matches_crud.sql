@@ -44,7 +44,7 @@ WHERE v.is_active
   AND (%(city)s::varchar     IS NULL OR v.city = %(city)s::varchar)
   AND (%(district)s::varchar IS NULL OR v.district = %(district)s::varchar)
   AND (%(status)s::varchar   IS NULL OR v.status = %(status)s::varchar)
-  AND (%(q)s::varchar        IS NULL OR strpos(lower(v.name), lower(%(q)s::varchar)) > 0)
+  AND (%(q)s::varchar        IS NULL OR strpos(name_key(v.name), name_key(%(q)s::varchar)) > 0)
   AND (%(sport_id)s::smallint IS NULL OR EXISTS (
          SELECT 1 FROM courts x
           WHERE x.venue_id = v.venue_id AND x.is_active AND x.sport_id = %(sport_id)s::smallint))
@@ -82,15 +82,16 @@ ORDER BY c.is_active DESC, s.name, c.name;
 
 -- @R-V-3  READ: similar venues in the same city and district, shown before
 --         a player adds a new one, to avoid duplicates (FR-31). A venue is
---         similar if one name contains the other (case-insensitive).
+--         similar if one name contains the other, compared by name_key()
+--         (case-insensitive, I / ı / i treated alike).
 SELECT v.venue_id, v.name, v.address, v.status
 FROM venues v
 WHERE v.is_active
   AND v.merged_into IS NULL
   AND v.city = %(city)s
   AND v.district = %(district)s
-  AND (strpos(lower(v.name), lower(%(name)s::varchar)) > 0
-       OR strpos(lower(%(name)s::varchar), lower(v.name)) > 0)
+  AND (strpos(name_key(v.name), name_key(%(name)s::varchar)) > 0
+       OR strpos(name_key(%(name)s::varchar), name_key(v.name)) > 0)
 ORDER BY v.name
 LIMIT 10;
 
@@ -183,8 +184,8 @@ SELECT v.venue_id, v.name, v.city, v.district, v.status, v.is_active, v.created_
        (SELECT COUNT(*) FROM venues d
          WHERE d.venue_id <> v.venue_id AND d.is_active AND d.merged_into IS NULL
            AND d.city = v.city AND d.district = v.district
-           AND (strpos(lower(d.name), lower(v.name)) > 0
-                OR strpos(lower(v.name), lower(d.name)) > 0))     AS possible_duplicates
+           AND (strpos(name_key(d.name), name_key(v.name)) > 0
+                OR strpos(name_key(v.name), name_key(d.name)) > 0))     AS possible_duplicates
 FROM venues v
 LEFT JOIN player_profiles pp ON pp.user_id = v.created_by
 LEFT JOIN venues k           ON k.venue_id = v.merged_into
@@ -193,7 +194,7 @@ WHERE CASE %(show)s::varchar
         WHEN 'inactive'   THEN NOT v.is_active
         ELSE TRUE
       END
-  AND (%(q)s::varchar IS NULL OR strpos(lower(v.name), lower(%(q)s::varchar)) > 0)
+  AND (%(q)s::varchar IS NULL OR strpos(name_key(v.name), name_key(%(q)s::varchar)) > 0)
 ORDER BY v.created_at DESC, v.venue_id DESC
 LIMIT 100;
 

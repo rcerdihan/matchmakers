@@ -37,7 +37,8 @@
   <input type="hidden" name="city" value="{{ f.city }}">
   <button type="submit">Search</button>
 </form>
-<p><a href="{{ url_for('venues.popular_venues') }}">Most popular venues (last 90 days)</a></p>
+<p><a href="{{ url_for('venues.popular_venues') }}">Most popular venues (last 90 days)</a>
+   · <a href="{{ url_for('venues.court_prices') }}">Court reference prices (last 180 days)</a></p>
 
 <p class="muted">{{ rows|length }} venue{{ '' if rows|length == 1 else 's' }} in {{ f.city }}{% if rows|length == 50 %} (first 50){% endif %}.
    Missing a venue? <a href="{{ url_for('venues.new_venue') }}">Add it</a>.</p>

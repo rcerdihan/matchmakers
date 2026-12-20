@@ -77,6 +77,7 @@ WHERE o.user_id = %(user_id)s AND o.status = 'confirmed' AND om.status = 'schedu
                 %(starts_at)s::timestamptz + make_interval(mins => %(duration_min)s::int), '[)')
 LIMIT 1
 """
+HAS_PROFILE_SQL = "SELECT 1 FROM player_profiles WHERE user_id = %(user_id)s"
 DURATIONS = [30, 60, 90, 120, 150, 180, 240, 300, 360]
 ISTANBUL = timezone(timedelta(hours=3))   # Türkiye has no DST since 2016; no tzdata needed on Windows
 
@@ -133,6 +134,43 @@ def popular_venues():
                            sports=query(SPORTS_SQL), places=query(PLACES_SQL))
 
 
+@bp.get("/venues/prices")
+def court_prices():
+    """Q-07 complex query: median / min / max hourly price of each court in the
+    last 180 days next to the stored reference price (FR-10, BR-19, NFR-12)."""
+    a = request.args
+    params = {"city": "İstanbul", "district": a.get("district") or None,
+              "sport_id": to_int(a.get("sport_id")),
+              "indoor": {"indoor": True, "outdoor": False}.get(a.get("indoor"))}
+    rows = query(Q()["Q-07"], params)
+    stale = sum(1 for r in rows if r["stored_reference_price"] != r["median_hourly_price"])
+    return render_template("venues/prices.html", rows=rows[:100], total=len(rows), stale=stale,
+                           f=params, indoor=a.get("indoor") or "", admin=is_admin(),
+                           sports=query(SPORTS_SQL), places=query(PLACES_SQL))
+
+
+@bp.post("/venues/prices/refresh")
+def run_maintenance():
+    """J-M-1 run by an admin: mark overdue matches unreported and refresh the
+    reference prices (NFR-12). The scheduler runs the same statement with
+    'flask --app app venues maintenance'."""
+    if not is_admin():
+        abort(403)
+    r = execute(V()["J-M-1"], {})[0]
+    flash(f"Maintenance job done: {r['matches_marked_unreported']} overdue match(es) marked unreported, "
+          f"{r['court_prices_updated']} court reference price(s) updated.", "ok")
+    return redirect(url_for("venues.court_prices", **request.args))
+
+
+@bp.cli.command("maintenance")
+def maintenance_command():
+    """NFR-12 maintenance job for a scheduler (cron / Windows Task Scheduler):
+    flask --app app venues maintenance"""
+    r = execute(V()["J-M-1"], {})[0]
+    print(f"{r['matches_marked_unreported']} match(es) marked unreported, "
+          f"{r['court_prices_updated']} court reference price(s) updated.")
+
+
 @bp.get("/venues/<int:venue_id>")
 def venue_page(venue_id):
     """R-V-2 venue + R-C-1 its courts, with the add-court form (FR-10, FR-31)."""
@@ -152,6 +190,13 @@ def _venue_form():
             "latitude": _decimal(f.get("latitude")), "longitude": _decimal(f.get("longitude")),
             "sport_id": to_int(f.get("sport_id")), "court_name": _text("court_name", 60) or "",
             "is_indoor": f.get("is_indoor") == "on"}
+
+
+def _venue_refusal(user_id):
+    """C-V-1 returned 0 rows: tell which FR-31 rule failed."""
+    if query_one(HAS_PROFILE_SQL, {"user_id": user_id}) is None:
+        return "only players with a player profile can add venues (admin accounts have none)."
+    return "you can add at most 5 venues in 24 hours."
 
 
 @bp.route("/venues/new", methods=["GET", "POST"])
@@ -175,7 +220,7 @@ def new_venue():
                     flash_db_error(err)
                 else:
                     if flash_result(rows, "Venue added (unverified until an admin checks it).",
-                                    "Not added: you can add at most 5 venues in 24 hours."):
+                                    "Not added: " + _venue_refusal(p["user_id"])):
                         return redirect(url_for("venues.venue_page", venue_id=rows[0]["venue_id"]))
     return render_template("venues/new.html", form=form, similar=similar,
                            sports=query(SPORTS_SQL), places=query(PLACES_SQL))

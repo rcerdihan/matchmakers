@@ -77,6 +77,7 @@ python -m venv .venv
 pip install -r requirements.txt
 cp .env.example .env                       # Windows: copy .env.example .env
 flask --app app run --debug                # http://localhost:5000
+flask --app app venues maintenance         # optional, another terminal: NFR-12 maintenance job (run daily)
 ```
 
 `rebuild.sql` drops and recreates the schema; with `-v with_seed=1` it also loads the seed data (2,000 users, 10,000 matches, ≈107,000 participations, ≈30,000 messages). Demo logins: `admin@matchmakers.test` and `demo@matchmakers.test`, password `MatchMakers2026!`. Details: [`db/seed/README.md`](db/seed/README.md).
@@ -97,6 +98,7 @@ The web application connects as the least-privilege role `mm_app` (DML only, see
 | `/me/teams` | My teams, requests and their history | R5 (FR-24, FR-30) |
 | `/venues` | Browse venues by district, sport, indoor/outdoor, status and name | `venues_matches_crud.sql` R-V-1 (FR-10) |
 | `/venues/popular` | Venue popularity ranking: completed matches and average fill rate in the last 90 days | complex query Q-06 of `complex_queries_m2.sql` (FR-10) |
+| `/venues/prices` | Court reference prices: median, min and max hourly price of each court in the last 180 days next to the stored price; admins can run the maintenance job | complex query Q-07 (FR-10, BR-19); J-M-1 (NFR-12) |
 | `/venues/<id>` | Venue page with its courts and reference prices; add a missing court | R-V-2, R-C-1, C-C-1 (FR-10, FR-31) |
 | `/venues/new` | Add a missing venue with its first court; similar venues are shown first | R-V-3, C-V-1 (FR-31) |
 | `/admin/venues` | Admin only: venue review list (unverified / inactive or merged / all) with possible duplicates; verify, deactivate or reactivate | R-V-4, U-V-1, U-V-3 (BR-27, FR-10) |

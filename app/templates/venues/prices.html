@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Court reference prices · MatchMakers{% endblock %}
+{% block content %}
+<h1>Court reference prices <span class="muted" style="font-size:15px;font-weight:400">last 180 days</span></h1>
+<form class="filters" method="get">
+  <label>District
+    <select name="district">
+      <option value="">All districts</option>
+      {% for p in places if p.city == f.city %}
+        <option {% if p.district == f.district %}selected{% endif %}>{{ p.district }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Sport
+    <select name="sport_id">
+      <option value="">All sports</option>
+      {% for s in sports %}
+        <option value="{{ s.sport_id }}" {% if s.sport_id == f.sport_id %}selected{% endif %}>{{ s.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Indoor / outdoor
+    <select name="indoor">
+      <option value="">Any</option>
+      <option value="indoor" {% if indoor == 'indoor' %}selected{% endif %}>Indoor court</option>
+      <option value="outdoor" {% if indoor == 'outdoor' %}selected{% endif %}>Outdoor court</option>
+    </select>
+  </label>
+  <button type="submit">Show</button>
+</form>
+
+<p class="muted">Hourly price of a match = court cost ÷ duration in hours. The database takes the median of the court's
+  non-cancelled matches in the last 180 days (BR-19); courts without such matches are not listed.
+  The stored reference price is what the venue page shows; the maintenance job (NFR-12) keeps it equal to the median.
+  Most expensive first. Showing {{ rows|length }} of {{ total }} courts.</p>
+
+{% if admin %}
+<form class="row card" method="post" action="{{ url_for('venues.run_maintenance', **request.args) }}">
+  <span><span class="badge">admin</span>
+    {% if stale %}<strong>{{ stale }}</strong> of these {{ total }} courts have a stored price that differs from the current median.
+    {% else %}The stored prices of all {{ total }} courts are up to date.{% endif %}</span>
+  <button type="submit">Run maintenance job now</button>
+</form>
+{% endif %}
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Venue / court</th><th>District</th><th>Sport</th><th class="num">Matches</th>
+    <th class="num">Median TL / hour</th><th class="num">Min – max</th><th class="num">Stored reference</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td><a href="{{ url_for('venues.venue_page', venue_id=r.venue_id) }}">{{ r.venue }}</a><br>
+          <span class="muted">{{ r.court }} · {{ 'indoor' if r.is_indoor else 'outdoor' }}</span></td>
+      <td>{{ r.district }}</td>
+      <td>{{ r.sport }}</td>
+      <td class="num">{{ r.matches_last_180d }}</td>
+      <td class="num"><strong>{{ '%.0f'|format(r.median_hourly_price) }}</strong></td>
+      <td class="num">{{ '%.0f'|format(r.min_hourly_price) }} – {{ '%.0f'|format(r.max_hourly_price) }}</td>
+      <td class="num">{% if r.stored_reference_price is none %}<span class="muted">not set</span>
+        {% else %}{{ '%.0f'|format(r.stored_reference_price) }}{% endif %}
+        {% if r.stored_reference_price != r.median_hourly_price %} <span class="badge">out of date</span>{% endif %}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="muted">No court with matches in the last 180 days for these filters.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

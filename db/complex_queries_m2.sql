@@ -175,21 +175,35 @@ GROUP BY v.venue_id, v.name, v.district, v.status
 ORDER BY completed_last_90d DESC, avg_fill_pct DESC NULLS LAST, v.name;
 
 -- @Q-07 Court reference price (FR-10, BR-19, NFR-12) - Ramazan Keskin
---      tables: courts, venues, matches
--- (the maintenance job runs the same aggregation inside refresh_reference_prices())
-SELECT c.court_id, v.name AS venue, c.name AS court,
+--      tables: courts, venues, sports, matches
+--      Median hourly price of each court from its non-cancelled matches of the
+--      last 180 days (percentile_cont over court_cost / hours), with the lowest
+--      and highest hourly price, next to the price stored by the maintenance job
+--      (refresh_reference_prices() runs the same aggregation). M4: added the
+--      sport, district, min / max and stored-price columns and the optional
+--      district / sport / indoor filters for the /venues/prices page.
+SELECT c.court_id, v.venue_id, v.name AS venue, v.district, c.name AS court,
+       s.name AS sport, c.is_indoor,
        COUNT(m.match_id) AS matches_last_180d,
        round(percentile_cont(0.5) WITHIN GROUP (
                  ORDER BY m.court_cost / (EXTRACT(EPOCH FROM (m.ends_at - m.starts_at)) / 3600)
-             )::numeric, 2) AS median_hourly_price
+             )::numeric, 2) AS median_hourly_price,
+       round(MIN(m.court_cost / (EXTRACT(EPOCH FROM (m.ends_at - m.starts_at)) / 3600)), 2) AS min_hourly_price,
+       round(MAX(m.court_cost / (EXTRACT(EPOCH FROM (m.ends_at - m.starts_at)) / 3600)), 2) AS max_hourly_price,
+       c.reference_price_per_hour AS stored_reference_price
 FROM courts c
 JOIN venues v  ON v.venue_id = c.venue_id
+JOIN sports s  ON s.sport_id = c.sport_id
 JOIN matches m ON m.court_id = c.court_id
               AND m.status <> 'cancelled'
               AND m.starts_at >= now() - INTERVAL '180 days'
               AND m.starts_at <  now()
-GROUP BY c.court_id, v.name, c.name
-ORDER BY c.court_id;
+WHERE v.city = %(city)s
+  AND (%(district)s::varchar  IS NULL OR v.district = %(district)s::varchar)
+  AND (%(sport_id)s::smallint IS NULL OR c.sport_id = %(sport_id)s::smallint)
+  AND (%(indoor)s::boolean    IS NULL OR c.is_indoor = %(indoor)s::boolean)
+GROUP BY c.court_id, v.venue_id, s.name
+ORDER BY median_hourly_price DESC, c.court_id;
 
 -- @Q-08 Player statistics per sport (FR-19) - Yusuf Cavus
 --      tables: view v_player_stats (match_participants, matches, courts), sports

@@ -502,3 +502,26 @@ DELETE FROM matches m
                       AND o.user_id <> m.organizer_id
                       AND o.status = 'confirmed')
 RETURNING m.match_id, m.title;
+
+
+-- =====================================================================
+--  C. maintenance job (NFR-12, BR-19, BR-20)
+-- =====================================================================
+
+-- @J-M-1  JOB: the maintenance job, in ONE statement. (1) A scheduled match
+--         whose result window (72 hours after the end, BR-20) has closed
+--         without a result becomes 'unreported'; (2) refresh_reference_prices()
+--         recomputes every court's reference hourly price (median of the last
+--         180 days, BR-19). Returns how many rows each part changed.
+--         Idempotent: running it twice changes nothing the second time. Run by
+--         'flask --app app venues maintenance' (scheduler) or by an admin on
+--         /venues/prices; the page checks the admin role.
+WITH marked AS (
+    UPDATE matches m
+       SET status = 'unreported'
+     WHERE m.status = 'scheduled'
+       AND m.ends_at < now() - INTERVAL '72 hours'
+    RETURNING m.match_id
+)
+SELECT (SELECT COUNT(*) FROM marked)  AS matches_marked_unreported,
+       refresh_reference_prices()     AS court_prices_updated;

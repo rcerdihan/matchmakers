@@ -1,6 +1,9 @@
 """Venues, courts and matches (Ramazan Keskin): FR-10, FR-11, FR-13, FR-14,
 FR-29, FR-31.
 
+Admins also review venues: verify, edit, deactivate, merge duplicates and
+manage courts (/admin/venues, BR-27).
+
 Every statement comes from db/crud/venues_matches_crud.sql (loaded by its
 -- @TAG). The current user is passed as %(user_id)s and the SQL itself
 checks that the user may do the action (organizer, active court, own
@@ -16,7 +19,7 @@ import psycopg
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
 from .db import execute, query, query_one
-from .helpers import flash_db_error, flash_result, me_id, to_int
+from .helpers import flash_db_error, flash_result, is_admin, me_id, to_int
 from .sql import load
 
 bp = Blueprint("venues", __name__)
@@ -138,7 +141,7 @@ def venue_page(venue_id):
         abort(404)
     return render_template("venues/venue.html", v=venue,
                            courts=query(V()["R-C-1"], {"venue_id": venue_id}),
-                           sports=query(SPORTS_SQL))
+                           sports=query(SPORTS_SQL), admin=is_admin())
 
 
 def _venue_form():
@@ -191,6 +194,115 @@ def add_court(venue_id):
         flash_result(rows, f"Court '{p['court_name']}' added.",
                      "Not added: the venue is inactive or merged.")
     return redirect(url_for("venues.venue_page", venue_id=venue_id))
+
+
+# ---------------------------------------------------------------- admin: venues & courts
+# Only admins see these pages (403 for everybody else). The page check is
+# for the user interface; every statement checks the admin role again in
+# its own WHERE clause (NFR-02), so a forged POST by a player changes nothing.
+
+def _admin_only():
+    if not is_admin():
+        abort(403)
+
+
+def _admin_write(tag, ok, refused, **params):
+    _admin_only()
+    try:
+        rows = execute(V()[tag], {"user_id": me_id(), **params})
+    except psycopg.Error as err:
+        flash_db_error(err)
+        return []
+    return flash_result(rows, ok, refused)
+
+
+def _back(venue_id):
+    target = request.form.get("next")
+    if target == "admin":
+        return redirect(url_for("venues.admin_venues", show=request.form.get("show") or "unverified"))
+    return redirect(url_for("venues.venue_page", venue_id=venue_id))
+
+
+@bp.get("/admin/venues")
+def admin_venues():
+    """R-V-4: venue review list for admins - unverified, inactive or all (BR-27)."""
+    _admin_only()
+    show = request.args.get("show") if request.args.get("show") in ("unverified", "inactive", "all") else "unverified"
+    q = (request.args.get("q") or "").strip() or None
+    return render_template("venues/admin.html", rows=query(V()["R-V-4"], {"show": show, "q": q}),
+                           show=show, q=q or "")
+
+
+@bp.post("/admin/venues/<int:venue_id>/verify")
+def verify_venue(venue_id):
+    """U-V-1: mark a player-added venue as verified (BR-27)."""
+    _admin_write("U-V-1", "Venue verified.", "Not verified: it is already verified or merged.",
+                 venue_id=venue_id)
+    return _back(venue_id)
+
+
+@bp.post("/admin/venues/<int:venue_id>/active")
+def set_venue_active(venue_id):
+    """U-V-3: deactivate / reactivate a venue (FR-10)."""
+    active = request.form.get("is_active") == "true"
+    _admin_write("U-V-3", "Venue reactivated." if active else "Venue deactivated: hidden from search, no new matches.",
+                 "Not changed: a merged venue stays inactive.", venue_id=venue_id, is_active=active)
+    return _back(venue_id)
+
+
+@bp.route("/admin/venues/<int:venue_id>/edit", methods=["GET", "POST"])
+def edit_venue(venue_id):
+    """R-V-2 + U-V-2: correct a venue; R-V-3 lists merge candidates; U-V-4 merges (BR-27)."""
+    _admin_only()
+    v = query_one(V()["R-V-2"], {"venue_id": venue_id})
+    if v is None:
+        abort(404)
+    form = dict(v)
+    if request.method == "POST":
+        f = request.form
+        p = {"venue_id": venue_id, "name": _text("name", 100) or "", "district": _text("district", 50) or "",
+             "address": _text("address", 255),
+             "latitude": _decimal(f.get("latitude")), "longitude": _decimal(f.get("longitude"))}
+        form = {**form, **p}
+        if not (p["name"] and p["district"]):
+            flash("Name and district are required.", "error")
+        elif _admin_write("U-V-2", "Venue updated.", "Not changed: a merged venue cannot be edited.", **p):
+            return redirect(url_for("venues.venue_page", venue_id=venue_id))
+    candidates = [c for c in query(V()["R-V-3"], {"city": v["city"], "district": v["district"], "name": v["name"]})
+                  if c["venue_id"] != venue_id]
+    return render_template("venues/edit_venue.html", v=v, form=form, candidates=candidates,
+                           courts=query(V()["R-C-1"], {"venue_id": venue_id}),
+                           places=query(PLACES_SQL))
+
+
+@bp.post("/admin/venues/<int:venue_id>/merge")
+def merge_venue(venue_id):
+    """U-V-4: merge this duplicate into the venue that is kept (BR-27)."""
+    target_id = to_int(request.form.get("target_id"))
+    rows = _admin_write("U-V-4", "Venues merged.",
+                        "Not merged: both venues must be active, not merged, different and in the same city.",
+                        venue_id=venue_id, target_id=target_id)
+    if rows:
+        flash(f"{rows[0]['moved_courts']} court(s) moved; the duplicate is now inactive.", "ok")
+        return redirect(url_for("venues.venue_page", venue_id=target_id))
+    return redirect(url_for("venues.edit_venue", venue_id=venue_id))
+
+
+@bp.post("/admin/courts/<int:court_id>/active")
+def set_court_active(court_id):
+    """U-C-1: deactivate / reactivate a court (FR-10)."""
+    active = request.form.get("is_active") == "true"
+    _admin_write("U-C-1", "Court reactivated." if active else "Court deactivated: no new matches on it.",
+                 "Not changed.", court_id=court_id, is_active=active)
+    return _back(to_int(request.form.get("venue_id")))
+
+
+@bp.post("/admin/courts/<int:court_id>/delete")
+def delete_court(court_id):
+    """D-C-1: delete a court that never hosted a match (FR-10)."""
+    _admin_write("D-C-1", "Court deleted.",
+                 "Not deleted: the court has matches. Deactivate it instead.", court_id=court_id)
+    return _back(to_int(request.form.get("venue_id")))
 
 
 # ---------------------------------------------------------------- matches

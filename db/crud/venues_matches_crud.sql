@@ -168,6 +168,95 @@ DELETE FROM courts c
                 WHERE a.user_id = %(user_id)s AND a.role = 'admin' AND a.status = 'active')
 RETURNING c.court_id, c.venue_id, c.name;
 
+-- @R-V-4  READ (admin): venue review list (BR-27). 'unverified' = player-
+--         added venues waiting for a check, 'inactive' = deactivated or
+--         merged venues (hidden from R-V-1), 'all' = every venue. For each
+--         venue: creator, courts, matches ever played and the number of
+--         possible duplicates (another active venue in the same district
+--         whose name contains this one or the other way round).
+SELECT v.venue_id, v.name, v.city, v.district, v.status, v.is_active, v.created_at,
+       v.merged_into, k.name AS merged_into_name,
+       pp.first_name || ' ' || pp.last_name AS created_by_name,
+       (SELECT COUNT(*) FROM courts c WHERE c.venue_id = v.venue_id) AS courts,
+       (SELECT COUNT(*) FROM matches m JOIN courts c ON c.court_id = m.court_id
+         WHERE c.venue_id = v.venue_id)                            AS matches,
+       (SELECT COUNT(*) FROM venues d
+         WHERE d.venue_id <> v.venue_id AND d.is_active AND d.merged_into IS NULL
+           AND d.city = v.city AND d.district = v.district
+           AND (strpos(lower(d.name), lower(v.name)) > 0
+                OR strpos(lower(v.name), lower(d.name)) > 0))     AS possible_duplicates
+FROM venues v
+LEFT JOIN player_profiles pp ON pp.user_id = v.created_by
+LEFT JOIN venues k           ON k.venue_id = v.merged_into
+WHERE CASE %(show)s::varchar
+        WHEN 'unverified' THEN v.status = 'unverified' AND v.is_active
+        WHEN 'inactive'   THEN NOT v.is_active
+        ELSE TRUE
+      END
+  AND (%(q)s::varchar IS NULL OR strpos(lower(v.name), lower(%(q)s::varchar)) > 0)
+ORDER BY v.created_at DESC, v.venue_id DESC
+LIMIT 100;
+
+-- @U-V-2  UPDATE (admin): correct a venue's name, district, address and
+--         coordinates (BR-27). venues_name_uq rejects a name that already
+--         exists in the district; venues_coords_chk rejects only one of
+--         lat/lon. A merged venue is frozen.
+UPDATE venues v
+   SET name = %(name)s, district = %(district)s, address = %(address)s,
+       latitude = %(latitude)s, longitude = %(longitude)s
+ WHERE v.venue_id = %(venue_id)s
+   AND v.merged_into IS NULL
+   AND EXISTS (SELECT 1 FROM users a
+                WHERE a.user_id = %(user_id)s AND a.role = 'admin' AND a.status = 'active')
+RETURNING v.venue_id, v.name, v.district;
+
+-- @U-V-3  UPDATE (admin): deactivate or reactivate a venue (FR-10). An
+--         inactive venue is hidden from R-V-1 and its courts get no new
+--         matches (C-M-1 checks v.is_active); past matches stay intact.
+--         A merged venue cannot be reactivated (venues_merge_off_chk).
+UPDATE venues v
+   SET is_active = %(is_active)s
+ WHERE v.venue_id = %(venue_id)s
+   AND v.merged_into IS NULL
+   AND EXISTS (SELECT 1 FROM users a
+                WHERE a.user_id = %(user_id)s AND a.role = 'admin' AND a.status = 'active')
+RETURNING v.venue_id, v.name, v.is_active;
+
+-- @U-V-4  UPDATE (admin): merge a duplicate venue into the venue that is
+--         kept (BR-27), in ONE statement: the duplicate's courts (and with
+--         them their matches) move to the kept venue, then the duplicate
+--         points to it and becomes inactive. Both venues must be active,
+--         unmerged and in the same city. If a moved court has the same
+--         name as a court of the kept venue, courts_name_uq rejects the
+--         statement and nothing changes (rename the court first).
+WITH pair AS (
+    SELECT d.venue_id AS dup_id, t.venue_id AS keep_id
+    FROM venues d
+    JOIN venues t ON t.venue_id = %(target_id)s
+    WHERE d.venue_id = %(venue_id)s
+      AND d.venue_id <> t.venue_id
+      AND d.is_active AND d.merged_into IS NULL
+      AND t.is_active AND t.merged_into IS NULL
+      AND d.city = t.city
+      AND EXISTS (SELECT 1 FROM users a
+                   WHERE a.user_id = %(user_id)s AND a.role = 'admin' AND a.status = 'active')
+), moved AS (
+    UPDATE courts c
+       SET venue_id = pair.keep_id
+      FROM pair
+     WHERE c.venue_id = pair.dup_id
+    RETURNING c.court_id
+), merged AS (
+    UPDATE venues v
+       SET merged_into = pair.keep_id, is_active = FALSE
+      FROM pair
+     WHERE v.venue_id = pair.dup_id
+    RETURNING v.venue_id, v.name, v.merged_into
+)
+SELECT merged.venue_id, merged.name, merged.merged_into,
+       (SELECT COUNT(*) FROM moved) AS moved_courts
+FROM merged;
+
 
 -- =====================================================================
 --  B. matches - create, read, edit, cancel, result, transfer, delete

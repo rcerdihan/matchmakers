@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Venue review · MatchMakers{% endblock %}
+{% block content %}
+<h1>Venue review <span class="badge">admin</span></h1>
+<p class="muted">Player-added venues start unverified (BR-27). Verify them, correct their details,
+  merge duplicates into the existing venue or deactivate them.</p>
+
+<form class="filters" method="get">
+  <label>Show
+    <select name="show">
+      <option value="unverified" {% if show == 'unverified' %}selected{% endif %}>Unverified (waiting for review)</option>
+      <option value="inactive" {% if show == 'inactive' %}selected{% endif %}>Inactive or merged</option>
+      <option value="all" {% if show == 'all' %}selected{% endif %}>All venues</option>
+    </select>
+  </label>
+  <label>Name <input name="q" value="{{ q }}" maxlength="100"></label>
+  <button type="submit">Show</button>
+</form>
+
+<p class="muted">{{ rows|length }} venue{{ '' if rows|length == 1 else 's' }}{% if rows|length == 100 %} (newest 100){% endif %}.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Venue</th><th>District</th><th>Added by</th><th class="num">Courts</th><th class="num">Matches</th><th class="num">Possible duplicates</th><th>Status</th><th>Actions</th></tr></thead>
+  <tbody>
+  {% for v in rows %}
+    <tr>
+      <td><a href="{{ url_for('venues.venue_page', venue_id=v.venue_id) }}">{{ v.name }}</a></td>
+      <td>{{ v.district }}<br><span class="muted">{{ v.city }}</span></td>
+      <td>{{ v.created_by_name or 'import' }}<br><span class="muted">{{ v.created_at.strftime('%d.%m.%Y') }}</span></td>
+      <td class="num">{{ v.courts }}</td>
+      <td class="num">{{ v.matches }}</td>
+      <td class="num">{% if v.possible_duplicates %}<strong>{{ v.possible_duplicates }}</strong>{% else %}0{% endif %}</td>
+      <td>{{ v.status }}
+        {% if v.merged_into %}<br><span class="badge">merged into {{ v.merged_into_name }}</span>
+        {% elif not v.is_active %}<br><span class="badge">inactive</span>{% endif %}</td>
+      <td>
+        {% if not v.merged_into %}
+          <a href="{{ url_for('venues.edit_venue', venue_id=v.venue_id) }}">Edit / merge</a>
+          {% if v.status == 'unverified' %}
+          <form class="inline" method="post" action="{{ url_for('venues.verify_venue', venue_id=v.venue_id) }}">
+            <input type="hidden" name="next" value="admin"><input type="hidden" name="show" value="{{ show }}">
+            <button class="link" type="submit">Verify</button></form>
+          {% endif %}
+          <form class="inline" method="post" action="{{ url_for('venues.set_venue_active', venue_id=v.venue_id) }}">
+            <input type="hidden" name="next" value="admin"><input type="hidden" name="show" value="{{ show }}">
+            <input type="hidden" name="is_active" value="{{ 'false' if v.is_active else 'true' }}">
+            <button class="link {{ 'danger' if v.is_active }}" type="submit">{{ 'Deactivate' if v.is_active else 'Reactivate' }}</button></form>
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="8" class="muted">No venues.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

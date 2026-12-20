@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ v.name }} · MatchMakers{% endblock %}
+{% block content %}
+<h1>Edit venue <span class="badge">admin</span></h1>
+<p><a href="{{ url_for('venues.venue_page', venue_id=v.venue_id) }}">{{ v.name }}</a> · {{ v.status }}{% if not v.is_active %} · inactive{% endif %}
+   · <a href="{{ url_for('venues.admin_venues') }}">back to venue review</a></p>
+
+{% if v.merged_into %}
+  <div class="card">This venue was merged into
+    <a href="{{ url_for('venues.venue_page', venue_id=v.merged_into) }}">{{ v.merged_into_name }}</a> and cannot be changed.</div>
+{% else %}
+<form class="stack card" method="post">
+  <label>Name <input name="name" maxlength="100" required value="{{ form.name or '' }}"></label>
+  <label>District ({{ v.city }})
+    <select name="district">
+      {% for p in places if p.city == v.city %}
+        <option {% if p.district == form.district %}selected{% endif %}>{{ p.district }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Address <input name="address" maxlength="255" value="{{ form.address or '' }}"></label>
+  <div class="row">
+    <label>Latitude <input name="latitude" value="{{ form.latitude if form.latitude is not none else '' }}" size="12"></label>
+    <label>Longitude <input name="longitude" value="{{ form.longitude if form.longitude is not none else '' }}" size="12"></label>
+  </div>
+  <button type="submit">Save changes</button>
+</form>
+
+<h2>Merge this venue into another one (duplicate)</h2>
+<p class="muted">The courts of this venue, with all their matches, move to the venue you keep; this venue becomes inactive
+  and points to it (BR-27). Nothing changes if a court name exists in both venues.</p>
+{% if candidates %}
+<table>
+  <thead><tr><th>Similar venue in {{ v.district }}</th><th>Address</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for c in candidates %}
+    <tr>
+      <td><a href="{{ url_for('venues.venue_page', venue_id=c.venue_id) }}">{{ c.name }}</a></td>
+      <td>{{ c.address or '' }}</td>
+      <td>{{ c.status }}</td>
+      <td><form class="inline" method="post" action="{{ url_for('venues.merge_venue', venue_id=v.venue_id) }}">
+        <input type="hidden" name="target_id" value="{{ c.venue_id }}">
+        <button class="link danger" type="submit">Merge into this venue</button></form></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">No similar venue in {{ v.district }}.</p>
+{% endif %}
+<form class="row card" method="post" action="{{ url_for('venues.merge_venue', venue_id=v.venue_id) }}" style="margin-top:12px">
+  <label>Or merge into venue ID <input name="target_id" type="number" min="1" required></label>
+  <button type="submit">Merge</button>
+</form>
+{% endif %}
+
+<h2>Courts</h2>
+<table>
+  <thead><tr><th>Court</th><th>Sport</th><th>Status</th><th class="num">Upcoming matches</th><th>Actions</th></tr></thead>
+  <tbody>
+  {% for c in courts %}
+    <tr>
+      <td>{{ c.name }}</td><td>{{ c.sport }}</td>
+      <td>{{ 'active' if c.is_active else 'inactive' }}</td>
+      <td class="num">{{ c.upcoming_matches or '' }}</td>
+      <td>{% include "venues/_court_admin.html" %}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="muted">No courts.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

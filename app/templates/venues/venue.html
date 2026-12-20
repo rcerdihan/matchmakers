@@ -11,6 +11,18 @@
     {% elif v.created_by_name %}Added by {{ v.created_by_name }} on {{ v.created_at.strftime('%d.%m.%Y') }}
     {% else %}Added on {{ v.created_at.strftime('%d.%m.%Y') }}{% endif %}
   </div>
+  {% if admin and not v.merged_into %}
+    <div style="margin-top:8px"><span class="badge">admin</span>
+      <a href="{{ url_for('venues.edit_venue', venue_id=v.venue_id) }}">Edit / merge</a>
+      {% if v.status == 'unverified' %}
+      <form class="inline" method="post" action="{{ url_for('venues.verify_venue', venue_id=v.venue_id) }}">
+        <button class="link" type="submit">Verify</button></form>
+      {% endif %}
+      <form class="inline" method="post" action="{{ url_for('venues.set_venue_active', venue_id=v.venue_id) }}">
+        <input type="hidden" name="is_active" value="{{ 'false' if v.is_active else 'true' }}">
+        <button class="link {{ 'danger' if v.is_active }}" type="submit">{{ 'Deactivate venue' if v.is_active else 'Reactivate venue' }}</button></form>
+    </div>
+  {% endif %}
   {% if v.merged_into %}
     <div>Merged into <a href="{{ url_for('venues.venue_page', venue_id=v.merged_into) }}">{{ v.merged_into_name }}</a>.</div>
   {% endif %}
@@ -27,7 +39,8 @@
       <td>{{ 'indoor' if c.is_indoor else 'outdoor' }}</td>
       <td class="num">{% if c.reference_price_per_hour is not none %}{{ '%.0f'|format(c.reference_price_per_hour) }} TL{% else %}<span class="muted">no data</span>{% endif %}</td>
       <td class="num">{{ c.upcoming_matches or '' }}</td>
-      <td>{% if c.is_active and v.is_active %}<a href="{{ url_for('venues.new_match', court_id=c.court_id) }}">Create match</a>{% endif %}</td>
+      <td>{% if c.is_active and v.is_active %}<a href="{{ url_for('venues.new_match', court_id=c.court_id) }}">Create match</a>{% endif %}
+        {% if admin %}<br>{% include "venues/_court_admin.html" %}{% endif %}</td>
     </tr>
   {% else %}
     <tr><td colspan="6" class="muted">No courts.</td></tr>

@@ -99,6 +99,9 @@ The web application connects as the least-privilege role `mm_app` (DML only, see
 | `/venues/popular` | Venue popularity ranking: completed matches and average fill rate in the last 90 days | complex query Q-06 of `complex_queries_m2.sql` (FR-10) |
 | `/venues/<id>` | Venue page with its courts and reference prices; add a missing court | R-V-2, R-C-1, C-C-1 (FR-10, FR-31) |
 | `/venues/new` | Add a missing venue with its first court; similar venues are shown first | R-V-3, C-V-1 (FR-31) |
+| `/admin/venues` | Admin only: venue review list (unverified / inactive or merged / all) with possible duplicates; verify, deactivate or reactivate | R-V-4, U-V-1, U-V-3 (BR-27, FR-10) |
+| `/admin/venues/<id>/edit` | Admin only: correct a venue, merge a duplicate into the kept venue (its courts move along), manage its courts | R-V-2, U-V-2, U-V-4, R-V-3 (BR-27) |
+| `/admin/courts/<id>/active`, `/admin/courts/<id>/delete` | Admin only: deactivate / reactivate a court, delete a court that never hosted a match | U-C-1, D-C-1 (FR-10) |
 | `/matches/new?court_id=` | Create a match on a court; the organizer joins in the same statement, the DB computes the fee | C-M-1 (FR-11) |
 | `/me/organized` | Matches I organize: edit, cancel, delete, record the result | R-M-1, U-M-2, D-M-1, U-M-3 (FR-13, FR-14) |
 | `/matches/<id>/edit` | Edit a match under the BR-17 rules; hand over the organizer role | R-M-2, U-M-1, U-M-4 (FR-13, FR-29) |

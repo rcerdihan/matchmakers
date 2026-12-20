@@ -38,7 +38,7 @@
       <td>{{ c.sport }}</td>
       <td>{{ 'indoor' if c.is_indoor else 'outdoor' }}</td>
       <td class="num">{% if c.reference_price_per_hour is not none %}{{ '%.0f'|format(c.reference_price_per_hour) }} TL{% else %}<span class="muted">no data</span>{% endif %}</td>
-      <td class="num">{{ c.upcoming_matches or '' }}</td>
+      <td class="num">{% if c.upcoming_matches %}<a href="{{ url_for('venues.find_matches', searched=1, sport_id=c.sport_id, venue_id=v.venue_id, to=horizon) }}">{{ c.upcoming_matches }}</a>{% endif %}</td>
       <td>{% if c.is_active and v.is_active %}<a href="{{ url_for('venues.new_match', court_id=c.court_id) }}">Create match</a>{% endif %}
         {% if admin %}<br>{% include "venues/_court_admin.html" %}{% endif %}</td>
     </tr>

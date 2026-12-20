@@ -12,7 +12,7 @@ DBMS (booked court slot, capacity, unique names) are shown as messages.
 The open match finder (/matches) and the match page with join / leave are
 in routes.py and participation.py.
 """
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 
 import psycopg
@@ -76,6 +76,12 @@ WHERE o.user_id = %(user_id)s AND o.status = 'confirmed' AND om.status = 'schedu
    && tstzrange(%(starts_at)s::timestamptz,
                 %(starts_at)s::timestamptz + make_interval(mins => %(duration_min)s::int), '[)')
 LIMIT 1
+"""
+MY_SPORTS_SQL = """
+SELECT ps.sport_id, s.name, ps.skill_level
+FROM player_sports ps JOIN sports s ON s.sport_id = ps.sport_id
+WHERE ps.user_id = %(user_id)s AND s.is_active
+ORDER BY s.sport_id
 """
 HAS_PROFILE_SQL = "SELECT 1 FROM player_profiles WHERE user_id = %(user_id)s"
 DURATIONS = [30, 60, 90, 120, 150, 180, 240, 300, 360]
@@ -179,7 +185,8 @@ def venue_page(venue_id):
         abort(404)
     return render_template("venues/venue.html", v=venue,
                            courts=query(V()["R-C-1"], {"venue_id": venue_id}),
-                           sports=query(SPORTS_SQL), admin=is_admin())
+                           sports=query(SPORTS_SQL), admin=is_admin(),
+                           horizon=(datetime.now(ISTANBUL).date() + timedelta(days=365)).isoformat())
 
 
 def _venue_form():
@@ -409,6 +416,55 @@ def new_match():
                     return redirect(url_for("play.match_page", match_id=m["match_id"]))
                 flash("Not created: " + _create_refusal(court, p), "error")
     return render_template("organize/new_match.html", c=court, form=form, durations=DURATIONS)
+
+
+def _date(value, default):
+    try:
+        return date.fromisoformat(value) if value else default
+    except ValueError:
+        return default
+
+
+@bp.get("/matches/find")
+def find_matches():
+    """Q-05 complex query: the open match finder with all FR-12 filters and
+    keyset pagination (NFR-04): 'Next 20' passes the (starts_at, match_id) of
+    the last row, and the query continues after it instead of using OFFSET."""
+    a = request.args
+    searched = a.get("searched") == "1"            # first visit: both boxes ticked
+    my_sports = query(MY_SPORTS_SQL, {"user_id": me_id()})
+    sports = query(SPORTS_SQL)
+    sport_id = to_int(a.get("sport_id")) or (my_sports or sports)[0]["sport_id"]
+    my_level = next((s["skill_level"] for s in my_sports if s["sport_id"] == sport_id), None)
+    today = datetime.now(ISTANBUL).date()
+    date_from = _date(a.get("from"), today)
+    date_to = _date(a.get("to"), today + timedelta(days=14))
+    if date_to < date_from:
+        flash("The end date is before the start date; showing one day.", "error")
+        date_to = date_from
+    fits_me = a.get("fits") == "on" if searched else True
+    free_only = a.get("free") == "on" if searched else True
+    params = {
+        "user_id": me_id(), "sport_id": sport_id, "city": "İstanbul",
+        "district": a.get("district") or None, "venue_id": to_int(a.get("venue_id")),
+        "date_from": datetime.combine(date_from, datetime.min.time()),
+        "date_to": datetime.combine(date_to + timedelta(days=1), datetime.min.time()),
+        "level": my_level if fits_me else None, "max_fee": _decimal(a.get("max_fee")),
+        "free_only": free_only,
+        "after_starts_at": a.get("after_s") or "-infinity", "after_match_id": to_int(a.get("after_id")) or 0,
+    }
+    rows = query(Q()["Q-05"], params)
+    page = to_int(a.get("page")) or 1
+    base = {"searched": "1", "sport_id": sport_id, "district": params["district"] or "",
+            "venue_id": params["venue_id"] or "", "from": date_from.isoformat(), "to": date_to.isoformat(),
+            "max_fee": a.get("max_fee") or "", "fits": "on" if fits_me else "", "free": "on" if free_only else ""}
+    next_args = ({**base, "page": page + 1, "after_s": rows[-1]["starts_at"].isoformat(),
+                  "after_id": rows[-1]["match_id"]} if len(rows) == 20 else None)
+    venue = query_one(V()["R-V-2"], {"venue_id": params["venue_id"]}) if params["venue_id"] else None
+    return render_template("venues/find.html", rows=rows, f=base, page=page, next_args=next_args,
+                           first_args=base, my_level=my_level, venue=venue,
+                           sports=sports, my_sport_ids={s["sport_id"] for s in my_sports},
+                           places=query(PLACES_SQL))
 
 
 @bp.get("/me/organized")

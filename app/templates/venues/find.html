@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Find a match · MatchMakers{% endblock %}
+{% block content %}
+<h1>Find a match</h1>
+<form class="filters" method="get">
+  <input type="hidden" name="searched" value="1">
+  {% if f.venue_id %}<input type="hidden" name="venue_id" value="{{ f.venue_id }}">{% endif %}
+  <label>Sport
+    <select name="sport_id">
+      {% for s in sports %}
+        <option value="{{ s.sport_id }}" {% if s.sport_id == f.sport_id %}selected{% endif %}>{{ s.name }}{% if s.sport_id not in my_sport_ids %} (not in my sports){% endif %}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>District (İstanbul)
+    <select name="district">
+      <option value="">All districts</option>
+      {% for p in places if p.city == 'İstanbul' %}
+        <option {% if p.district == f.district %}selected{% endif %}>{{ p.district }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>From <input type="date" name="from" value="{{ f['from'] }}"></label>
+  <label>To <input type="date" name="to" value="{{ f.to }}"></label>
+  <label>Max fee (TL) <input type="number" name="max_fee" min="0" step="10" value="{{ f.max_fee }}" style="width:110px"></label>
+  <label class="check" style="flex-direction:row;align-items:center;gap:6px">
+    <input type="checkbox" name="fits" {% if f.fits %}checked{% endif %} {% if my_level is none %}disabled{% endif %}>
+    Fits my level{% if my_level is not none %} ({{ my_level }}){% endif %}</label>
+  <label class="check" style="flex-direction:row;align-items:center;gap:6px">
+    <input type="checkbox" name="free" {% if f.free %}checked{% endif %}> Free spots only</label>
+  <button type="submit">Search</button>
+</form>
+
+{% if venue %}
+<p>Only matches at <a href="{{ url_for('venues.venue_page', venue_id=venue.venue_id) }}">{{ venue.name }}</a>
+  · <a href="{{ url_for('venues.find_matches', **dict(f, venue_id='')) }}">all venues</a></p>
+{% endif %}
+<p class="muted">Upcoming scheduled matches, earliest first, 20 per page (keyset pagination on start time and match id).
+  {% if my_level is none %}The sport is not in your profile, so the level filter is off.{% endif %}
+  Page {{ page }}: {{ rows|length }} match{{ '' if rows|length == 1 else 'es' }}.</p>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>When</th><th>Match</th><th>Venue / court</th><th>District</th>
+        <th>Level</th><th class="num">Free</th><th class="num">Fee (TL)</th></tr>
+  </thead>
+  <tbody>
+  {% for m in rows %}
+    <tr>
+      <td>{{ m.starts_at.strftime('%d.%m %a %H:%M') }}–{{ m.ends_at.strftime('%H:%M') }}</td>
+      <td><a href="{{ url_for('play.match_page', match_id=m.match_id) }}">{{ m.title }}</a>
+        {% if m.i_am_in %} <span class="badge">I'm in</span>{% endif %}</td>
+      <td><a href="{{ url_for('venues.venue_page', venue_id=m.venue_id) }}">{{ m.venue }}</a><br>
+        <span class="muted">{{ m.court }}{% if m.is_indoor %} · indoor{% endif %}</span></td>
+      <td>{{ m.district }}</td>
+      <td>{% if m.min_skill %}{{ m.min_skill }}–{{ m.max_skill }}{% else %}<span class="muted">any</span>{% endif %}</td>
+      <td class="num">{% if m.free_spots > 0 %}{{ m.free_spots }} / {{ m.capacity }}{% else %}<span class="badge">full</span>{% endif %}</td>
+      <td class="num">{{ '%.0f'|format(m.fee_per_player) }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="muted">No matches for these filters. Try more districts, a later date or a higher fee.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p>
+  {% if page > 1 %}<a href="{{ url_for('venues.find_matches', **first_args) }}">« First page</a>{% endif %}
+  {% if next_args %}{% if page > 1 %} · {% endif %}<a href="{{ url_for('venues.find_matches', **next_args) }}">Next 20 »</a>{% endif %}
+</p>
+{% endblock %}

@@ -47,6 +47,7 @@
       <a href="{{ url_for('main.index') }}">Database</a>
       {% if me %}
       <a href="{{ url_for('main.matches') }}">Open matches</a>
+      <a href="{{ url_for('venues.find_matches') }}">Find a match</a>
       <a href="{{ url_for('venues.venue_list') }}">Venues</a>
       <a href="{{ url_for('venues.my_organized') }}">Organize</a>
       <a href="{{ url_for('teams.search') }}">Teams</a>

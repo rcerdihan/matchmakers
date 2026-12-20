@@ -132,13 +132,23 @@ LEFT JOIN demand d   ON d.position_id = pos.position_id
 ORDER BY s.name, demand DESC, pos.name;
 
 -- @Q-05 Open match finder (FR-12, NFR-04) - Ramazan Keskin
---      tables: matches, courts, venues, sports  (index matches_upcoming_idx)
-SELECT m.match_id, m.title, s.name AS sport, v.name AS venue, c.name AS court, v.district,
-       m.starts_at, m.ends_at, m.fee_per_player,
-       m.capacity - m.confirmed_count AS free_spots, m.min_skill, m.max_skill
+--      tables: matches, courts, venues, sports, match_participants
+--      (index matches_upcoming_idx on (starts_at, match_id) WHERE scheduled)
+--      Upcoming scheduled matches of one sport in a city, with optional
+--      district, venue, date range, skill level, fee and free-spot filters.
+--      Keyset pagination (NFR-04): the next page starts after the
+--      (starts_at, match_id) of the last row shown, so the database never
+--      skips rows with OFFSET. M4: casts on the keyset parameters, active
+--      courts / venues only, and an i_am_in flag for the current user.
+SELECT m.match_id, m.title, s.name AS sport, v.venue_id, v.name AS venue, c.name AS court,
+       v.district, c.is_indoor, m.starts_at, m.ends_at, m.fee_per_player, m.capacity,
+       m.capacity - m.confirmed_count AS free_spots, m.min_skill, m.max_skill,
+       EXISTS (SELECT 1 FROM match_participants me
+                WHERE me.match_id = m.match_id AND me.user_id = %(user_id)s
+                  AND me.status = 'confirmed') AS i_am_in
 FROM matches m
-JOIN courts c ON c.court_id = m.court_id
-JOIN venues v ON v.venue_id = c.venue_id
+JOIN courts c ON c.court_id = m.court_id AND c.is_active
+JOIN venues v ON v.venue_id = c.venue_id AND v.is_active
 JOIN sports s ON s.sport_id = c.sport_id
 WHERE m.status = 'scheduled'
   AND m.starts_at > now()
@@ -146,12 +156,12 @@ WHERE m.status = 'scheduled'
   AND v.city = %(city)s
   AND (%(district)s::varchar IS NULL OR v.district = %(district)s::varchar)
   AND (%(venue_id)s::int IS NULL OR v.venue_id = %(venue_id)s::int)
-  AND m.starts_at >= %(date_from)s AND m.starts_at < %(date_to)s
+  AND m.starts_at >= %(date_from)s::timestamptz AND m.starts_at < %(date_to)s::timestamptz
   AND (%(level)s::int IS NULL OR m.min_skill IS NULL
        OR %(level)s::int BETWEEN m.min_skill AND m.max_skill)
   AND (%(max_fee)s::numeric IS NULL OR m.fee_per_player <= %(max_fee)s::numeric)
-  AND (NOT %(free_only)s OR m.confirmed_count < m.capacity)
-  AND (m.starts_at, m.match_id) > (%(after_starts_at)s, %(after_match_id)s)   -- keyset pagination, NFR-04
+  AND (NOT %(free_only)s::boolean OR m.confirmed_count < m.capacity)
+  AND (m.starts_at, m.match_id) > (%(after_starts_at)s::timestamptz, %(after_match_id)s::bigint)   -- keyset pagination, NFR-04
 ORDER BY m.starts_at, m.match_id
 LIMIT 20;
 

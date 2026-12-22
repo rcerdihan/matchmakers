@@ -213,7 +213,7 @@ class Generator:
         districts = [(d, v[2]) for d, v in T.ISTANBUL_DISTRICTS.items()]
 
         def new_email(first, last):
-            base = f"{first}.{last}".lower().translate(TR_ASCII).replace(" ", "")
+            base = f"{first}.{last}".translate(TR_ASCII).lower().replace(" ", "")   # ASCII first: "İ".lower() would add a combining dot
             domain = wchoice(rng, [("example.com", 5), ("example.org", 2), ("example.net", 2), ("mail.test", 1)])
             for k in range(100):
                 suffix = "" if k == 0 and rng.random() < 0.4 else str(rng.randint(1, 999))

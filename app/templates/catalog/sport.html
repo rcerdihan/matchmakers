@@ -29,7 +29,7 @@
       {% if me.role == 'admin' %}
       <td>
         <form class="inline" method="post" action="{{ url_for('catalog.position_delete', position_id=p.position_id) }}"
-              onsubmit="return confirm('Delete {{ p.name }}? Players who prefer it keep their sport without a preferred position.')">
+              onsubmit="return confirm({{ ('Delete ' ~ p.name ~ '? Players who prefer it keep their sport without a preferred position.')|tojson|forceescape }})">
           <input type="hidden" name="sport_id" value="{{ sport.sport_id }}">
           <button class="link danger" type="submit">delete</button></form>
       </td>
@@ -57,7 +57,7 @@
   <button type="submit">Save</button>
 </form>
 <form class="card" method="post" action="{{ url_for('catalog.sport_delete', sport_id=sport.sport_id) }}"
-      onsubmit="return confirm('Delete {{ sport.name }} and its positions?')">
+      onsubmit="return confirm({{ ('Delete ' ~ sport.name ~ ' and its positions?')|tojson|forceescape }})">
   <button class="danger" type="submit">Delete sport</button>
   <span class="muted" style="font-size:13px">only possible while no court, team or player uses it</span>
 </form>

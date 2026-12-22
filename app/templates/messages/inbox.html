@@ -16,7 +16,7 @@
         {% else %}<a href="{{ url_for('messages.team_room', room_id=m.team_id) }}">{{ m.about }}</a> <span class="badge">team</span>{% endif %}
       </td>
       <td>{{ 'to' if m.sent_by_me else 'from' }} {{ m.other_person }}</td>
-      <td {% if m.body == '(message deleted)' %}class="muted"{% endif %}>{{ m.body }}
+      <td><span class="typed{% if m.body == '(message deleted)' %} muted{% endif %}">{{ m.body }}</span>
         {% if m.sent_by_me and m.body != '(message deleted)' %}
           <form class="inline" method="post" action="{{ url_for('messages.delete', message_id=m.message_id) }}">
             <button class="link danger" type="submit">delete</button></form>

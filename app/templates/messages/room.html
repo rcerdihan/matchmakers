@@ -39,7 +39,7 @@
               <button class="link danger" type="submit">hide</button></form>
         {% endif %}
       </div>
-      <div {% if m.body == '(message deleted)' or m.is_hidden %}class="muted"{% endif %}>{{ m.body }}</div>
+      <div class="typed{% if m.body == '(message deleted)' or m.is_hidden %} muted{% endif %}">{{ m.body }}</div>
     </div>
   {% else %}
     <div class="muted">No messages yet.</div>

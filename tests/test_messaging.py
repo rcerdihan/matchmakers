@@ -32,6 +32,21 @@ def test_private_inquiry_and_reply(world):
     assert world.one("SELECT COUNT(*) AS n FROM messages WHERE match_id = %s", match)["n"] == 2
 
 
+def test_line_breaks_and_blank_messages(world):
+    """A line break counts as one character; blank text is not a message."""
+    captain = world.user()
+    boss = world.browser(captain)
+    boss.post("/teams/new", name="Long Talk", sport_id="1", city="İstanbul", max_members="5")
+    team = world.one("SELECT team_id FROM teams WHERE captain_id = %s", captain)["team_id"]
+    stored = "SELECT body FROM messages WHERE team_id = %s AND kind = 'user'"
+    for blank in ("", "  ", " \r\n\t"):
+        assert "Write a message first." in boss.post(f"/teams/{team}/room", body=blank).text
+    assert world.one(stored, team) is None
+    assert "Message posted." in boss.post(f"/teams/{team}/room", body="a\r\n" * 499 + "ok").text
+    assert world.one(stored, team)["body"] == "a\n" * 499 + "ok"
+    assert "at most 1000 characters" in boss.post(f"/teams/{team}/room", body="a" * 1001).text
+
+
 def test_only_an_admin_hides_and_shows_messages(world):
     player, admin = world.user(), world.user(role="admin")
     match = world.match(player)

@@ -9,8 +9,8 @@
     </select>
   </label>
   <label>Level
-    <span><input type="number" name="min_level" value="{{ form.min_level }}" min="1" max="5" style="width:60px">
-    – <input type="number" name="max_level" value="{{ form.max_level }}" min="1" max="5" style="width:60px"></span>
+    <span><input type="number" name="min_level" aria-label="Lowest level" value="{{ form.min_level }}" min="1" max="5" style="width:60px">
+    – <input type="number" name="max_level" aria-label="Highest level" value="{{ form.max_level }}" min="1" max="5" style="width:60px"></span>
   </label>
   <label>Preferred position
     <select name="position_id">
@@ -32,8 +32,8 @@
     </select>
   </label>
   <label>Free on (optional)
-    <span><input type="date" name="day" value="{{ form.day }}">
-      <input type="time" name="start" value="{{ form.start }}"> – <input type="time" name="end" value="{{ form.end }}"></span>
+    <span><input type="date" name="day" aria-label="Free on (date)" value="{{ form.day }}">
+      <input type="time" name="start" aria-label="Free from" value="{{ form.start }}"> – <input type="time" name="end" aria-label="Free until" value="{{ form.end }}"></span>
   </label>
   <button type="submit">Search</button>
 </form>

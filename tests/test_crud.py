@@ -49,6 +49,35 @@ def test_sports_catalog(world):
     assert world.one("SELECT 1 FROM sports WHERE sport_id = %s", sport) is None
 
 
+def test_blank_and_awkward_catalog_names(world):
+    admin = world.browser(world.user(role="admin"))
+    assert "Enter a name." in admin.post("/sports", name="  ", default_team_size="4").text
+    assert "Players per side must be" in admin.post("/sports", name="Polo", default_team_size="40").text
+    assert "already exists" in admin.post("/sports", name="FOOTBALL", default_team_size="7").text
+    admin.post("/sports", name="Rock'n Ball", default_team_size="4")
+    sport = world.one("SELECT sport_id FROM sports WHERE name = %s", "Rock'n Ball")["sport_id"]
+    assert "Enter a code and a name." in admin.post(f"/sports/{sport}/positions", code=" ", name="Goalie").text
+    admin.post(f"/sports/{sport}/positions", code="GO", name="Goalie's")
+    page = admin.get(f"/sports/{sport}").text
+    assert "Delete Goalie\\u0027s?" in page and "Delete Goalie's" not in page   # the question stays valid JavaScript
+    position = world.one("SELECT position_id FROM positions WHERE sport_id = %s", sport)["position_id"]
+    assert admin.post(f"/positions/{position}/delete").status_code == 200      # no sport_id: back to the list
+    admin.post(f"/sports/{sport}/delete")
+
+
+def test_position_of_another_sport_is_refused(world):
+    user = world.user(level=None)
+    page = world.browser(user).post("/me/sports/add", sport_id=str(TENNIS), skill_level="3", position_id="1")
+    assert "belongs to another sport" in page.text and "ps_position_fk" not in page.text
+    assert world.one("SELECT 1 FROM player_sports WHERE user_id = %s", user) is None
+
+
+def test_bio_with_line_breaks(world):
+    user = world.user()
+    form = {"first_name": "Ada", "last_name": "Kaya", "city": "İstanbul", "bio": "line\r\n" * 99 + "12345"}
+    assert "Profile updated." in world.browser(user).post("/me/profile", **form).text       # 500 characters
+
+
 def test_my_sports(world):
     user = world.user(level=None)
     player = world.browser(user)
@@ -125,6 +154,24 @@ def test_team_life_cycle(world):
     assert world.one("SELECT 1 FROM teams WHERE team_id = %s", team)
     admin.post(f"/teams/{team}/delete")
     assert world.one("SELECT 1 FROM teams WHERE team_id = %s", team) is None
+
+
+def test_full_team_does_not_recruit(world):
+    captain, member, late = world.user(), world.user(), world.user()
+    boss, player = world.browser(captain), world.browser(late)
+    boss.post("/teams/new", name="Two  Of   Us", sport_id="1", city="Ankara", max_members="2", is_recruiting="on")
+    team = world.one("SELECT team_id, name FROM teams WHERE captain_id = %s", captain)
+    assert team["name"] == "Two Of Us"
+    team, search = team["team_id"], "/teams?sport_id=1&city=Ankara"
+    assert "Request to join" in player.get(f"/teams/{team}").text
+    world.browser(member).post(f"/teams/{team}/join")
+    boss.post(f"/teams/{team}/approve/{member}")
+    page = player.get(f"/teams/{team}").text
+    assert "This team is full." in page and "Request to join" not in page
+    assert "This team is full." in player.post(f"/teams/{team}/join").text
+    assert world.one("SELECT 1 FROM team_members WHERE user_id = %s", late) is None
+    assert "Two Of Us" in player.get(search).text
+    assert "Two Of Us" not in player.get(search + "&recruiting=on").text
 
 
 def test_former_members_are_listed(world):

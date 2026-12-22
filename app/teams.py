@@ -40,12 +40,43 @@ MY_STATUS_SQL = """
 SELECT status FROM team_members
 WHERE team_id = %(team_id)s AND user_id = %(me)s
 """
+JOIN_CHECK_SQL = """
+SELECT s.name AS sport, t.is_recruiting,
+       (SELECT COUNT(*) FROM team_members a
+        WHERE a.team_id = t.team_id AND a.status = 'active') >= t.max_members AS is_full,
+       EXISTS (SELECT 1 FROM player_sports ps
+               WHERE ps.user_id = %(me)s AND ps.sport_id = t.sport_id)        AS plays,
+       (SELECT status FROM team_members m
+        WHERE m.team_id = t.team_id AND m.user_id = %(me)s)                   AS status
+FROM teams t JOIN sports s ON s.sport_id = t.sport_id
+WHERE t.team_id = %(team_id)s
+"""
+
+
+def _join_closed(team_id):
+    """Why I cannot ask to join the team, or None. U2 checks the same rules."""
+    c = query_one(JOIN_CHECK_SQL, {"team_id": team_id, "me": me_id()})
+    if c is None:
+        return "This team no longer exists."
+    if c["status"] == "active":
+        return "You are already a member of this team."
+    if c["status"] == "pending":
+        return "You already have an open request for this team."
+    if c["status"] == "removed":
+        return "The captain removed you from this team; you cannot ask again."
+    if not c["is_recruiting"]:
+        return "This team is not looking for players right now."
+    if c["is_full"]:
+        return "This team is full."
+    if not c["plays"]:
+        return f"To ask to join, add {c['sport']} to My sports first."
+    return None
 
 
 def _team_form():
     f = request.form
     return {
-        "name": f.get("name", "").strip(),
+        "name": " ".join(f.get("name", "").split()),        # one space between words
         "sport_id": to_int(f.get("sport_id")),
         "city": f.get("city", "").strip(),
         "district": f.get("district", "").strip() or None,
@@ -112,7 +143,7 @@ def search():
          "min_level": _level("min_level"), "max_level": _level("max_level"),
          "after_members": to_int(a.get("after_members")), "after_name": a.get("after_name") or ""}
     rows = query(T()["R1"], f)
-    page = to_int(a.get("page")) or 1
+    page = max(to_int(a.get("page")) or 1, 1)
     first = {"sport_id": f["sport_id"], "city": f["city"], "district": f["district"],
              "recruiting": "on" if f["recruiting_only"] else None,
              "min_level": f["min_level"], "max_level": f["max_level"]}
@@ -152,7 +183,7 @@ def _team_page(team_id, form=None, errors=None):
         former=query(T()["R3b"], p),
         pending=query(T()["R4"], p),
         activity=query(Q()["Q-11"], p),
-        my_status=mine["status"] if mine else None,
+        my_status=mine["status"] if mine else None, join_closed=_join_closed(team_id),
         is_captain=team["captain_id"] == p["me"], admin=is_admin(),
     )
 
@@ -200,11 +231,9 @@ def create():
 @bp.post("/teams/<int:team_id>/join")
 def request_join(team_id):
     """U2: request to join (FR-22)."""
-    _write("U2", team_id=team_id,
-           ok="Join request sent to the captain.",
-           refused="Request not possible: the team is not recruiting, you do "
-                   "not play its sport, or you already have an open request, "
-                   "membership or were removed.")
+    closed = _join_closed(team_id)
+    _write("U2", team_id=team_id, ok="Join request sent to the captain.",
+           refused=closed or "Request not sent. Please try again.")
     return _back(team_id)
 
 

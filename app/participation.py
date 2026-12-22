@@ -40,8 +40,11 @@ MATCH_SQL = """
 SELECT m.match_id, m.title, m.description, m.status, m.starts_at, m.ends_at,
        m.capacity, m.confirmed_count, m.capacity - m.confirmed_count AS free_spots,
        m.min_skill, m.max_skill, m.fee_per_player, m.organizer_id,
-       s.sport_id, s.name AS sport, v.name AS venue, v.district, c.name AS court,
-       pp.first_name || ' ' || pp.last_name AS organizer
+       s.sport_id, s.name AS sport, v.venue_id, v.name AS venue, v.district, c.name AS court,
+       pp.first_name || ' ' || pp.last_name AS organizer,
+       (m.status = 'scheduled' AND m.starts_at > now()) AS is_open,
+       (m.status IN ('scheduled', 'completed')
+        AND now() BETWEEN m.ends_at AND m.ends_at + INTERVAL '72 hours') AS result_open
 FROM matches m
 JOIN courts c  ON c.court_id = m.court_id
 JOIN venues v  ON v.venue_id = c.venue_id
@@ -126,6 +129,28 @@ def delete_sport(sport_id):
 
 # ---------------------------------------------------------------- match_participants
 
+def _join_closed(m, mine, my_level):
+    """Why the match page offers no join form (FR-16), or None. The join
+    statement C-MP-1b checks the same rules again."""
+    if m["status"] == "cancelled":
+        return "This match was cancelled."
+    if not m["is_open"]:
+        started = m["status"] == "scheduled" and m["ends_at"] > datetime.now(timezone.utc)
+        return "This match has already started." if started else "This match is over."
+    if current_user() is None or (mine and mine["status"] == "confirmed"):
+        return None
+    if mine and mine["status"] == "removed":
+        return "The organizer removed you from this match; you cannot rejoin."
+    if m["free_spots"] < 1:
+        return "This match is full."
+    if my_level is None:
+        return f"To join, add {m['sport']} to My sports first."
+    if m["min_skill"] is not None and not m["min_skill"] <= my_level["skill_level"] <= m["max_skill"]:
+        return (f"Your level ({my_level['skill_level']}) is outside the range of this match "
+                f"({m['min_skill']}–{m['max_skill']}).")
+    return None
+
+
 @bp.get("/matches/<int:match_id>")
 def match_page(match_id):
     """Match details + R-MP-1 participants + my join/guest/leave forms.
@@ -141,11 +166,12 @@ def match_page(match_id):
         match["organizer"] = None
         participants = [{**x, "player": f"Player {i}", "guest_note": None}
                         for i, x in enumerate(participants, 1)]
+    mine = query_one(MY_PARTICIPATION_SQL, p)
+    my_level = query_one(MY_LEVEL_SQL, {**p, "sport_id": match["sport_id"]})
     return render_template(
         "play/match.html", m=match,
         participants=participants,
-        mine=query_one(MY_PARTICIPATION_SQL, p),
-        my_level=query_one(MY_LEVEL_SQL, {**p, "sport_id": match["sport_id"]}),
+        mine=mine, my_level=my_level, closed=_join_closed(match, mine, my_level),
         positions=[x for x in query(POSITIONS_SQL) if x["sport_id"] == match["sport_id"]],
     )
 

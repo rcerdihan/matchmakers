@@ -7,28 +7,33 @@
     <div>{{ m.sport }} <span class="badge">{{ m.status }}</span>
       {% if mine and mine.status == 'confirmed' %}<span class="badge">you are in</span>{% endif %}</div>
     <h1>{{ m.title }}</h1>
-    <div>{{ m.venue }}, {{ m.court }}<br>{{ m.district }}{% if me %} · organizer {{ m.organizer }}{% endif %}</div>
+    <div><a href="{{ url_for('venues.venue_page', venue_id=m.venue_id) }}">{{ m.venue }}</a>, {{ m.court }}<br>{{ m.district }}{% if me %} · organizer {{ m.organizer }}{% endif %}</div>
     <dl class="facts">
       <div><dt>{{ m.starts_at.strftime('%a %d.%m.%Y') }}</dt><dd>{{ m.starts_at.strftime('%H:%M') }}–{{ m.ends_at.strftime('%H:%M') }}</dd></div>
       <div><dt>Fee per player</dt><dd>{{ '%.0f'|format(m.fee_per_player) }} TL</dd></div>
       <div><dt>Level</dt><dd>{% if m.min_skill %}{{ m.min_skill }}–{{ m.max_skill }}{% else %}all{% endif %}</dd></div>
       {% if me %}<div><dt>Your level</dt><dd>{{ my_level.skill_level if my_level else 'not in your sports' }}</dd></div>{% endif %}
     </dl>
-    {% if m.description %}<div>{{ m.description }}</div>{% endif %}
+    {% if m.description %}<div class="typed">{{ m.description }}</div>{% endif %}
   </div>
   <div class="stub">
     {{ ball(m.sport) }}
-    <span><strong>{{ m.free_spots }}</strong>of {{ m.capacity }} places left</span>
+    {% if m.is_open %}<span><strong>{{ m.free_spots }}</strong>of {{ m.capacity }} places left</span>
+    {% else %}<span><strong>{{ m.confirmed_count }}</strong>of {{ m.capacity }} places taken</span>{% endif %}
     {% if me %}<a href="{{ url_for('messages.match_room', room_id=m.match_id) }}">Message room</a>{% endif %}
   </div>
 </article>
 
 {% if me and m.organizer_id == me.user_id %}
-  <p><a href="{{ url_for('lineup.lineup', match_id=m.match_id) }}">Manage players: sides, removal, attendance</a></p>
+  <p><a href="{{ url_for('lineup.lineup', match_id=m.match_id) }}">Manage players: sides, removal, attendance</a>
+  {% if m.is_open %} · <a href="{{ url_for('venues.edit_match', match_id=m.match_id) }}">Edit match</a>{% endif %}
+  {% if m.result_open %} · <a href="{{ url_for('venues.my_organized') }}">Enter the result</a>{% endif %}</p>
 {% endif %}
 
-{% if not me %}
-  <p><a href="{{ url_for('accounts.login') }}">Log in</a> or <a href="{{ url_for('accounts.register') }}">register</a> to join this match and see who is playing.</p>
+{% if closed %}
+  <p class="card">{{ closed }}{% if closed.startswith('To join') %} <a href="{{ url_for('play.my_sports') }}">My sports</a>{% endif %}</p>
+{% elif not me %}
+  <p><a href="{{ url_for('accounts.login', next=request.path) }}">Log in</a> or <a href="{{ url_for('accounts.register', next=request.path) }}">register</a> to join this match and see who is playing.</p>
 {% elif mine and mine.status == 'confirmed' %}
   <div class="row">
     <form class="row card" method="post" action="{{ url_for('play.change_guests', match_id=m.match_id) }}">

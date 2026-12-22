@@ -43,7 +43,7 @@
   {% for t in rows %}
     <tr>
       <td><a href="{{ url_for('teams.team_page', team_id=t.team_id) }}">{{ t.name }}</a>
-          {% if t.is_recruiting %}<span class="badge">recruiting</span>{% endif %}</td>
+          {% if t.active_members >= t.max_members %}<span class="badge">full</span>{% elif t.is_recruiting %}<span class="badge">recruiting</span>{% endif %}</td>
       <td>{{ t.city }}{% if t.district %} / {{ t.district }}{% endif %}</td>
       <td>{{ t.captain }}</td>
       <td class="num">{{ t.active_members }} / {{ t.max_members }}</td>

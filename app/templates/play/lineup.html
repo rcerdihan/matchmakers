@@ -8,14 +8,14 @@
        · {{ m.confirmed_count }} / {{ m.capacity }} spots taken</div>
   <div class="muted">Current sides:
     {% for side in ['A', 'B', '-'] if side in totals %}
-      {{ 'no side' if side == '-' else 'side ' ~ side }}: {{ totals[side].players }} players, level sum {{ totals[side].level }}{{ '' if loop.last else ' · ' }}
+      {{ 'no side' if side == '-' else 'side ' ~ side }}: {{ totals[side].players }} player{{ '' if totals[side].players == 1 else 's' }}, level sum {{ totals[side].level }}{{ '' if loop.last else ' · ' }}
     {% endfor %}</div>
 </div>
 
 {% if m.status == 'scheduled' %}
 <form class="card row" method="post" action="{{ url_for('lineup.auto_sides', match_id=m.match_id) }}">
-  <div>Suggested balanced sides (players ordered by level, dealt A, B, B, A …):
-    side A level sum {{ suggested.get('A', 0) }} · side B level sum {{ suggested.get('B', 0) }}</div>
+  <div>Suggested balanced sides (guests play on their host's side with the host's level):
+    {% for side in ['A', 'B'] if side in suggested %}side {{ side }}: {{ suggested[side].players }} player{{ '' if suggested[side].players == 1 else 's' }}, level sum {{ suggested[side].level }}{{ '' if loop.last else ' · ' }}{% endfor %}</div>
   <button type="submit">Apply suggested sides</button>
 </form>
 {% endif %}
@@ -53,7 +53,8 @@
       </td>
       <td>
         {% if m.before_start and not r.is_organizer %}
-        <form class="inline" method="post" action="{{ url_for('lineup.remove_player', match_id=m.match_id, player_id=r.user_id) }}">
+        <form class="inline" method="post" action="{{ url_for('lineup.remove_player', match_id=m.match_id, player_id=r.user_id) }}"
+              onsubmit="return confirm('Remove this player and their guests? They cannot rejoin this match.')">
           <button class="link danger" type="submit">Remove</button>
         </form>
         {% endif %}

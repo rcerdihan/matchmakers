@@ -53,6 +53,45 @@ def test_guest_sees_no_names_on_a_match(world):
     assert name in world.browser(world.user()).get(f"/matches/{match}").text
 
 
+def test_login_returns_to_the_match(world):
+    """The log in link of a match page leads back to that match, never to another site."""
+    match = world.match(world.user())
+    guest = world.browser()
+    assert f"/login?next=/matches/{match}" in guest.get(f"/matches/{match}").text
+    form = {"csrf_token": "token", "first_name": "Ada", "last_name": "Kaya", "city": "İstanbul",
+            "email": "back@example.test", "birth_date": "2000-01-01",
+            "password": "correct horse", "password_confirm": "correct horse"}
+    page = guest.client.post(f"/register?next=/matches/{match}", data=form)
+    assert page.location.endswith(f"/login?next=/matches/{match}")
+    for target, expected in ((f"/matches/{match}", f"/matches/{match}"), ("//evil.example", "/me/profile"),
+                             ("https://evil.example", "/me/profile"), ("/\\evil.example", "/me/profile")):
+        page = world.browser().client.post("/login", query_string={"next": target}, data=form)
+        assert page.location == expected
+
+
+def test_closed_matches_offer_no_join_form(world):
+    organizer = world.user(level=4)
+    running, full = world.match(organizer, days=-0.02), world.match(organizer, capacity=2, days=5)
+    cancelled = world.match(organizer, days=9)
+    world.conn.execute("INSERT INTO match_participants (match_id, user_id) VALUES (%s, %s)", (full, world.user()))
+    world.conn.execute("UPDATE matches SET status = 'cancelled' WHERE match_id = %s", (cancelled,))
+    player, guest = world.browser(world.user()), world.browser()
+    for match, text in ((running, "already started"), (full, "This match is full."), (cancelled, "was cancelled")):
+        page = player.get(f"/matches/{match}").text
+        assert text in page and "Join match" not in page
+    assert "already started" in guest.get(f"/matches/{running}").text
+    boss = world.browser(organizer)
+    assert "Leave match" not in boss.get(f"/matches/{running}").text
+    assert f"/matches/{full}/edit" in boss.get(f"/matches/{full}").text
+    assert "Join match" in player.get(f"/matches/{world.match(organizer, days=7)}").text
+    ranged = world.match(organizer, days=11, levels=(4, 5))
+    assert "outside the range" in player.get(f"/matches/{ranged}").text
+
+
+def test_bad_sport_number_is_no_error(world):
+    assert world.browser().get("/matches?sport_id=%C2%B2").status_code == 200
+
+
 def test_guest_cannot_join(world):
     match = world.match(world.user())
     world.browser().post(f"/matches/{match}/join", guest_count="0")

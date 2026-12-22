@@ -40,7 +40,8 @@ RETURNING team_id;
 -- ---------------------------------------------------------------------
 -- @R1  Team search (FR-22): teams of a sport with optional city, district,
 --     recruiting-only and average-level filters. The average level is an
---     aggregate over the active members, so its filter is in HAVING.
+--     aggregate over the active members, so its filter is in HAVING, and
+--     so is "recruiting only": a full team is not recruiting.
 --     Keyset pagination: the next page starts after the (active_members,
 --     name) of the last row shown; a name is unique within a sport. A page
 --     has 20 teams, and the 21st row only tells that there is a next page.
@@ -54,11 +55,12 @@ JOIN team_members tm         ON tm.team_id = t.team_id AND tm.status = 'active'
 LEFT JOIN player_sports ps   ON ps.user_id = tm.user_id AND ps.sport_id = t.sport_id
 LEFT JOIN player_profiles pp ON pp.user_id = t.captain_id
 WHERE t.sport_id = %(sport_id)s
-  AND (NOT %(recruiting_only)s::boolean OR t.is_recruiting)
   AND (%(city)s::varchar     IS NULL OR t.city     = %(city)s::varchar)
   AND (%(district)s::varchar IS NULL OR t.district = %(district)s::varchar)
 GROUP BY t.team_id, pp.first_name, pp.last_name
-HAVING (%(min_level)s::numeric IS NULL OR AVG(ps.skill_level) >= %(min_level)s::numeric)
+HAVING (NOT %(recruiting_only)s::boolean
+        OR (t.is_recruiting AND COUNT(tm.user_id) < t.max_members))
+   AND (%(min_level)s::numeric IS NULL OR AVG(ps.skill_level) >= %(min_level)s::numeric)
    AND (%(max_level)s::numeric IS NULL OR AVG(ps.skill_level) <= %(max_level)s::numeric)
    AND (%(after_members)s::int IS NULL
         OR (-COUNT(tm.user_id), t.name) > (-%(after_members)s::int, %(after_name)s::varchar))
@@ -160,7 +162,7 @@ RETURNING t.team_id;
 
 -- ---------------------------------------------------------------------
 -- @U2  Request to join a team (FR-22)  -- creates or reuses the row (BR-23)
---     Only recruiting teams of a sport the player plays. A player who left,
+--     Only recruiting teams with a free place, of a sport the player plays. A player who left,
 --     was rejected or whose request expired can ask again; an active,
 --     pending or removed player cannot (the WHERE of DO UPDATE fails).
 -- ---------------------------------------------------------------------
@@ -169,6 +171,8 @@ SELECT t.team_id, %(me)s, 'pending', now()
 FROM teams t
 WHERE t.team_id = %(team_id)s
   AND t.is_recruiting
+  AND (SELECT COUNT(*) FROM team_members a
+       WHERE a.team_id = t.team_id AND a.status = 'active') < t.max_members
   AND EXISTS (SELECT 1 FROM player_sports ps
               WHERE ps.user_id = %(me)s AND ps.sport_id = t.sport_id)
 ON CONFLICT (team_id, user_id) DO UPDATE

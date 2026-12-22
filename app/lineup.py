@@ -53,7 +53,8 @@ def lineup(match_id):
         t = totals.setdefault(side, {"players": 0, "level": 0})
         t["players"] += 1 + r["guest_count"]
         t["level"] += r["level"] * (1 + r["guest_count"])
-    suggested = {r["suggested_side"]: r["suggested_total"] for r in rows}
+    suggested = {r["suggested_side"]: {"players": r["suggested_people"], "level": r["suggested_total"]}
+                 for r in rows}
     return render_template("play/lineup.html", m=m, rows=rows,
                            totals=totals, suggested=suggested)
 

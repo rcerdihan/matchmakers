@@ -5,7 +5,7 @@ from flask import Blueprint, abort, redirect, render_template, request, url_for
 
 
 from .db import query, query_one
-from .helpers import is_admin, me_id
+from .helpers import is_admin, me_id, to_int
 
 bp = Blueprint("main", __name__)
 
@@ -54,10 +54,6 @@ LIMIT 1
 """
 
 
-def _optional_int(value):
-    return int(value) if value and value.isdigit() else None
-
-
 @bp.route("/")
 def index():
     """The start page is the list of open matches."""
@@ -79,7 +75,7 @@ def database():
 
 @bp.route("/matches")
 def matches():
-    sport_id = _optional_int(request.args.get("sport_id"))
+    sport_id = to_int(request.args.get("sport_id"))
     district = request.args.get("district") or None
 
     sports = query("SELECT sport_id, name FROM sports WHERE is_active ORDER BY name")

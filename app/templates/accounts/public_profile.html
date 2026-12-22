@@ -4,7 +4,7 @@
 <h1>{{ profile.first_name }} {{ profile.last_name }}</h1>
 <div class="card">
   <p>{{ profile.city }}{% if profile.district %} · {{ profile.district }}{% endif %}</p>
-  <p>{{ profile.bio or 'No bio yet.' }}</p>
+  <p class="typed">{{ profile.bio or 'No bio yet.' }}</p>
 </div>
 <h2>Sports</h2>
 <div class="table-wrap">

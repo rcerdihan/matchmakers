@@ -8,7 +8,7 @@ Who may post, read, delete or hide is decided inside the SQL statement with
 ...) are shown as messages.
 """
 import psycopg
-from flask import Blueprint, abort, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
 from .db import execute, query, query_one
 from .helpers import flash_db_error, flash_result, is_admin, me_id, to_int
@@ -64,6 +64,20 @@ def _write(tag, ok, refused, **params):
     return flash_result(rows, ok, refused)
 
 
+def _body():
+    """The typed text, or None after telling the user why it is refused. The
+    browser sends every line break as two characters (CRLF); the 1000
+    characters of msg_body_chk count it as one, like the text box does."""
+    body = request.form.get("body", "").replace("\r\n", "\n").strip()
+    if not body:
+        flash("Write a message first.", "error")
+    elif len(body) > 1000:
+        flash("A message can have at most 1000 characters.", "error")
+    else:
+        return body
+    return None
+
+
 def _back():
     return redirect(request.referrer or url_for("messages.inbox"))
 
@@ -81,10 +95,12 @@ def _room_page(kind, room_id):
 
 
 def _post(kind, room_id):
-    _write("C-MS-1", body=request.form.get("body", ""), **_room_ids(kind, room_id),
-           ok="Message posted.",
-           refused="Only confirmed participants of the match or active members "
-                   "of the team can post in this room (BR-24).")
+    body = _body()
+    if body:
+        _write("C-MS-1", body=body, **_room_ids(kind, room_id),
+               ok="Message posted.",
+               refused="Only confirmed participants of the match or active members "
+                       "of the team can post in this room (BR-24).")
     return redirect(url_for(f"messages.{kind}_room", room_id=room_id))
 
 
@@ -120,11 +136,13 @@ def send_private():
     f = request.form
     kind = "match" if f.get("match_id") else "team"
     room_id = to_int(f.get("match_id")) or to_int(f.get("team_id"))
-    _write("C-MS-2", body=f.get("body", ""), recipient_id=to_int(f.get("recipient_id")),
-           **_room_ids(kind, room_id),
-           ok="Private message sent.",
-           refused="A private message must go to or come from the organizer of "
-                   "the match or the captain of the team (BR-24).")
+    body = _body()
+    if body:
+        _write("C-MS-2", body=body, recipient_id=to_int(f.get("recipient_id")),
+               **_room_ids(kind, room_id),
+               ok="Private message sent.",
+               refused="A private message must go to or come from the organizer of "
+                       "the match or the captain of the team (BR-24).")
     return _back()
 
 

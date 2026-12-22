@@ -37,10 +37,23 @@ def test_balanced_sides(world):
     assert side_sums(world, match) == {"A": 7, "B": 7}            # 5 + 2 and 4 + 3
 
 
+def test_balanced_sides_count_the_guests(world):
+    """Two guests of one player are three people of the same level on one side."""
+    match, organizer, players = setup_match(world, levels=(5, 4, 4, 3, 3, 3))
+    world.conn.execute("UPDATE match_participants SET guest_count = 2 WHERE match_id = %s AND user_id = %s",
+                       (match, players[0]))
+    boss = world.browser(organizer)
+    assert "side A: 4 players, level sum 15" in boss.get(f"/matches/{match}/lineup").text
+    boss.post(f"/matches/{match}/lineup/auto")
+    people = world.conn.execute("SELECT team_side, sum(1 + guest_count) AS n FROM match_participants "
+                                "WHERE match_id = %s GROUP BY team_side", (match,)).fetchall()
+    assert {r["team_side"]: r["n"] for r in people} == {"A": 4, "B": 4}
+
+
 def test_side_is_checked_by_the_database(world):
     match, organizer, players = setup_match(world)
     page = world.browser(organizer).post(f"/matches/{match}/lineup/{players[0]}/side", team_side="C")
-    assert "mp_side_chk" in page.text
+    assert "A side is A or B." in page.text
     assert world.one("SELECT team_side FROM match_participants WHERE match_id = %s AND user_id = %s",
                      match, players[0])["team_side"] is None
 

@@ -216,47 +216,85 @@ RETURNING mp.match_id, mp.user_id, mp.status;
 
 -- @R-MP-3  READ: line-up page of the organizer. All confirmed players with
 --          their level in the match's sport, guests, side and attendance,
---          plus a suggested side: players are ordered by level and dealt
---          A, B, B, A, A, B, B, A ... (snake draft), so both sides get a
---          similar sum of levels. suggested_total is that sum per side;
---          guests play on their host's side with the host's level (FR-28).
-SELECT s.*,
-       SUM(s.level * (1 + s.guest_count)) OVER (PARTITION BY s.suggested_side) AS suggested_total
-  FROM (SELECT r.*,
-               CASE WHEN mod(r.pick, 4) IN (0, 1) THEN 'A' ELSE 'B' END AS suggested_side
-          FROM (SELECT mp.user_id,
-                       pp.first_name || ' ' || pp.last_name AS player,
-                       COALESCE(ps.skill_level, 3) AS level,
-                       mp.guest_count, mp.guest_note, mp.team_side, mp.attended,
-                       (mp.user_id = m.organizer_id) AS is_organizer,
-                       ROW_NUMBER() OVER (ORDER BY COALESCE(ps.skill_level, 3) DESC,
-                                                   mp.joined_at, mp.user_id) AS pick
-                  FROM match_participants mp
-                  JOIN matches m               ON m.match_id = mp.match_id
-                  JOIN courts c                ON c.court_id = m.court_id
-                  LEFT JOIN player_profiles pp ON pp.user_id = mp.user_id
-                  LEFT JOIN player_sports ps   ON ps.user_id = mp.user_id AND ps.sport_id = c.sport_id
-                 WHERE mp.match_id    = %(match_id)s
-                   AND m.organizer_id = %(user_id)s
-                   AND mp.status      = 'confirmed') r) s
- ORDER BY s.level DESC, s.pick;
+--          plus a suggested side. Guests play on their host's side with the
+--          host's level (FR-28), so a player and the guests are dealt as one
+--          group: groups with guests first, then by level, each to the side
+--          with the lower sum of levels that still has room (a side takes
+--          half of the people). The recursive CTE deals one group per step
+--          and carries the people and level sums of both sides.
+--          suggested_people / suggested_total are those sums per side.
+WITH RECURSIVE r AS (
+    SELECT mp.user_id,
+           pp.first_name || ' ' || pp.last_name AS player,
+           COALESCE(ps.skill_level, 3)::int AS level,
+           mp.guest_count, mp.guest_note, mp.team_side, mp.attended,
+           (mp.user_id = m.organizer_id) AS is_organizer,
+           1 + mp.guest_count AS people,
+           (SUM(1 + mp.guest_count) OVER () + 1) / 2 AS half,
+           ROW_NUMBER() OVER (ORDER BY mp.guest_count DESC, COALESCE(ps.skill_level, 3) DESC,
+                                       mp.joined_at, mp.user_id) AS pick
+      FROM match_participants mp
+      JOIN matches m               ON m.match_id = mp.match_id
+      JOIN courts c                ON c.court_id = m.court_id
+      LEFT JOIN player_profiles pp ON pp.user_id = mp.user_id
+      LEFT JOIN player_sports ps   ON ps.user_id = mp.user_id AND ps.sport_id = c.sport_id
+     WHERE mp.match_id    = %(match_id)s
+       AND m.organizer_id = %(user_id)s
+       AND mp.status      = 'confirmed'
+), deal (pick, side, people_a, level_a, people_b, level_b) AS (
+    SELECT 0::bigint, NULL::text, 0, 0, 0, 0
+    UNION ALL
+    SELECT r.pick, n.side,
+           d.people_a + CASE n.side WHEN 'A' THEN r.people ELSE 0 END,
+           d.level_a  + CASE n.side WHEN 'A' THEN r.people * r.level ELSE 0 END,
+           d.people_b + CASE n.side WHEN 'B' THEN r.people ELSE 0 END,
+           d.level_b  + CASE n.side WHEN 'B' THEN r.people * r.level ELSE 0 END
+      FROM deal d
+      JOIN r ON r.pick = d.pick + 1
+     CROSS JOIN LATERAL (SELECT CASE WHEN (d.people_a + r.people > r.half, d.level_a, d.people_a)
+                                       <= (d.people_b + r.people > r.half, d.level_b, d.people_b)
+                                     THEN 'A' ELSE 'B' END AS side) n
+)
+SELECT r.*, d.side AS suggested_side,
+       SUM(r.people)           OVER (PARTITION BY d.side) AS suggested_people,
+       SUM(r.people * r.level) OVER (PARTITION BY d.side) AS suggested_total
+  FROM r
+  JOIN deal d ON d.pick = r.pick
+ ORDER BY r.level DESC, r.pick;
 
 -- @U-MP-3  UPDATE: apply the suggested sides of @R-MP-3 to all confirmed
---          players in one statement (FR-18). Only while the match is
---          scheduled; mp_side_chk allows only 'A' and 'B'.
+--          players in one statement (FR-18), dealt in the same way. Only
+--          while the match is scheduled; mp_side_chk allows only 'A' and 'B'.
+WITH RECURSIVE r AS (
+    SELECT p.user_id, COALESCE(ps.skill_level, 3)::int AS level, 1 + p.guest_count AS people,
+           (SUM(1 + p.guest_count) OVER () + 1) / 2 AS half,
+           ROW_NUMBER() OVER (ORDER BY p.guest_count DESC, COALESCE(ps.skill_level, 3) DESC,
+                                       p.joined_at, p.user_id) AS pick
+      FROM match_participants p
+      JOIN matches m             ON m.match_id = p.match_id
+      JOIN courts c              ON c.court_id = m.court_id
+      LEFT JOIN player_sports ps ON ps.user_id = p.user_id AND ps.sport_id = c.sport_id
+     WHERE p.match_id     = %(match_id)s
+       AND p.status       = 'confirmed'
+       AND m.organizer_id = %(user_id)s
+       AND m.status       = 'scheduled'
+), deal (pick, user_id, side, people_a, level_a, people_b, level_b) AS (
+    SELECT 0::bigint, NULL::bigint, NULL::text, 0, 0, 0, 0
+    UNION ALL
+    SELECT r.pick, r.user_id, n.side,
+           d.people_a + CASE n.side WHEN 'A' THEN r.people ELSE 0 END,
+           d.level_a  + CASE n.side WHEN 'A' THEN r.people * r.level ELSE 0 END,
+           d.people_b + CASE n.side WHEN 'B' THEN r.people ELSE 0 END,
+           d.level_b  + CASE n.side WHEN 'B' THEN r.people * r.level ELSE 0 END
+      FROM deal d
+      JOIN r ON r.pick = d.pick + 1
+     CROSS JOIN LATERAL (SELECT CASE WHEN (d.people_a + r.people > r.half, d.level_a, d.people_a)
+                                       <= (d.people_b + r.people > r.half, d.level_b, d.people_b)
+                                     THEN 'A' ELSE 'B' END AS side) n
+)
 UPDATE match_participants mp
-   SET team_side = CASE WHEN mod(d.pick, 4) IN (0, 1) THEN 'A' ELSE 'B' END
-  FROM (SELECT p.user_id,
-               ROW_NUMBER() OVER (ORDER BY COALESCE(ps.skill_level, 3) DESC,
-                                           p.joined_at, p.user_id) AS pick
-          FROM match_participants p
-          JOIN matches m             ON m.match_id = p.match_id
-          JOIN courts c              ON c.court_id = m.court_id
-          LEFT JOIN player_sports ps ON ps.user_id = p.user_id AND ps.sport_id = c.sport_id
-         WHERE p.match_id    = %(match_id)s
-           AND p.status      = 'confirmed'
-           AND m.organizer_id = %(user_id)s
-           AND m.status      = 'scheduled') d
+   SET team_side = d.side
+  FROM deal d
  WHERE mp.match_id = %(match_id)s
    AND mp.user_id  = d.user_id
 RETURNING mp.user_id, mp.team_side;

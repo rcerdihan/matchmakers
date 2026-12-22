@@ -60,6 +60,23 @@ def _write(tag, ok, refused, in_use=None, **params):
 ADMIN_ONLY = "Only an admin can change the sports catalog."
 
 
+def _typed(*names):
+    """The named text fields with outer and double spaces removed, or None
+    after a message when one of them is blank (a space passes `required`)."""
+    values = {name: " ".join(request.form.get(name, "").split()) for name in names}
+    if all(values.values()):
+        return values
+    flash("Enter a name." if names == ("name",) else "Enter a code and a name.", "error")
+    return None
+
+
+def _sport_back(sport_id):
+    """Back to the sport's page, or to the list when the form named no sport."""
+    if sport_id is None:
+        return redirect(url_for("catalog.sports"))
+    return redirect(url_for("catalog.sport_page", sport_id=sport_id))
+
+
 # ---------------------------------------------------------------- sports (FR-06)
 
 @bp.get("/sports")
@@ -72,9 +89,10 @@ def sports():
 @bp.post("/sports")
 def sport_create():
     """C-SP-1: add a sport (admin)."""
-    rows = _write("C-SP-1", name=request.form.get("name", ""),
-                  default_team_size=to_int(request.form.get("default_team_size")),
-                  ok="Sport added.", refused=ADMIN_ONLY)
+    typed = _typed("name")
+    rows = typed and _write("C-SP-1", **typed,
+                            default_team_size=to_int(request.form.get("default_team_size")),
+                            ok="Sport added.", refused=ADMIN_ONLY)
     if rows:
         return redirect(url_for("catalog.sport_page", sport_id=rows[0]["sport_id"]))
     return redirect(url_for("catalog.sports"))
@@ -93,12 +111,13 @@ def sport_page(sport_id):
 @bp.post("/sports/<int:sport_id>/edit")
 def sport_edit(sport_id):
     """U-SP-1: rename, change team size, (de)activate (admin)."""
-    f = request.form
-    _write("U-SP-1", sport_id=sport_id, name=f.get("name", ""),
-           default_team_size=to_int(f.get("default_team_size")),
-           is_active=f.get("is_active") == "on",
-           ok="Sport updated.", refused=ADMIN_ONLY)
-    return redirect(url_for("catalog.sport_page", sport_id=sport_id))
+    f, typed = request.form, _typed("name")
+    if typed:
+        _write("U-SP-1", sport_id=sport_id, **typed,
+               default_team_size=to_int(f.get("default_team_size")),
+               is_active=f.get("is_active") == "on",
+               ok="Sport updated.", refused=ADMIN_ONLY)
+    return _sport_back(sport_id)
 
 
 @bp.post("/sports/<int:sport_id>/delete")
@@ -117,19 +136,19 @@ def sport_delete(sport_id):
 @bp.post("/sports/<int:sport_id>/positions")
 def position_create(sport_id):
     """C-PO-1: add a position to a sport (admin)."""
-    _write("C-PO-1", sport_id=sport_id, code=request.form.get("code", ""),
-           name=request.form.get("name", ""),
-           ok="Position added.", refused=ADMIN_ONLY)
-    return redirect(url_for("catalog.sport_page", sport_id=sport_id))
+    typed = _typed("code", "name")
+    if typed:
+        _write("C-PO-1", sport_id=sport_id, **typed, ok="Position added.", refused=ADMIN_ONLY)
+    return _sport_back(sport_id)
 
 
 @bp.post("/positions/<int:position_id>/edit")
 def position_edit(position_id):
     """U-PO-1: rename a position (admin)."""
-    _write("U-PO-1", position_id=position_id, code=request.form.get("code", ""),
-           name=request.form.get("name", ""),
-           ok="Position updated.", refused=ADMIN_ONLY)
-    return redirect(url_for("catalog.sport_page", sport_id=to_int(request.form.get("sport_id"))))
+    typed = _typed("code", "name")
+    if typed:
+        _write("U-PO-1", position_id=position_id, **typed, ok="Position updated.", refused=ADMIN_ONLY)
+    return _sport_back(to_int(request.form.get("sport_id")))
 
 
 @bp.post("/positions/<int:position_id>/delete")
@@ -138,7 +157,7 @@ def position_delete(position_id):
     _write("D-PO-1", position_id=position_id,
            ok="Position deleted. Players who preferred it now have no preferred position.",
            refused=ADMIN_ONLY)
-    return redirect(url_for("catalog.sport_page", sport_id=to_int(request.form.get("sport_id"))))
+    return _sport_back(to_int(request.form.get("sport_id")))
 
 
 # ---------------------------------------------------------------- dashboard (FR-09)

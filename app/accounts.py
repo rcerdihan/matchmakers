@@ -40,12 +40,20 @@ def validate_form_token():
 
 def profile_fields():
     limits = {"first_name": 50, "last_name": 50, "city": 50, "district": 50, "bio": 500}
-    values = {name: request.form.get(name, "").strip() for name in limits}
+    # a line break arrives as CRLF but counts as one character, as in the text box
+    values = {name: request.form.get(name, "").replace("\r\n", "\n").strip() for name in limits}
     if any(not values[name] for name in ("first_name", "last_name", "city")):
         raise ValueError("First name, last name and city are required.")
     if any(len(values[name]) > limit for name, limit in limits.items()):
         raise ValueError("A profile field is too long.")
     return values
+
+
+def next_page():
+    """The page of this site a guest came from (?next=/matches/12), or None.
+    Only a plain path is accepted, so a link cannot lead to another site."""
+    target = request.args.get("next", "")
+    return target if re.fullmatch(r"(/[A-Za-z0-9_-]+)+", target) else None
 
 
 @bp.route("/register", methods=["GET", "POST"])
@@ -79,7 +87,7 @@ def register():
             flash("That email address is already registered.", "error")
         else:
             flash("Account created. You can now log in.", "ok")
-            return redirect(url_for("accounts.login"))
+            return redirect(url_for("accounts.login", next=next_page()))
     return render_template("accounts/register.html")
 
 
@@ -104,7 +112,8 @@ def login():
         if user:
             session.clear()
             session.update(user_id=user["user_id"], session_version=user["session_version"])
-            return redirect(url_for("main.index" if user["role"] == "admin" else "accounts.profile"))
+            return redirect(next_page() or url_for(
+                "main.index" if user["role"] == "admin" else "accounts.profile"))
         flash("Could not log in. Check your credentials or try again later.", "error")
     return render_template("accounts/login.html")
 

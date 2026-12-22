@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "teams/_form.html" import err %}
 {% block title %}{{ team.name }} · MatchMakers{% endblock %}
 {% block content %}
 <h1>{{ team.name }}
@@ -30,6 +31,7 @@
 </div>
 
 <h2>Members</h2>
+<div class="table-wrap">
 <table>
   <thead><tr><th>Player</th><th class="num">Level</th><th>Preferred position</th><th>Joined</th>{% if is_captain %}<th></th>{% endif %}</tr></thead>
   <tbody>
@@ -49,9 +51,32 @@
   {% endfor %}
   </tbody>
 </table>
+</div>
+
+<h2>Recent matches together</h2>
+<p class="muted">Completed {{ team.sport }} matches in which at least three current members played.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Date</th><th>Match</th><th>Venue</th><th class="num">Members</th><th>Who played</th></tr></thead>
+  <tbody>
+  {% for a in activity %}
+    <tr>
+      <td>{{ a.starts_at.strftime('%d.%m.%Y %H:%M') }}</td>
+      <td><a href="{{ url_for('play.match_page', match_id=a.match_id) }}">{{ a.title }}</a></td>
+      <td>{{ a.venue }}</td>
+      <td class="num">{{ a.members_played }}</td>
+      <td>{{ a.members }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="muted">No match with three or more members yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
 
 {% if is_captain %}
 <h2>Join requests</h2>
+<div class="table-wrap">
 <table>
   <thead><tr><th>Player</th><th class="num">Level</th><th>Requested</th><th></th></tr></thead>
   <tbody>
@@ -72,18 +97,19 @@
   {% endfor %}
   </tbody>
 </table>
+</div>
 
 <h2>Team settings (captain)</h2>
 <form class="stack card" method="post" action="{{ url_for('teams.edit', team_id=team.team_id) }}">
-  <label>Team name <input name="name" value="{{ team.name }}" maxlength="60" required></label>
+  <label>Team name <input name="name" value="{{ form.name }}" maxlength="60" required>{{ err(errors, "name") }}</label>
   <div class="row">
-    <label>City <input name="city" value="{{ team.city }}" maxlength="50" required></label>
-    <label>District <input name="district" value="{{ team.district or '' }}" maxlength="50"></label>
+    <label>City <input name="city" value="{{ form.city }}" maxlength="50" required>{{ err(errors, "city") }}</label>
+    <label>District <input name="district" value="{{ form.district or '' }}" maxlength="50">{{ err(errors, "district") }}</label>
   </div>
-  <label>Description <textarea name="description" rows="3" maxlength="500">{{ team.description or '' }}</textarea></label>
+  <label>Description <textarea name="description" rows="3" maxlength="500">{{ form.description or '' }}</textarea>{{ err(errors, "description") }}</label>
   <div class="row">
-    <label>Max members <input type="number" name="max_members" value="{{ team.max_members }}" min="2" max="40" required></label>
-    <label class="check"><input type="checkbox" name="is_recruiting" {% if team.is_recruiting %}checked{% endif %}> Looking for players</label>
+    <label>Max members <input type="number" name="max_members" value="{{ form.max_members or '' }}" min="2" max="40" required>{{ err(errors, "max_members") }}</label>
+    <label class="check"><input type="checkbox" name="is_recruiting" {% if form.is_recruiting %}checked{% endif %}> Looking for players</label>
   </div>
   <div><button type="submit">Save</button></div>
 </form>
@@ -106,5 +132,11 @@
     <button class="danger" type="submit">Delete team</button>
   </form>
 </div>
+{% elif admin %}
+<h2>Admin</h2>
+<form class="card" method="post" action="{{ url_for('teams.delete', team_id=team.team_id) }}"
+      onsubmit="return confirm('Delete this team, its memberships and its messages?')">
+  <button class="danger" type="submit">Delete team</button>
+</form>
 {% endif %}
 {% endblock %}

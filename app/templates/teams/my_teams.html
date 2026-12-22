@@ -2,7 +2,7 @@
 {% block title %}My teams · MatchMakers{% endblock %}
 {% block content %}
 <h1>My teams and requests</h1>
-<p><a href="{{ url_for('teams.create') }}">+ Create a team</a> · <a href="{{ url_for('teams.search') }}">Find a team</a></p>
+<p><a href="{{ url_for('teams.create') }}">+ Create a team</a> · <a href="{{ url_for('teams.search') }}">Find a team</a> · <a href="{{ url_for('teams.for_me') }}">Teams for me</a></p>
 <div class="table-wrap">
 <table>
   <thead><tr><th>Team</th><th>Sport</th><th>Status</th><th>Requested</th><th>Joined</th><th>Ended</th></tr></thead>

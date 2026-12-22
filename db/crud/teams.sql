@@ -37,20 +37,27 @@ RETURNING team_id;
 
 
 -- ---------------------------------------------------------------------
--- @R1  Team search: recruiting teams of a sport, optional city (FR-22)
+-- @R1  Team search (FR-22): teams of a sport with optional city, district,
+--     recruiting-only and average-level filters. The average level is an
+--     aggregate over the active members, so its filter is in HAVING.
 -- ---------------------------------------------------------------------
-SELECT t.team_id, t.name, t.city, t.district, t.max_members,
-       COUNT(tm.user_id) AS active_members,
+SELECT t.team_id, t.name, t.city, t.district, t.is_recruiting, t.max_members,
+       COUNT(tm.user_id)             AS active_members,
+       round(AVG(ps.skill_level), 1) AS avg_level,
        pp.first_name || ' ' || pp.last_name AS captain
 FROM teams t
 JOIN team_members tm         ON tm.team_id = t.team_id AND tm.status = 'active'
+LEFT JOIN player_sports ps   ON ps.user_id = tm.user_id AND ps.sport_id = t.sport_id
 LEFT JOIN player_profiles pp ON pp.user_id = t.captain_id
 WHERE t.sport_id = %(sport_id)s
-  AND t.is_recruiting
-  AND (%(city)s::varchar IS NULL OR t.city = %(city)s::varchar)
+  AND (NOT %(recruiting_only)s::boolean OR t.is_recruiting)
+  AND (%(city)s::varchar     IS NULL OR t.city     = %(city)s::varchar)
+  AND (%(district)s::varchar IS NULL OR t.district = %(district)s::varchar)
 GROUP BY t.team_id, pp.first_name, pp.last_name
+HAVING (%(min_level)s::numeric IS NULL OR AVG(ps.skill_level) >= %(min_level)s::numeric)
+   AND (%(max_level)s::numeric IS NULL OR AVG(ps.skill_level) <= %(max_level)s::numeric)
 ORDER BY active_members DESC, t.name
-LIMIT 20;
+LIMIT 50;
 
 
 -- ---------------------------------------------------------------------
@@ -83,6 +90,7 @@ ORDER BY is_captain DESC, tm.joined_at;
 
 -- ---------------------------------------------------------------------
 -- @R4  Pending join requests of a team, visible to its captain only (FR-23)
+--     Requests older than 14 days have expired (BR-22, see U8).
 -- ---------------------------------------------------------------------
 SELECT tm.user_id, pp.first_name || ' ' || pp.last_name AS player,
        ps.skill_level, tm.requested_at
@@ -93,6 +101,7 @@ LEFT JOIN player_sports ps   ON ps.user_id = tm.user_id AND ps.sport_id = t.spor
 WHERE tm.team_id = %(team_id)s
   AND t.captain_id = %(me)s
   AND tm.status = 'pending'
+  AND tm.requested_at > now() - INTERVAL '14 days'
 ORDER BY tm.requested_at;
 
 
@@ -157,12 +166,14 @@ FROM teams
 WHERE team_id = %(team_id)s AND captain_id = %(me)s
 FOR UPDATE;
 
--- @U3b  approve step 2: activate the request if there is still room
+-- @U3b  approve step 2: activate the request if there is still room and
+--     it is not older than 14 days (BR-22)
 UPDATE team_members tm
 SET    status = 'active', joined_at = now()
 WHERE  tm.team_id = %(team_id)s
   AND  tm.user_id = %(user_id)s
   AND  tm.status  = 'pending'
+  AND  tm.requested_at > now() - INTERVAL '14 days'
   AND  EXISTS (SELECT 1 FROM teams t
                WHERE t.team_id = tm.team_id AND t.captain_id = %(me)s)
   AND  (SELECT COUNT(*) FROM team_members a
@@ -227,6 +238,55 @@ RETURNING t.team_id, t.captain_id;
 
 
 -- ---------------------------------------------------------------------
+-- @U8  Expire join requests older than 14 days (FR-30, BR-22)
+--     Idempotent maintenance statement: 'flask --app app teams
+--     expire-requests' (scheduler) or the admin button on /teams.
+-- ---------------------------------------------------------------------
+UPDATE team_members
+SET    status = 'expired', ended_at = now()
+WHERE  status = 'pending'
+  AND  requested_at <= now() - INTERVAL '14 days'
+RETURNING team_id, user_id;
+
+
+-- ---------------------------------------------------------------------
+-- @U9a  Leave every team when an account is deleted (FR-30, FR-04, BR-22)
+--     -- FOUR STATEMENTS, ONE TRANSACTION, before the account is anonymized
+--     (app/teams.py: leave_all_teams). Step 1: every team the user captains
+--     goes to its longest-serving other active member.
+-- ---------------------------------------------------------------------
+UPDATE teams t
+SET    captain_id = (SELECT tm.user_id FROM team_members tm
+                     WHERE tm.team_id = t.team_id AND tm.status = 'active'
+                       AND tm.user_id <> t.captain_id
+                     ORDER BY tm.joined_at, tm.user_id
+                     LIMIT 1)
+WHERE  t.captain_id = %(me)s
+  AND  EXISTS (SELECT 1 FROM team_members tm
+               WHERE tm.team_id = t.team_id AND tm.status = 'active'
+                 AND tm.user_id <> t.captain_id)
+RETURNING t.team_id, t.captain_id;
+
+-- @U9b  step 2: a team with no other active member is deleted
+DELETE FROM teams
+WHERE  captain_id = %(me)s
+RETURNING team_id, name;
+
+-- @U9c  step 3: active memberships become history
+UPDATE team_members
+SET    status = 'left', ended_at = now()
+WHERE  user_id = %(me)s
+  AND  status  = 'active'
+RETURNING team_id;
+
+-- @U9d  step 4: open requests are cancelled (same rule as D1)
+DELETE FROM team_members
+WHERE  user_id = %(me)s
+  AND  status  = 'pending'
+RETURNING team_id;
+
+
+-- ---------------------------------------------------------------------
 -- @D1  Cancel my own pending request (FR-22)
 --     A pending request has no history yet, so the row is deleted.
 -- ---------------------------------------------------------------------
@@ -238,10 +298,12 @@ RETURNING team_id, user_id;
 
 
 -- ---------------------------------------------------------------------
--- @D2  Delete a team, captain only (FR-21)
+-- @D2  Delete a team: its captain, or an admin for any team (FR-21)
 --     ON DELETE CASCADE removes its memberships and team-room messages.
 -- ---------------------------------------------------------------------
 DELETE FROM teams
-WHERE  team_id    = %(team_id)s
-  AND  captain_id = %(me)s
+WHERE  team_id = %(team_id)s
+  AND  (captain_id = %(me)s
+        OR EXISTS (SELECT 1 FROM users a
+                   WHERE a.user_id = %(me)s AND a.role = 'admin' AND a.status = 'active'))
 RETURNING team_id, name;

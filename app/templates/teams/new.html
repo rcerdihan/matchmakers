@@ -1,10 +1,12 @@
 {% extends "base.html" %}
+{% from "teams/_form.html" import err %}
 {% block title %}New team · MatchMakers{% endblock %}
 {% block content %}
 <h1>Create a team</h1>
 <form class="stack card" method="post">
   <label>Team name
     <input name="name" value="{{ form.name or '' }}" maxlength="60" required>
+    {{ err(errors, "name") }}
   </label>
   <label>Sport
     <select name="sport_id">
@@ -12,16 +14,18 @@
         <option value="{{ s.sport_id }}" {% if s.sport_id == form.sport_id %}selected{% endif %}>{{ s.name }}</option>
       {% endfor %}
     </select>
+    {{ err(errors, "sport_id") }}
   </label>
   <div class="row">
-    <label>City <input name="city" value="{{ form.city or '' }}" maxlength="50" required></label>
-    <label>District <input name="district" value="{{ form.district or '' }}" maxlength="50"></label>
+    <label>City <input name="city" value="{{ form.city or '' }}" maxlength="50" required>{{ err(errors, "city") }}</label>
+    <label>District <input name="district" value="{{ form.district or '' }}" maxlength="50">{{ err(errors, "district") }}</label>
   </div>
   <label>Description
     <textarea name="description" rows="3" maxlength="500">{{ form.description or '' }}</textarea>
+    {{ err(errors, "description") }}
   </label>
   <div class="row">
-    <label>Max members (2–40) <input type="number" name="max_members" value="{{ form.max_members or '' }}" min="2" max="40" required></label>
+    <label>Max members (2–40) <input type="number" name="max_members" value="{{ form.max_members or '' }}" min="2" max="40" required>{{ err(errors, "max_members") }}</label>
     <label class="check"><input type="checkbox" name="is_recruiting" {% if form.is_recruiting %}checked{% endif %}> Looking for players</label>
   </div>
   <div><button type="submit">Create team</button></div>

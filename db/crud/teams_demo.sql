@@ -17,15 +17,18 @@
 
 BEGIN;
 
--- R1  recruiting football teams in İstanbul
+-- R1  recruiting football teams in İstanbul with an average level of at least 3
 SELECT t.team_id, t.name, t.district, t.max_members,
-       COUNT(tm.user_id) AS active_members,
+       COUNT(tm.user_id)             AS active_members,
+       round(AVG(ps.skill_level), 1) AS avg_level,
        pp.first_name || ' ' || pp.last_name AS captain
 FROM teams t
 JOIN team_members tm         ON tm.team_id = t.team_id AND tm.status = 'active'
+LEFT JOIN player_sports ps   ON ps.user_id = tm.user_id AND ps.sport_id = t.sport_id
 LEFT JOIN player_profiles pp ON pp.user_id = t.captain_id
 WHERE t.sport_id = 1 AND t.is_recruiting AND t.city = 'İstanbul'
 GROUP BY t.team_id, pp.first_name, pp.last_name
+HAVING AVG(ps.skill_level) >= 3
 ORDER BY active_members DESC, t.name
 LIMIT 5;
 
@@ -95,6 +98,7 @@ SET    status = 'active', joined_at = now()
 WHERE  tm.team_id = (SELECT team_id FROM teams WHERE name = 'Moda Sahil Spor' AND sport_id = 1)
   AND  tm.user_id = 440
   AND  tm.status  = 'pending'
+  AND  tm.requested_at > now() - INTERVAL '14 days'
   AND  EXISTS (SELECT 1 FROM teams t WHERE t.team_id = tm.team_id AND t.captain_id = 17)
   AND  (SELECT COUNT(*) FROM team_members a WHERE a.team_id = tm.team_id AND a.status = 'active')
      < (SELECT max_members FROM teams WHERE team_id = tm.team_id)
@@ -150,10 +154,39 @@ LEFT JOIN player_profiles pp ON pp.user_id = tm.user_id
 WHERE t.name = 'Moda Sahil Spor' AND t.sport_id = 1
 ORDER BY tm.user_id;
 
+-- U8  a request that waited 15 days expires (FR-30, BR-22)
+SAVEPOINT before_expiry;
+INSERT INTO team_members (team_id, user_id, status, requested_at)
+SELECT team_id, 4, 'pending', now() - INTERVAL '15 days'
+FROM teams WHERE name = 'Moda Sahil Spor' AND sport_id = 1;
+
+UPDATE team_members
+SET    status = 'expired', ended_at = now()
+WHERE  status = 'pending'
+  AND  requested_at <= now() - INTERVAL '14 days'
+RETURNING team_id, user_id, status;
+ROLLBACK TO SAVEPOINT before_expiry;
+
+-- U9a  if 440 deleted the account now: no other active member is left, so
+--      nobody can take over (0 rows) and U9b would delete the team
+UPDATE teams t
+SET    captain_id = (SELECT tm.user_id FROM team_members tm
+                     WHERE tm.team_id = t.team_id AND tm.status = 'active'
+                       AND tm.user_id <> t.captain_id
+                     ORDER BY tm.joined_at, tm.user_id
+                     LIMIT 1)
+WHERE  t.captain_id = 440
+  AND  EXISTS (SELECT 1 FROM team_members tm
+               WHERE tm.team_id = t.team_id AND tm.status = 'active'
+                 AND tm.user_id <> t.captain_id)
+RETURNING t.team_id, t.captain_id;
+
 -- D2  the new captain (440) deletes the team; memberships are removed by CASCADE
 DELETE FROM teams
 WHERE  name = 'Moda Sahil Spor' AND sport_id = 1
-  AND  captain_id = 440
+  AND  (captain_id = 440
+        OR EXISTS (SELECT 1 FROM users a
+                   WHERE a.user_id = 440 AND a.role = 'admin' AND a.status = 'active'))
 RETURNING team_id, name;
 
 SELECT COUNT(*) AS rows_left_for_deleted_team

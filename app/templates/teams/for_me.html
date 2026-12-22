@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Teams for me · MatchMakers{% endblock %}
+{% block content %}
+<h1>Teams for me</h1>
+<p><a href="{{ url_for('teams.search') }}">All teams</a> · <a href="{{ url_for('teams.my_teams') }}">My teams</a></p>
+{% if not sport %}
+<p>Add a sport to <a href="{{ url_for('play.my_sports') }}">My sports</a> first; teams are matched to your level in that sport.</p>
+{% else %}
+<form class="filters" method="get">
+  <label>Sport
+    <select name="sport_id">
+      {% for s in my_sports %}
+        <option value="{{ s.sport_id }}" {% if s.sport_id == sport.sport_id %}selected{% endif %}>{{ s.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>City
+    <select name="city">
+      <option value="">All cities</option>
+      {% for c in cities %}<option {% if c == city %}selected{% endif %}>{{ c }}</option>{% endfor %}
+    </select>
+  </label>
+  <button type="submit">Show</button>
+</form>
+<p class="muted">Recruiting {{ sport.name }} teams with free places, closest to your level ({{ sport.skill_level }}) first.
+{% if sport.position %}“Needs you” marks teams where nobody prefers your position ({{ sport.position }}).{% endif %}
+Teams you are in, asked to join or were removed from are left out.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Team</th><th>District</th><th class="num">Members</th><th class="num">Average level</th><th class="num">Difference from you</th><th></th></tr></thead>
+  <tbody>
+  {% for t in rows %}
+    <tr>
+      <td><a href="{{ url_for('teams.team_page', team_id=t.team_id) }}">{{ t.name }}</a>
+          {% if t.needs_my_position %}<span class="badge">needs you</span>{% endif %}</td>
+      <td>{{ t.district or '' }}</td>
+      <td class="num">{{ t.active_members }} / {{ t.max_members }}</td>
+      <td class="num">{{ t.avg_level if t.avg_level is not none else '–' }}</td>
+      <td class="num">{{ t.level_gap if t.level_gap is not none else '–' }}</td>
+      <td><form class="inline" method="post" action="{{ url_for('teams.request_join', team_id=t.team_id) }}">
+        <button class="link" type="submit">request to join</button></form></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="muted">No recruiting team fits right now.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

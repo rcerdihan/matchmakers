@@ -167,7 +167,8 @@ def main():
         cur.execute(play["C-MP-1a"], {"match_id": mid})
         show(f"(Yusuf's C-MP-1b) player {other} joins the match",
              cur.execute(play["C-MP-1b"], {"match_id": mid, "user_id": other, "guest_count": 0,
-                                            "guest_note": None, "position_id": None}).fetchall())
+                                            "guest_note": None, "position_id": None,
+                                            "guests_ok": False}).fetchall())
         show("U-M-1  somebody joined: capacity 12 -> 10 is refused (BR-17)",
              cur.execute(sql["U-M-1"], {**edit, "capacity": 10}).fetchall())
         show("U-M-1  ... but the title can change and the range can widen to 2-5",

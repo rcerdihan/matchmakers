@@ -108,6 +108,7 @@ td button:not(.link) { min-height: 38px; padding: 5px 14px; }
 td button:not(.link) { margin: 2px 0; }
 td label.check { min-height: 38px; }
 td .row { align-items: center; }
+tr.fields td { vertical-align: middle; }      /* a row of form fields: text in line with them */
 
 /* -------------------------------------------------------------- tickets */
 .tickets { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr)); gap: 16px 20px; }

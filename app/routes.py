@@ -1,11 +1,11 @@
 """Pages for the TA demo: database status and the open match finder."""
 
 
-from flask import Blueprint, render_template, request
+from flask import Blueprint, abort, redirect, render_template, request, url_for
 
 
 from .db import query, query_one
-from .helpers import me_id
+from .helpers import is_admin, me_id
 
 bp = Blueprint("main", __name__)
 
@@ -60,6 +60,15 @@ def _optional_int(value):
 
 @bp.route("/")
 def index():
+    """The start page is the list of open matches."""
+    return redirect(url_for("main.matches"))
+
+
+@bp.route("/admin/database")
+def database():
+    """Connection and row counts of all tables, for admins."""
+    if not is_admin():
+        abort(403)
     info = query_one(
         "SELECT current_user AS db_user, current_database() AS db_name, "
         "current_setting('server_version') AS version, now() AS server_time"

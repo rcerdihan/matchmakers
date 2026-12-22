@@ -16,7 +16,7 @@ from .helpers import CsrfForms, current_user
 # Every other page sends an anonymous visitor to /login.
 PUBLIC_ENDPOINTS = {
     None, "static", "accounts.register", "accounts.login",
-    "main.matches", "venues.find_matches", "play.match_page",
+    "main.index", "main.matches", "venues.find_matches", "play.match_page",
     "venues.venue_list", "venues.venue_page", "venues.popular_venues", "venues.court_prices",
     "catalog.sports", "catalog.sport_page",
 }

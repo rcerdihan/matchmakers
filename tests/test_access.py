@@ -9,15 +9,21 @@ from app import routes
 
 GUEST_PAGES = ["/matches", "/matches/find", "/matches/find?searched=1&sport_id=1&level=3", "/venues",
                "/venues/popular", "/venues/prices", "/sports", "/sports/1", "/login", "/register"]
-PLAYER_PAGES = ["/", "/me/profile", "/me/sports", "/me/matches", "/me/stats", "/me/organized", "/me/teams",
+PLAYER_PAGES = ["/me/profile", "/me/sports", "/me/matches", "/me/stats", "/me/organized", "/me/teams",
                 "/me/messages", "/teams", "/teams/for-me", "/teams/new", "/players", "/venues/new"]
-ADMIN_PAGES = ["/admin/venues", "/sports/demand"]
+ADMIN_PAGES = ["/admin/venues", "/sports/demand", "/admin/database"]
 POST_FORM = re.compile(r'<form\b[^>]*method="post"[^>]*>(.*?)</form>', re.S | re.I)
 
 
 @pytest.mark.parametrize("url", GUEST_PAGES)
 def test_guest_can_open_public_pages(world, url):
     assert world.browser().get(url).status_code == 200
+
+
+def test_start_page_opens_the_matches(world):
+    for browser in (world.browser(), world.browser(world.user())):
+        response = browser.get("/")
+        assert response.status_code == 302 and response.location == "/matches"
 
 
 @pytest.mark.parametrize("url", PLAYER_PAGES + ADMIN_PAGES)

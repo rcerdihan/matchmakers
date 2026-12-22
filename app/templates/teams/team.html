@@ -145,7 +145,7 @@
   </form>
   <form class="card" method="post" action="{{ url_for('teams.leave', team_id=team.team_id) }}">
     <button type="submit">Leave team</button>
-    <div class="muted" style="font-size:13px">blocked for the captain (BR-13)</div>
+    <div class="muted" style="font-size:13px">The captain cannot leave: transfer the captain role first.</div>
   </form>
   <form class="card" method="post" action="{{ url_for('teams.delete', team_id=team.team_id) }}"
         onsubmit="return confirm('Delete this team and all its memberships?')">

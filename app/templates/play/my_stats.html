@@ -2,7 +2,7 @@
 {% block title %}My statistics · MatchMakers{% endblock %}
 {% block content %}
 <h1>My statistics</h1>
-<p class="muted">Completed matches per sport (Q-08, view v_player_stats). Win rate counts matches with a reported score;
+<p class="muted">Completed matches per sport. Win rate counts matches with a reported score;
 attendance rate counts matches where the organizer recorded attendance.</p>
 <div class="table-wrap">
 <table>
@@ -40,7 +40,7 @@ attendance rate counts matches where the organizer recorded attendance.</p>
   </label>
   <button type="submit">Show</button>
 </form>
-<p class="muted">Players with at least 10 completed matches with recorded attendance, ranked by attendance rate (Q-09, RANK() OVER).</p>
+<p class="muted">Players with at least 10 completed matches with recorded attendance, ranked by attendance rate.</p>
 <div class="table-wrap">
 <table>
   <thead><tr><th class="num">Rank</th><th>Player</th><th class="num">Counted matches</th><th class="num">Attendance</th></tr></thead>

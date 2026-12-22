@@ -114,7 +114,8 @@ Current pages:
 
 | URL | What it shows | SQL |
 |---|---|---|
-| `/` | Database connection (user, version, server time in Europe/Istanbul) and row counts of all 13 tables | `UNION ALL` of `COUNT(*)` |
+| `/` | Opens `/matches` | - |
+| `/admin/database` | Admins: database connection (user, version, server time in Europe/Istanbul) and row counts of all 13 tables | `UNION ALL` of `COUNT(*)` |
 | `/matches` | Open match finder with sport and district filters | `v_open_matches` with optional parameters (FR-12) |
 | `/matches/<id>` | Match details, participants; join (with +1 guests), change guests, leave | `participation_crud.sql` R-MP-1, C-MP-1a/1b, U-MP-1, U-MP-2 (FR-16, FR-17, FR-28) |
 | `/me/matches` | My upcoming and past matches | R-MP-2 (FR-19) |

@@ -11,9 +11,13 @@
 <body>
   {% include "_menu.html" %}
   <main>
-    {% for category, text in get_flashed_messages(with_categories=true) %}
-      <div class="flash {{ category }}">{{ text }}</div>
-    {% endfor %}
+    {% with flashes = get_flashed_messages(with_categories=true) %}{% if flashes %}
+    <div class="flashes" role="status" aria-live="polite">
+      {% for category, text in flashes %}
+      <div class="flash {{ category }}"><span>{{ text }}</span><button type="button" class="close" aria-label="Close" onclick="this.parentElement.remove()">&times;</button></div>
+      {% endfor %}
+    </div>
+    {% endif %}{% endwith %}
     {% block content %}{% endblock %}
   </main>
 </body>

@@ -66,7 +66,7 @@ ORDER BY (city = 'İstanbul') DESC, city, district
 """
 COURT_SQL = """
 SELECT c.court_id, c.name, c.is_active, c.is_indoor, c.reference_price_per_hour,
-       s.sport_id, s.name AS sport, s.default_team_size,
+       s.sport_id, s.name AS sport, s.default_team_size, s.is_active AS sport_active,
        v.venue_id, v.name AS venue, v.district, v.is_active AS venue_active,
        ps.skill_level AS my_level
 FROM courts c
@@ -160,6 +160,11 @@ def _decimal(value):
         return Decimal(value) if value not in (None, "") else None
     except InvalidOperation:
         return None
+
+
+def _coord(value):
+    """Latitude / longitude: '40,99' (decimal comma) is read as 40.99."""
+    return _decimal((value or "").strip().replace(",", "."))
 
 
 def _local_dt(value):
@@ -258,7 +263,7 @@ def _venue_form():
     city, _, district = (f.get("place") or "").partition("|")
     return {"name": _text("name", 100) or "", "city": city or None, "district": district or None,
             "address": _text("address", 255),
-            "latitude": _decimal(f.get("latitude")), "longitude": _decimal(f.get("longitude")),
+            "latitude": _coord(f.get("latitude")), "longitude": _coord(f.get("longitude")),
             "sport_id": to_int(f.get("sport_id")), "court_name": _text("court_name", 60) or "",
             "is_indoor": f.get("is_indoor") == "on"}
 
@@ -304,6 +309,9 @@ def add_court(venue_id):
     """C-C-1: add a missing court to a venue (FR-31)."""
     p = {"user_id": me_id(), "venue_id": venue_id, "sport_id": to_int(request.form.get("sport_id")),
          "court_name": _text("court_name", 60) or "", "is_indoor": request.form.get("is_indoor") == "on"}
+    if not p["court_name"] or not p["sport_id"]:
+        flash("Not added: the court needs a name and a sport.", "error")
+        return redirect(url_for("venues.venue_page", venue_id=venue_id))
     try:
         rows = execute(V()["C-C-1"], p)
     except psycopg.Error as err:
@@ -439,8 +447,10 @@ def delete_court(court_id):
 def _match_form():
     f = request.form
     lo, hi = to_int(f.get("min_skill")), to_int(f.get("max_skill"))
-    if lo is None or hi is None:          # a range needs both ends; else "any level"
-        lo = hi = None
+    if lo is None and hi is None:          # no range: any level
+        pass
+    elif lo is None or hi is None:         # one end given: open to the other side
+        lo, hi = lo or 1, hi or 5
     return {"title": _text("title", 100) or "", "description": _text("description", 1000),
             "starts_at": _local_dt(f.get("starts_at")), "duration_min": to_int(f.get("duration_min")),
             "capacity": to_int(f.get("capacity")), "court_cost": _decimal(f.get("court_cost")),
@@ -451,6 +461,8 @@ def _create_refusal(court, p):
     """C-M-1 returned 0 rows: find which FR-11 / BR-11 rule failed."""
     if not court["is_active"] or not court["venue_active"]:
         return "this court is not active."
+    if not court["sport_active"]:
+        return f"{court['sport']} is not offered at the moment."
     if court["my_level"] is None:
         return f"{court['sport']} is not in your profile (add it in My sports)."
     if p["starts_at"] <= datetime.now(ISTANBUL).replace(tzinfo=None):
@@ -514,8 +526,9 @@ def find_matches():
     sport_id = to_int(a.get("sport_id")) or (my_sports or sports)[0]["sport_id"]
     my_level = next((s["skill_level"] for s in my_sports if s["sport_id"] == sport_id), None)
     today = datetime.now(ISTANBUL).date()
-    date_from = _date(a.get("from"), today)
-    date_to = _date(a.get("to"), today + timedelta(days=14))
+    last_day = today + timedelta(days=730)          # finder dates stay within two years
+    date_from = min(max(_date(a.get("from"), today), today), last_day)
+    date_to = min(max(_date(a.get("to"), today + timedelta(days=14)), today), last_day)
     if date_to < date_from:
         flash("The end date is before the start date; showing one day.", "error")
         date_to = date_from
@@ -524,8 +537,10 @@ def find_matches():
         my_level = to_int(a.get("level"))
         my_level, fits_me = my_level if my_level in range(1, 6) else None, True
     free_only = a.get("free") == "on" if searched else True
+    venue_id = to_int(a.get("venue_id"))
+    venue = query_one(V()["R-V-2"], {"venue_id": venue_id}) if venue_id else None
     params = {
-        "user_id": me_id(), "sport_id": sport_id, "city": "İstanbul",
+        "user_id": me_id(), "sport_id": sport_id, "city": venue["city"] if venue else "İstanbul",
         "district": a.get("district") or None, "venue_id": to_int(a.get("venue_id")),
         "date_from": datetime.combine(date_from, datetime.min.time()),
         "date_to": datetime.combine(date_to + timedelta(days=1), datetime.min.time()),
@@ -540,7 +555,6 @@ def find_matches():
             "max_fee": a.get("max_fee") or "", "level": a.get("level") or "", "fits": "on" if fits_me else "", "free": "on" if free_only else ""}
     next_args = ({**base, "page": page + 1, "after_s": rows[-1]["starts_at"].isoformat(),
                   "after_id": rows[-1]["match_id"]} if len(rows) == 20 else None)
-    venue = query_one(V()["R-V-2"], {"venue_id": params["venue_id"]}) if params["venue_id"] else None
     return render_template("venues/find.html", rows=rows, f=base, page=page, next_args=next_args,
                            first_args=base, my_level=my_level, venue=venue,
                            sports=sports, my_sport_ids={s["sport_id"] for s in my_sports},
@@ -614,11 +628,14 @@ def delete_match(match_id):
 def record_result(match_id):
     """U-M-3: the organizer records or corrects the score inside the 72-hour
     window; an admin at any time after the end (FR-14)."""
+    score_a, score_b = to_int(request.form.get("score_a")), to_int(request.form.get("score_b"))
+    if score_a is None or score_b is None or score_a < 0 or score_b < 0:
+        flash("Not saved: enter both scores (0 or more).", "error")
+        return _back_to_matches()
     _organizer_write("U-M-3", "Result saved; the match is completed.",
                      "Not saved: the result can be recorded only between the end of the "
                      "match and 72 hours later.",
-                     match_id=match_id, score_a=to_int(request.form.get("score_a")),
-                     score_b=to_int(request.form.get("score_b")))
+                     match_id=match_id, score_a=score_a, score_b=score_b)
     return _back_to_matches()
 
 

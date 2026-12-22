@@ -34,12 +34,12 @@
       <td>{{ m.status }}{% if m.score_a is not none %}<br><strong>{{ m.score_a }} – {{ m.score_b }}</strong>{% endif %}</td>
       <td>
         {% if m.status == 'scheduled' and show == 'upcoming' %}
-          <form class="inline" method="post" action="{{ url_for('venues.cancel_match', match_id=m.match_id) }}">
+          <form class="inline" method="post" action="{{ url_for('venues.cancel_match', match_id=m.match_id) }}" onsubmit="return confirm('Cancel this match? The players will see a message in the match room.')">
             <input type="hidden" name="next" value="admin"><input type="hidden" name="show" value="{{ show }}"><input type="hidden" name="q" value="{{ q }}">
             <button class="link" type="submit">Cancel</button></form>
         {% endif %}
         {% if m.status in ('scheduled', 'cancelled') and show != 'past' %}
-          <form class="inline" method="post" action="{{ url_for('venues.delete_match', match_id=m.match_id) }}">
+          <form class="inline" method="post" action="{{ url_for('venues.delete_match', match_id=m.match_id) }}" onsubmit="return confirm('Delete this match with its players and messages? This cannot be undone.')">
             <input type="hidden" name="next" value="admin"><input type="hidden" name="show" value="{{ show }}"><input type="hidden" name="q" value="{{ q }}">
             <button class="link danger" type="submit">Delete</button></form>
         {% endif %}

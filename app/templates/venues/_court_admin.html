@@ -2,6 +2,6 @@
   <input type="hidden" name="venue_id" value="{{ v.venue_id }}">
   <input type="hidden" name="is_active" value="{{ 'false' if c.is_active else 'true' }}">
   <button class="link {{ 'danger' if c.is_active }}" type="submit">{{ 'Deactivate' if c.is_active else 'Reactivate' }}</button></form>
-<form class="inline" method="post" action="{{ url_for('venues.delete_court', court_id=c.court_id) }}">
+<form class="inline" method="post" action="{{ url_for('venues.delete_court', court_id=c.court_id) }}" onsubmit="return confirm('Delete this court? This cannot be undone.')">
   <input type="hidden" name="venue_id" value="{{ v.venue_id }}">
   <button class="link danger" type="submit">Delete</button></form>

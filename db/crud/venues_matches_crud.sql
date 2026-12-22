@@ -276,7 +276,7 @@ FROM merged;
 -- @C-M-1  CREATE: a player creates a match and becomes its first confirmed
 --         participant, in ONE statement (FR-11, BR-21). Returns 0 rows when
 --         a rule fails:
---         - the court and its venue are active
+--         - the court, its venue and its sport are active
 --         - the player plays the court's sport and the optional skill range
 --           includes their own level (FR-11)
 --         - the match starts in the future
@@ -304,6 +304,7 @@ WITH slot AS (
            %(capacity)s, %(min_skill)s, %(max_skill)s, %(court_cost)s
     FROM slot
     JOIN courts c ON c.court_id = slot.court_id
+    JOIN sports s         ON s.sport_id = c.sport_id AND s.is_active
     JOIN venues v         ON v.venue_id = c.venue_id
     JOIN player_sports ps ON ps.user_id = %(user_id)s AND ps.sport_id = c.sport_id
     WHERE c.court_id = %(court_id)s
@@ -479,6 +480,7 @@ WITH saved AS (
            status             = 'completed',
            result_recorded_at = now()
      WHERE m.match_id = %(match_id)s
+       AND %(score_a)s::smallint >= 0 AND %(score_b)s::smallint >= 0
        AND m.ends_at <= now()
        AND (   (m.organizer_id = %(user_id)s
                 AND m.status IN ('scheduled', 'completed')
@@ -529,12 +531,12 @@ FROM moved mv;
 
 -- @D-M-1  DELETE: the organizer deletes a scheduled or cancelled match while
 --         nobody else has joined; an admin (M4) may delete any scheduled or
---         cancelled match, e.g. a spam match (FR-13). Played matches stay as
---         history. Participation rows and room messages go with the match
+--         cancelled match, e.g. a spam match (FR-13). A match that has started
+--         or was played is never deleted: it stays as history. Participation rows and room messages go with the match
 --         (ON DELETE CASCADE).
 DELETE FROM matches m
  WHERE m.match_id = %(match_id)s
-   AND m.status IN ('scheduled', 'cancelled')
+   AND (m.status = 'cancelled' OR (m.status = 'scheduled' AND m.starts_at > now()))
    AND (   (m.organizer_id = %(user_id)s
             AND NOT EXISTS (SELECT 1 FROM match_participants o
                              WHERE o.match_id = m.match_id

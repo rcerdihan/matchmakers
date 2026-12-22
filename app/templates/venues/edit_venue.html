@@ -53,7 +53,7 @@
   <button type="submit">Merge</button>
 </form>
 <h2>Delete this venue</h2>
-<form class="row card" method="post" action="{{ url_for('venues.delete_venue', venue_id=v.venue_id) }}">
+<form class="row card" method="post" action="{{ url_for('venues.delete_venue', venue_id=v.venue_id) }}" onsubmit="return confirm('Delete this venue with all its courts? This cannot be undone.')">
   <span class="muted">Only a venue where no match was ever played can be deleted; its courts are deleted with it.
     Otherwise deactivate it.</span>
   <button class="danger" type="submit">Delete venue</button>

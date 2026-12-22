@@ -20,11 +20,11 @@
       <td>
         {% if upcoming %}
           <a href="{{ url_for('venues.edit_match', match_id=m.match_id) }}">Edit</a>
-          <form class="inline" method="post" action="{{ url_for('venues.cancel_match', match_id=m.match_id) }}">
+          <form class="inline" method="post" action="{{ url_for('venues.cancel_match', match_id=m.match_id) }}" onsubmit="return confirm('Cancel this match? The players will see a message in the match room.')">
             <button class="link danger" type="submit">Cancel</button></form>
         {% endif %}
-        {% if m.editable and m.status in ('scheduled', 'cancelled') %}
-          <form class="inline" method="post" action="{{ url_for('venues.delete_match', match_id=m.match_id) }}">
+        {% if m.editable and (upcoming or m.status == 'cancelled') %}
+          <form class="inline" method="post" action="{{ url_for('venues.delete_match', match_id=m.match_id) }}" onsubmit="return confirm('Delete this match? This cannot be undone.')">
             <button class="link danger" type="submit">Delete</button></form>
         {% endif %}
         {% if m.result_open %}

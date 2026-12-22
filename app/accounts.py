@@ -1,14 +1,20 @@
 """Registration, session login and self-service profile pages."""
 from datetime import date
+from email.message import EmailMessage
+from hashlib import sha256
+import smtplib
+import ssl
 import re
 from secrets import compare_digest, token_urlsafe
 
-from flask import Blueprint, abort, flash, redirect, render_template, request, session, url_for
+from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, session, url_for
 from psycopg.errors import UniqueViolation
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from .db import execute, query_one, transaction
-from .helpers import current_user
+from .db import execute, query, query_one, run_transaction, transaction
+from .helpers import current_user, is_admin, to_int
+from .rate_limits import limiter, reset_limit
+from .teams import leave_all_teams
 from .sql import load
 
 bp = Blueprint("accounts", __name__)
@@ -78,6 +84,7 @@ def register():
 
 
 @bp.route("/login", methods=["GET", "POST"])
+@limiter.limit("20 per 10 minutes", methods=["POST"])
 def login():
     if current_user():
         return redirect(url_for("accounts.profile"))
@@ -127,4 +134,177 @@ def profile():
         if user["role"] != "admin":
             abort(404)
         return render_template("accounts/profile.html", profile=None)
-    return render_template("accounts/profile.html", profile=record)
+    return render_template("accounts/profile.html", profile=record,
+                           teammates=query(Q()["Q-01"], identity))
+
+
+def Q():
+    return load("../complex_queries_m2.sql")
+
+
+@bp.post("/me/profile/delete")
+def delete_account():
+    if request.form.get("confirm") != "yes":
+        abort(400)
+    user_id = current_user()["user_id"]
+    identity = {"user_id": user_id}
+
+    def work(conn):
+        if conn.execute(SQL["R5"], identity).fetchone() is None:
+            abort(404)
+        conn.execute(load("venues_matches_crud.sql")["U-M-5"], identity)
+        conn.execute(SQL["U4"], identity)
+        leave_all_teams(conn, user_id)
+        conn.execute(SQL["D1"], identity).fetchone()
+
+    run_transaction(work)
+    session.clear()
+    flash("Your account has been deleted.", "ok")
+    return redirect(url_for("accounts.login"))
+
+
+@bp.get("/players/<int:user_id>")
+def public_profile(user_id):
+    identity = {"user_id": user_id}
+    record = query_one(SQL["R1"], identity)
+    if record is None:
+        abort(404)
+    return render_template("accounts/public_profile.html", profile=record,
+                           sports=query(SQL["R4"], identity),
+                           stats=query(Q()["Q-08"], identity),
+                           teammates=query(Q()["Q-01"], identity))
+
+
+def new_password():
+    password = request.form.get("password", "")
+    if not 8 <= len(password) <= 128:
+        raise ValueError("Enter a password with 8 to 128 characters.")
+    if password != request.form.get("password_confirm", ""):
+        raise ValueError("The passwords do not match.")
+    return generate_password_hash(password)
+
+
+def save_password(conn, user_id, password_hash):
+    identity = {"user_id": user_id}
+    row = conn.execute(SQL["U6"], {**identity, "password_hash": password_hash}).fetchone()
+    conn.execute(SQL["U8"], identity)
+    return row
+
+
+@bp.post("/me/profile/password")
+def change_password():
+    user_id = current_user()["user_id"]
+    try:
+        password_hash = new_password()
+        old_password = request.form.get("old_password", "")
+        with transaction() as conn:
+            account = conn.execute(SQL["R5"], {"user_id": user_id}).fetchone()
+            if not account or len(old_password) > 128 or not check_password_hash(
+                    account["password_hash"], old_password):
+                raise ValueError("The current password is incorrect.")
+            row = save_password(conn, user_id, password_hash)
+        session["session_version"] = row["session_version"]
+        flash("Password changed.", "ok")
+    except ValueError as error:
+        flash(str(error), "error")
+    return redirect(url_for("accounts.profile"))
+
+
+@bp.get("/admin/users")
+def admin_users():
+    if not is_admin():
+        abort(403)
+    term = request.args.get("q", "").strip()[:254]
+    after = to_int(request.args.get("after"))
+    rows = query(SQL["R3"], {"q": term, "after": after})
+    return render_template("accounts/admin_users.html", rows=rows[:50], q=term,
+                           next_id=rows[49]["user_id"] if len(rows) > 50 else None,
+                           activity=query(Q()["Q-02"]))
+
+
+@bp.post("/admin/users/<int:user_id>")
+def manage_user(user_id):
+    if not is_admin():
+        abort(403)
+    role = request.form.get("role") or None
+    status = request.form.get("status") or None
+    if (role not in (None, "player", "admin") or
+            status not in (None, "active", "suspended") or not (role or status)):
+        abort(400)
+    rows = execute(SQL["U5"], {"role": role, "status": status, "target": user_id,
+                              "admin": current_user()["user_id"]})
+    flash("Account updated." if rows else "This account cannot be changed.",
+          "ok" if rows else "error")
+    return redirect(url_for("accounts.admin_users", q=request.form.get("q", "")))
+
+
+RESET_MESSAGE = "If that email is registered, a password reset link has been sent."
+
+
+def token_digest(token):
+    return sha256(token.encode()).hexdigest()
+
+
+def send_reset_email(email, token):
+    """Send the original token only by email; the database holds its digest."""
+    cfg = current_app.config
+    link = cfg["RESET_BASE_URL"].rstrip("/") + url_for("accounts.reset_password", token=token)
+    message = EmailMessage()
+    message["From"] = cfg["SMTP_FROM"]
+    message["To"] = email
+    message["Subject"] = "MatchMakers password reset"
+    message.set_content("Open this link within 30 minutes to reset your password:\n" + link)
+    with smtplib.SMTP(cfg["SMTP_HOST"], cfg["SMTP_PORT"], timeout=5) as smtp:
+        if cfg["SMTP_STARTTLS"]:
+            smtp.starttls(context=ssl.create_default_context())
+        if cfg["SMTP_USERNAME"]:
+            smtp.login(cfg["SMTP_USERNAME"], cfg["SMTP_PASSWORD"])
+        smtp.send_message(message)
+
+
+@bp.route("/forgot", methods=["GET", "POST"])
+@reset_limit
+def forgot():
+    if request.method == "POST":
+        email = request.form.get("email", "").strip().lower()
+        if len(email) <= 254 and EMAIL.fullmatch(email):
+            account = query_one(SQL["R6"], {"email": email})
+            if account:
+                token = token_urlsafe(32)
+                rows = execute(SQL["C2"], {"user_id": account["user_id"],
+                                          "token_hash": token_digest(token)})
+                if rows:
+                    try:
+                        send_reset_email(account["email"], token)
+                    except (OSError, smtplib.SMTPException):
+                        current_app.logger.warning("Password reset email could not be sent.")
+        flash(RESET_MESSAGE, "ok")
+        return redirect(url_for("accounts.forgot"))
+    return render_template("accounts/forgot.html")
+
+
+@bp.route("/reset/<token>", methods=["GET", "POST"])
+@reset_limit
+def reset_password(token):
+    if len(token) > 128:
+        abort(404)
+    digest = token_digest(token)
+    identity = query_one(SQL["R7"], {"token_hash": digest})
+    if not identity:
+        return render_template("accounts/reset.html", valid=False), 400
+    if request.method == "POST":
+        try:
+            password_hash = new_password()
+            with transaction() as conn:
+                if not conn.execute(SQL["R5"], identity).fetchone():
+                    raise ValueError("This reset link is invalid or expired.")
+                consumed = conn.execute(SQL["U7"], {**identity, "token_hash": digest}).fetchone()
+                if not consumed:
+                    raise ValueError("This reset link is invalid or expired.")
+                save_password(conn, identity["user_id"], password_hash)
+            session.clear()
+            flash("Password changed. You can now log in.", "ok")
+            return redirect(url_for("accounts.login"))
+        except ValueError as error:
+            flash(str(error), "error")
+    return render_template("accounts/reset.html", valid=True)

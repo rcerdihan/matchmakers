@@ -85,6 +85,12 @@ flask --app app teams expire-requests      # optional: expire join requests olde
 
 `--debug` is for development: it reloads the app after a change and shows the debugger. Start the app without it for a demo, so that an error shows the app's own error page.
 
+### Password reset (FR-25)
+
+The reset link is sent via SMTP; only its SHA-256 digest is stored in PostgreSQL. For a local demonstration, run a disposable SMTP inbox such as Mailpit on port 1025 (its web inbox is port 8025), and keep the default SMTP settings in `.env.example`. Do not use the development inbox for real accounts. For a real mail service, set `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM`, `SMTP_STARTTLS=1`, `SMTP_USERNAME`, `SMTP_PASSWORD` and the trusted HTTPS `RESET_BASE_URL` in `.env`. Never commit SMTP credentials.
+
+The Flask-Limiter IP limits are 20 login POSTs and five combined forgot/reset POSTs per ten minutes. The default in-memory counter is for a single web process; configure a shared supported storage backend through `RATELIMIT_STORAGE_URI` (and install its required client) if deploying multiple workers.
+
 ### Tests
 
 ```bash
@@ -104,7 +110,7 @@ Maintenance (NFR-12): the `scheduler` service of `docker-compose.yml` runs the m
 
 ### How it works
 
-The web application connects as the least-privilege role `mm_app` (DML only, see [`db/roles_m2.sql`](db/roles_m2.sql)) through a `psycopg_pool` connection pool. Every query is raw SQL with bound parameters. The CRUD statements are not copied into Python: `app/sql.py` loads them from `db/crud/*.sql` by their `-- @TAG`, so the routes run exactly the documented SQL. Guests can open `/matches`, `/matches/find`, match pages, `/venues` and `/sports`; every other page needs a login: register a new player or sign in with a seeded account. The login form, logout action and editable profile use the tagged statements in `db/crud/accounts.sql`. Shared rules of all pages:
+The web application connects as the least-privilege role `mm_app` (DML only, see [`db/roles_m2.sql`](db/roles_m2.sql)) through a `psycopg_pool` connection pool. Every query is raw SQL with bound parameters. The CRUD statements are not copied into Python: `app/sql.py` loads them from `db/crud/*.sql` by their `-- @TAG`, so the routes run exactly the documented SQL. Guests can open `/matches`, `/matches/find`, match pages, `/venues` and `/sports`; the registration, login and password-reset forms are also public; other pages need a login: register a new player or sign in with a seeded account. The login form, logout action and editable profile use the tagged statements in `db/crud/accounts.sql`. Shared rules of all pages:
 
 - Every `POST` form carries a CSRF token. The `CsrfForms` extension in `app/helpers.py` adds it to each `<form method="post">` when a template is loaded, and the app refuses a `POST` without it (NFR-01).
 - Errors open a custom page with a clear message, never a stack trace (NFR-07).
@@ -115,6 +121,11 @@ Current pages:
 | URL | What it shows | SQL |
 |---|---|---|
 | `/` | Opens `/matches` | - |
+| `/register`, `/login`, `/logout` | Register, authenticate and end the session | C1, R2, U2, U3 |
+| `/me/profile`, `/players/<id>` | Edit own profile, view a player’s sports, statistics and frequent teammates | R1, U1, R4, Q-01, Q-08 (FR-03) |
+| `/me/profile/password`, `/me/profile/delete` | Change password or delete account in a transaction | R5, U6, U8; U-M-5, U4, U9a–U9d, D1 (FR-03, FR-04) |
+| `/admin/users` | Search and manage users; weekly activity report | R3, U5, Q-02 (FR-05) |
+| `/forgot`, `/reset/<token>` | Request and consume a password-reset link | R6, C2, R7, R5, U7, U6, U8 (FR-25) |
 | `/admin/database` | Admins: database connection (user, version, server time in Europe/Istanbul) and row counts of all 13 tables | `UNION ALL` of `COUNT(*)` |
 | `/matches` | Open match finder with sport and district filters | `v_open_matches` with optional parameters (FR-12) |
 | `/matches/<id>` | Match details, participants; join (with +1 guests), change guests, leave | `participation_crud.sql` R-MP-1, C-MP-1a/1b, U-MP-1, U-MP-2 (FR-16, FR-17, FR-28) |

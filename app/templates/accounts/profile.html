@@ -15,4 +15,21 @@
 {% else %}
 <p>This administrator account has no player profile.</p>
 {% endif %}
+<h2>Change password</h2>
+<form class="card stack" method="post" action="{{ url_for('accounts.change_password') }}">
+  <label>Current password<input type="password" name="old_password" autocomplete="current-password" required maxlength="128"></label>
+  <label>New password<input type="password" name="password" autocomplete="new-password" required minlength="8" maxlength="128"></label>
+  <label>Confirm new password<input type="password" name="password_confirm" autocomplete="new-password" required minlength="8" maxlength="128"></label>
+  <button>Change password</button>
+</form>
+{% if profile %}
+{% include "accounts/_teammates.html" %}
+<p><a href="{{ url_for('accounts.public_profile', user_id=profile.user_id) }}">View public profile</a></p>
+{% endif %}
+<h2>Delete account</h2>
+<form class="card stack" method="post" action="{{ url_for('accounts.delete_account') }}" onsubmit="return confirm('Permanently delete your account?')">
+  <p>Your profile will be removed and match history will be preserved anonymously.</p>
+  <label><input type="checkbox" name="confirm" value="yes" required> I understand and want to delete my account.</label>
+  <button class="danger">Delete account</button>
+</form>
 {% endblock %}

@@ -6,7 +6,7 @@ import os
 import secrets
 
 import psycopg
-from flask import Flask, g, redirect, render_template, request, url_for
+from flask import Flask, abort, g, redirect, render_template, request, url_for
 from werkzeug.exceptions import HTTPException
 
 from . import db
@@ -16,6 +16,7 @@ from .helpers import CsrfForms, current_user
 # Every other page sends an anonymous visitor to /login.
 PUBLIC_ENDPOINTS = {
     None, "static", "accounts.register", "accounts.login",
+    "accounts.forgot", "accounts.reset_password",
     "main.index", "main.matches", "venues.find_matches", "play.match_page",
     "venues.venue_list", "venues.venue_page", "venues.popular_venues", "venues.court_prices",
     "catalog.sports", "catalog.sport_page",
@@ -26,6 +27,7 @@ ERROR_TEXTS = {
     403: ("Not allowed", "Your account does not have permission for this page."),
     404: ("Page not found", "The address is wrong, or the item was deleted."),
     405: ("Not possible", "This address cannot be opened directly. Use the buttons on the pages."),
+    429: ("Too many requests", "Please wait a few minutes and try again."),
     500: ("Something went wrong", "Nothing was saved. Please try again."),
     503: ("Not available right now", "The database did not answer. Please try again in a minute."),
 }
@@ -44,6 +46,14 @@ def create_app(test_config=None):
     app.config.from_mapping(
         SECRET_KEY=os.environ.get("SECRET_KEY", secrets.token_hex(32)),
         SESSION_COOKIE_SAMESITE="Lax",
+        RATELIMIT_STORAGE_URI=os.environ.get("RATELIMIT_STORAGE_URI", "memory://"),
+        SMTP_HOST=os.environ.get("SMTP_HOST", "localhost"),
+        SMTP_PORT=int(os.environ.get("SMTP_PORT", "1025")),
+        SMTP_FROM=os.environ.get("SMTP_FROM", "no-reply@matchmakers.test"),
+        SMTP_USERNAME=os.environ.get("SMTP_USERNAME"),
+        SMTP_PASSWORD=os.environ.get("SMTP_PASSWORD"),
+        SMTP_STARTTLS=os.environ.get("SMTP_STARTTLS", "0") == "1",
+        RESET_BASE_URL=os.environ.get("RESET_BASE_URL", "http://localhost:5000"),
         DATABASE_URL=os.environ.get(
             "DATABASE_URL", "postgresql://mm_app:change-me@localhost:5432/matchmakers"
         ),
@@ -51,6 +61,8 @@ def create_app(test_config=None):
     if test_config:
         app.config.update(test_config)
 
+    from .rate_limits import limiter
+    limiter.init_app(app)
     db.init_app(app)
     app.jinja_env.add_extension(CsrfForms)
 
@@ -68,9 +80,18 @@ def create_app(test_config=None):
     @app.before_request
     def require_login():
         if request.endpoint not in PUBLIC_ENDPOINTS and current_user() is None:
+            if request.endpoint in {"accounts.admin_users", "accounts.manage_user"}:
+                abort(403)
             return redirect(url_for("accounts.login"))
 
     app.before_request(accounts.validate_form_token)      # every POST needs the token (NFR-01)
+
+    @app.after_request
+    def reset_privacy(response):
+        if request.endpoint == "accounts.reset_password":
+            response.headers["Referrer-Policy"] = "no-referrer"
+            response.headers["Cache-Control"] = "no-store"
+        return response
 
     @app.context_processor
     def inject_user():

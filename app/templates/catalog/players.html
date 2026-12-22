@@ -46,7 +46,7 @@
   <tbody>
   {% for r in rows %}
     <tr>
-      <td>{{ r.first_name }} {{ r.last_name }}</td>
+      <td><a href="{{ url_for('accounts.public_profile', user_id=r.user_id) }}">{{ r.first_name }} {{ r.last_name }}</a></td>
       <td>{{ r.district or '' }}</td>
       <td class="num">{{ r.skill_level }}</td>
       <td>{{ r.preferred_position or '' }}</td>

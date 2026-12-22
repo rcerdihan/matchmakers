@@ -9,12 +9,12 @@
   ('Venues', venues + [('venues.new_venue', 'Add a venue')], ['venues.venue_page']),
   ('Teams', [('teams.search', 'All teams'), ('teams.for_me', 'Teams for me'), ('teams.my_teams', 'My teams'), ('teams.create', 'Create a team')],
     ['teams.team_page', 'teams.edit']),
-  ('Players', [('catalog.players', 'Find players'), ('catalog.sports', 'Sports')], ['catalog.sport_page']),
+  ('Players', [('catalog.players', 'Find players'), ('catalog.sports', 'Sports')], ['catalog.sport_page', 'accounts.public_profile']),
   ('Messages', [('messages.inbox', 'My messages')], ['messages.match_room', 'messages.team_room']),
 ] %}
 {% if me.role == 'admin' %}
 {% set sections = sections + [
-  ('Admin', [('venues.admin_venues', 'Venue review'), ('venues.admin_matches', 'Manage matches'), ('catalog.position_demand', 'Dashboard'), ('main.database', 'Database')],
+  ('Admin', [('venues.admin_venues', 'Venue review'), ('venues.admin_matches', 'Manage matches'), ('catalog.position_demand', 'Dashboard'), ('main.database', 'Database'), ('accounts.admin_users', 'Manage users')],
     ['venues.edit_venue']),
 ] %}
 {% endif %}

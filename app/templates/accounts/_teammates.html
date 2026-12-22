@@ -1,0 +1,13 @@
+<h2>Frequent teammates</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Player</th><th>Matches together</th><th>Same side</th></tr></thead>
+  <tbody>
+  {% for r in teammates %}
+    <tr><td><a href="{{ url_for('accounts.public_profile', user_id=r.user_id) }}">{{ r.teammate }}</a></td><td>{{ r.matches_together }}</td><td>{{ r.same_side }}</td></tr>
+  {% else %}
+    <tr><td colspan="3" class="muted">No completed matches together yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>

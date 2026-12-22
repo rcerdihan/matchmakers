@@ -5,5 +5,6 @@ db/seed/data/osm_raw.json
 
 __pycache__/
 *.pyc
+.pytest_cache/
 .venv/
 .env

@@ -12,12 +12,12 @@ MatchMakers is a database-backed web application that helps amateur players find
 |---|---|
 | **Accounts & profiles** | Register and log in, account lock after 5 failed logins (15 min), edit profile, change password, reset a forgotten password, delete the account (data is anonymized so match history stays consistent). Admins manage users. |
 | **Sports catalog & discovery** | Admins manage sports (default team size) and their positions. Players search other players by sport, skill level, position, district and availability at a given time. Admin dashboard with position supply vs. demand. |
-| **Venues, courts & matches** | İstanbul venues and courts (generated for now; the OpenStreetMap import `fetch_osm.py` replaces them in M4); players can add missing venues (admins verify / merge). Players create matches on a court: time slot, capacity, skill range and total court cost – the **fee per player is computed by the database**. Search, edit, cancel, record results, transfer the organizer role. |
+| **Venues, courts & matches** | İstanbul venues and courts imported from OpenStreetMap (`fetch_osm.py`); players can add missing venues (admins verify / merge). Players create matches on a court: time slot, capacity, skill range and total court cost – the **fee per player is computed by the database**. Search, edit, cancel, record results, transfer the organizer role. |
 | **Participation** | Players list their sports and skill levels, join and leave matches, bring up to 2 guests, choose a position. Organizers remove players and get balanced side suggestions. Match history and per-sport statistics (W/D/L, attendance, reliability). |
 | **Teams** | Create a team, request to join, approve / reject / remove members, transfer captaincy, team page with recent activity. |
 | **Messaging** | A message room for every match and team, private inquiries to organizers or captains, system messages, moderation by admins. |
 
-**Roles:** Guest, Player (as organizer of a match or captain of a team where applicable), Admin.
+**Roles:** Guest (browses sports, venues and upcoming matches; player names are hidden), Player (as organizer of a match or captain of a team where applicable), Admin.
 
 ---
 
@@ -78,11 +78,31 @@ pip install -r requirements.txt
 cp .env.example .env                       # Windows: copy .env.example .env
 flask --app app run --debug                # http://localhost:5000
 flask --app app venues maintenance         # optional, another terminal: NFR-12 maintenance job (run daily)
+flask --app app teams expire-requests      # optional: expire join requests older than 14 days (FR-30, run daily)
 ```
 
-`rebuild.sql` drops and recreates the schema; with `-v with_seed=1` it also loads the seed data (2,000 users, 10,000 matches, ≈107,000 participations, ≈30,000 messages). Demo logins: `admin@matchmakers.test` and `demo@matchmakers.test`, password `MatchMakers2026!`. Details: [`db/seed/README.md`](db/seed/README.md).
+`rebuild.sql` drops and recreates the schema; with `-v with_seed=1` it also loads the seed data (2,000 users, 10,000 matches, ≈103,000 participations, ≈31,000 messages). Demo logins: `admin@matchmakers.test` and `demo@matchmakers.test`, password `MatchMakers2026!`. Details: [`db/seed/README.md`](db/seed/README.md).
 
-The web application connects as the least-privilege role `mm_app` (DML only, see [`db/roles_m2.sql`](db/roles_m2.sql)) through a `psycopg_pool` connection pool. Every query is raw SQL with bound parameters. The CRUD statements are not copied into Python: `app/sql.py` loads them from `db/crud/*.sql` by their `-- @TAG`, so the routes run exactly the documented SQL. Register a new player or sign in with a seeded account before using the feature pages. The login form, logout action and editable profile use the tagged statements in `db/crud/accounts.sql`. Current pages:
+`--debug` is for development: it reloads the app after a change and shows the debugger. Start the app without it for a demo, so that an error shows the app's own error page.
+
+### Tests
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest                           # needs the running database container
+```
+
+The tests create a separate database `matchmakers_test`, load the schema and the `mm_app` role into it and drop it at the end; the development data is not touched. They cover guest / player / admin access, CSRF tokens and error pages (`test_access.py`), database constraints (`test_constraints.py`), create, read, update and delete through the pages of every area (`test_crud.py`), and simultaneous requests, including 50 joins for one remaining spot (`test_concurrency.py`). GitHub Actions runs them on every push (`.github/workflows/tests.yml`, NFR-10).
+
+### How it works
+
+The web application connects as the least-privilege role `mm_app` (DML only, see [`db/roles_m2.sql`](db/roles_m2.sql)) through a `psycopg_pool` connection pool. Every query is raw SQL with bound parameters. The CRUD statements are not copied into Python: `app/sql.py` loads them from `db/crud/*.sql` by their `-- @TAG`, so the routes run exactly the documented SQL. Guests can open `/matches`, `/matches/find`, match pages, `/venues` and `/sports`; every other page needs a login: register a new player or sign in with a seeded account. The login form, logout action and editable profile use the tagged statements in `db/crud/accounts.sql`. Shared rules of all pages:
+
+- Every `POST` form carries a CSRF token. The `CsrfForms` extension in `app/helpers.py` adds it to each `<form method="post">` when a template is loaded, and the app refuses a `POST` without it (NFR-01).
+- Errors open a custom page with a clear message, never a stack trace (NFR-07).
+- `run_transaction` in `app/db.py` repeats a transaction after a deadlock or serialization failure, at most 3 times (NFR-07).
+
+Current pages:
 
 | URL | What it shows | SQL |
 |---|---|---|
@@ -92,9 +112,10 @@ The web application connects as the least-privilege role `mm_app` (DML only, see
 | `/me/matches` | My upcoming and past matches | R-MP-2 (FR-19) |
 | `/me/sports` | My sports: add, edit level / position / looking for a team, remove | C/R/U/D-PS-1 (FR-15) |
 | `/me/stats` | My statistics per sport and the reliability leaderboard of a sport | `complex_queries_m2.sql` Q-08 (`v_player_stats`), Q-09 (FR-19) |
-| `/teams` | Recruiting teams by sport and city | `teams.sql` R1 (FR-22) |
+| `/teams` | Team search by sport, city, district, average member level and recruiting flag; admins can expire old join requests | `teams.sql` R1, U8 (FR-22, FR-30) |
+| `/teams/for-me` | Recruiting teams for me: closest average level first, marks teams that miss my position | complex query Q-10 (FR-22) |
 | `/teams/new` | Create a team (creator becomes captain) | C1 (FR-20) |
-| `/teams/<id>` | Team page: members, join request / cancel / leave; for the captain: approve / reject requests, remove members, edit, transfer captaincy, delete | R2–R4, U1–U7, D1, D2 (FR-21 – FR-23) |
+| `/teams/<id>` | Team page: members, recent matches together, join request / cancel / leave; for the captain: approve / reject requests, remove members, edit, transfer captaincy, delete; admins can delete any team | R2–R4, U1–U7, D1, D2, complex query Q-11 (FR-21 – FR-24) |
 | `/me/teams` | My teams, requests and their history | R5 (FR-24, FR-30) |
 | `/venues` | Browse venues by district, sport, indoor/outdoor, status and name | `venues_matches_crud.sql` R-V-1 (FR-10) |
 | `/venues/popular` | Venue popularity ranking: completed matches and average fill rate in the last 90 days | complex query Q-06 of `complex_queries_m2.sql` (FR-10) |
@@ -128,6 +149,7 @@ db/rebuild.sql      one-command rebuild of the database (NFR-08)
 db/complex_queries_m2.sql   planned complex queries Q-01 – Q-11
 db/seed/            seed data generator and checks
 docs/               ER diagrams
+tests/              pytest suite (NFR-10), run by .github/workflows/tests.yml
 ```
 
 ---
@@ -150,8 +172,8 @@ Each member commits their own work from their own GitHub account.
 |---|---|---|---|
 | M1 | Project proposal and requirements | 16.10.2026 | Done |
 | M2 | ER diagram and data model design | 22.11.2026 | Done |
-| M3 | Database queries and web app development: implemented database, data, Flask connectivity and main routes, documented in a progress report | 11.12.2026 | In progress |
-| M4 | CRUD UI, complex queries, normalization, demo & presentation | 22.12.2026 | Planned |
+| M3 | Database queries and web app development: implemented database, data, Flask connectivity and main routes, documented in a progress report | 11.12.2026 | Done |
+| M4 | CRUD UI, complex queries, normalization, demo & presentation | 22.12.2026 | In progress |
 
 ## Milestone 3 plan (due 11.12.2026)
 

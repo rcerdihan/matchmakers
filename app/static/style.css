@@ -159,3 +159,20 @@ td .row { align-items: center; }
   .facts { gap: 8px 20px; }
   .facts dd { font-size: 19px; }
 }
+
+/* ------------------------------------------------------ page transitions */
+/* Moving between pages of the site fades the content in place of a hard
+   switch, and the dark menu pill and the sub-menu underline slide to the new
+   tab (CSS view transitions: Chrome and Edge; other browsers just switch). */
+@view-transition { navigation: auto; }
+header { view-transition-name: site-header; }
+header nav:not(.sub) > a.on { view-transition-name: menu-pill; }
+header .sub a.on { view-transition-name: sub-underline; }
+::view-transition-old(root) { animation: page-out .16s ease-in both; }
+::view-transition-new(root) { animation: page-in .24s ease-out both; }
+::view-transition-group(menu-pill), ::view-transition-group(sub-underline) { animation-duration: .28s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+@keyframes page-out { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes page-in { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

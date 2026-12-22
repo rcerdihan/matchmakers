@@ -9,7 +9,10 @@ from conftest import FOOTBALL, TENNIS
 def test_accounts_register_login_edit_logout(world):
     guest = world.browser()
     form = {"first_name": "Ayşe", "last_name": "Deneme", "city": "İstanbul", "email": "ayse@example.test",
-            "password": "long-password", "birth_date": "2000-05-05"}
+            "password": "long-password", "password_confirm": "long-password", "birth_date": "2000-05-05"}
+    for confirm in ("other-password", ""):
+        assert "do not match" in guest.post("/register", **{**form, "password_confirm": confirm}).text
+    assert world.one("SELECT 1 FROM users WHERE email = %s", form["email"]) is None
     assert "Account created" in guest.post("/register", **form).text
     assert "already registered" in guest.post("/register", **{**form, "email": "AYSE@example.test"}).text
     assert "Could not log in" in guest.post("/login", email=form["email"], password="wrong").text
@@ -26,7 +29,7 @@ def test_accounts_register_login_edit_logout(world):
 def test_account_is_locked_after_five_wrong_passwords(world):
     guest = world.browser()
     guest.post("/register", first_name="Can", last_name="Kilit", city="İstanbul", email="can@example.test",
-               password="long-password", birth_date="2000-05-05")
+               password="long-password", password_confirm="long-password", birth_date="2000-05-05")
     for _ in range(5):
         guest.post("/login", email="can@example.test", password="wrong")
     assert "Could not log in" in guest.post("/login", email="can@example.test", password="long-password").text

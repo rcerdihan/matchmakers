@@ -55,6 +55,8 @@ def register():
                 raise ValueError("Enter a valid email address.")
             if not 8 <= len(password) <= 128:
                 raise ValueError("Enter a password with 8 to 128 characters.")
+            if password != request.form.get("password_confirm", ""):
+                raise ValueError("The passwords do not match.")
             try:
                 birthday = date.fromisoformat(request.form.get("birth_date", ""))
             except ValueError:

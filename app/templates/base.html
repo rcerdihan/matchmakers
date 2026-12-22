@@ -4,84 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}MatchMakers{% endblock %}</title>
-  <style>
-    :root { --fg:#1d2330; --muted:#5d6675; --line:#dde2ea; --accent:#1f6feb; --bg:#f7f8fa; }
-    * { box-sizing: border-box; }
-    body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--fg); background:var(--bg); }
-    header { background:#fff; border-bottom:1px solid var(--line); }
-    nav { max-width:1100px; margin:0 auto; padding:12px 16px; display:flex; flex-wrap:wrap; gap:8px 20px; align-items:center; }
-    nav .brand { font-weight:700; margin-right:auto; }
-    nav a { color:var(--fg); text-decoration:none; }
-    nav a:hover { color:var(--accent); }
-    main { max-width:1100px; margin:0 auto; padding:24px 16px; }
-    h1 { font-size:22px; margin:0 0 16px; }
-    table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); }
-    th, td { padding:8px 10px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
-    th { font-size:13px; color:var(--muted); font-weight:600; background:#fafbfc; }
-    td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
-    .muted { color:var(--muted); }
-    .card { background:#fff; border:1px solid var(--line); padding:14px 16px; margin-bottom:20px; }
-    form.filters { display:flex; gap:12px; flex-wrap:wrap; align-items:end; margin-bottom:16px; }
-    label { display:flex; flex-direction:column; font-size:13px; color:var(--muted); gap:4px; }
-    select, button, input, textarea { font:inherit; padding:6px 10px; }
-    .table-wrap { overflow-x:auto; }
-    nav .me { font-size:13px; color:var(--muted); }
-    .flash { padding:10px 14px; margin-bottom:16px; border:1px solid; }
-    .flash.ok { background:#eaf7ee; border-color:#9fd4ae; }
-    .flash.error { background:#fdeeee; border-color:#eba6a6; }
-    form.inline { display:inline; margin:0; }
-    form.stack { display:grid; gap:12px; max-width:520px; }
-    form.stack label.check { flex-direction:row; align-items:center; gap:8px; color:var(--fg); }
-    button.link { background:none; border:none; padding:0; color:var(--accent); cursor:pointer; }
-    button.danger { color:#b42318; }
-    .field-error { color:#b42318; }
-    .badge { display:inline-block; font-size:12px; padding:1px 8px; border:1px solid var(--line); background:#fafbfc; }
-    .row { display:flex; gap:12px; flex-wrap:wrap; align-items:end; }
-    h2 { font-size:17px; margin:24px 0 10px; }
-    a { color:var(--accent); }
-  </style>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <header>
-    <nav>
-      <span class="brand">MatchMakers</span>
-      {% if me %}
-      <a href="{{ url_for('main.index') }}">Database</a>
-      <a href="{{ url_for('main.matches') }}">Open matches</a>
-      <a href="{{ url_for('venues.find_matches') }}">Find a match</a>
-      <a href="{{ url_for('venues.venue_list') }}">Venues</a>
-      <a href="{{ url_for('venues.my_organized') }}">Organize</a>
-      <a href="{{ url_for('teams.search') }}">Teams</a>
-      <a href="{{ url_for('teams.my_teams') }}">My teams</a>
-      <a href="{{ url_for('play.my_sports') }}">My sports</a>
-      <a href="{{ url_for('play.my_matches') }}">My matches</a>
-      <a href="{{ url_for('stats.my_stats') }}">My stats</a>
-      <a href="{{ url_for('catalog.sports') }}">Sports</a>
-      <a href="{{ url_for('catalog.players') }}">Find players</a>
-      <a href="{{ url_for('messages.inbox') }}">Messages</a>
-      <a href="{{ url_for('accounts.profile') }}">My profile</a>
-      {% if me.role == 'admin' %}<a href="{{ url_for('venues.admin_venues') }}">Venue review</a>
-      <a href="{{ url_for('venues.admin_matches') }}">Manage matches</a>{% endif %}
-      <span class="me">{{ me.name }} · {{ me.role }}</span>
-      <form class="inline" method="post" action="{{ url_for('accounts.logout') }}">
-        <input type="hidden" name="csrf_token" value="{{ account_csrf() }}">
-        <button class="link" type="submit">Log out</button>
-      </form>
-      {% else %}
-      <a href="{{ url_for('main.matches') }}">Open matches</a>
-      <a href="{{ url_for('venues.find_matches') }}">Find a match</a>
-      <a href="{{ url_for('venues.venue_list') }}">Venues</a>
-      <a href="{{ url_for('catalog.sports') }}">Sports</a>
-      <a href="{{ url_for('accounts.login') }}">Log in</a>
-      <a href="{{ url_for('accounts.register') }}">Register</a>
-      {% endif %}
-    </nav>
-  </header>
+  {% include "_menu.html" %}
   <main>
     {% for category, text in get_flashed_messages(with_categories=true) %}
       <div class="flash {{ category }}">{{ text }}</div>
     {% endfor %}
     {% block content %}{% endblock %}
   </main>
+  {% if me %}<footer><a href="{{ url_for('main.index') }}">Database tables and connection</a></footer>{% endif %}
 </body>
 </html>

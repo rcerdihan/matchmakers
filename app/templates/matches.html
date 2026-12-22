@@ -1,7 +1,33 @@
 {% extends "base.html" %}
+{% from "_ticket.html" import ball, level, sport_class, ticket %}
 {% block title %}Open matches · MatchMakers{% endblock %}
 {% block content %}
-<h1>Open matches</h1>
+<div class="hero">
+  <div>
+    <h1>Grab a ticket for your next game</h1>
+    <p>Every open match is a ticket. The colour shows the sport, the stub shows how many places are left.</p>
+  </div>
+  {% set big = next_match or (rows[0] if rows else none) %}
+  {% if big %}
+  <article class="ticket big {{ sport_class(big.sport_name) }}">
+    <div class="what">
+      <span>{{ 'Your next match' if next_match else 'Starts next' }}</span>
+      <h2>{{ big.title }}</h2>
+      <span>{{ big.venue_name }}, {{ big.court_name }}<br>{{ big.district }}</span>
+      <dl class="facts">
+        <div><dt>{{ big.starts_at.strftime('%a %d %B') }}</dt><dd>{{ big.starts_at.strftime('%H:%M') }}</dd></div>
+        <div><dt>Fee</dt><dd>{{ '%.0f'|format(big.fee_per_player) }} TL</dd></div>
+        <div><dt>Level</dt><dd>{% if big.min_skill %}{{ big.min_skill }}–{{ big.max_skill }}{% else %}all{% endif %}</dd></div>
+      </dl>
+    </div>
+    <div class="stub">
+      {{ ball(big.sport_name) }}
+      <a href="{{ url_for('play.match_page', match_id=big.match_id) }}">Open the match</a>
+    </div>
+  </article>
+  {% endif %}
+</div>
+
 <form class="filters" method="get">
   <label>Sport
     <select name="sport_id">
@@ -22,30 +48,17 @@
   <button type="submit">Search</button>
 </form>
 
-<p class="muted">{{ rows|length }} match{{ '' if rows|length == 1 else 'es' }} with free spots{% if rows|length == 50 %} (first 50){% endif %}.</p>
+<p><strong>{{ rows|length }} match{{ '' if rows|length == 1 else 'es' }} with free places{% if rows|length == 50 %} (the first 50){% endif %}.</strong>
+  <a href="{{ url_for('venues.find_matches') }}">Search by date, level and fee</a></p>
 
-<div class="table-wrap">
-<table>
-  <thead>
-    <tr><th>When</th><th>Match</th><th>Sport</th><th>Venue / court</th><th>District</th>
-        <th>Level</th><th class="num">Free</th><th class="num">Fee (TL)</th></tr>
-  </thead>
-  <tbody>
-  {% for m in rows %}
-    <tr>
-      <td>{{ m.starts_at.strftime('%d.%m %a %H:%M') }}–{{ m.ends_at.strftime('%H:%M') }}</td>
-      <td><a href="{{ url_for('play.match_page', match_id=m.match_id) }}">{{ m.title }}</a></td>
-      <td>{{ m.sport_name }}</td>
-      <td>{{ m.venue_name }}<br><span class="muted">{{ m.court_name }}{% if m.is_indoor %} · indoor{% endif %}</span></td>
-      <td>{{ m.district }}</td>
-      <td>{% if m.min_skill %}{{ m.min_skill }}–{{ m.max_skill }}{% else %}<span class="muted">any</span>{% endif %}</td>
-      <td class="num">{{ m.free_spots }} / {{ m.capacity }}</td>
-      <td class="num">{{ '%.0f'|format(m.fee_per_player) }}</td>
-    </tr>
-  {% else %}
-    <tr><td colspan="8" class="muted">No open matches for these filters.</td></tr>
-  {% endfor %}
-  </tbody>
-</table>
+<div class="tickets">
+{% for m in rows %}
+  {% if loop.changed(m.starts_at.date()) %}<h2>{{ m.starts_at.strftime('%A %d %B') }}</h2>{% endif %}
+  {{ ticket(url_for('play.match_page', match_id=m.match_id), m.title, m.sport_name, m.starts_at, m.venue_name ~ ', ' ~ m.district,
+            m.court_name ~ (', indoor' if m.is_indoor else '') ~ ' · ' ~ level(m) ~ ' · ' ~ '%.0f TL'|format(m.fee_per_player),
+            m.free_spots, 'of %d left'|format(m.capacity), ends_at=m.ends_at) }}
+{% else %}
+  <p>No open matches for these filters.</p>
+{% endfor %}
 </div>
 {% endblock %}

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_ticket.html" import level, ticket %}
 {% block title %}Find a match · MatchMakers{% endblock %}
 {% block content %}
 <h1>Find a match</h1>
@@ -48,30 +49,18 @@
   {% if me and my_level is none %}The sport is not in your profile, so the level filter is off.{% endif %}
   Page {{ page }}: {{ rows|length }} match{{ '' if rows|length == 1 else 'es' }}.</p>
 
-<div class="table-wrap">
-<table>
-  <thead>
-    <tr><th>When</th><th>Match</th><th>Venue / court</th><th>District</th>
-        <th>Level</th><th class="num">Free</th><th class="num">Fee (TL)</th></tr>
-  </thead>
-  <tbody>
-  {% for m in rows %}
-    <tr>
-      <td>{{ m.starts_at.strftime('%d.%m %a %H:%M') }}–{{ m.ends_at.strftime('%H:%M') }}</td>
-      <td><a href="{{ url_for('play.match_page', match_id=m.match_id) }}">{{ m.title }}</a>
-        {% if m.i_am_in %} <span class="badge">I'm in</span>{% endif %}</td>
-      <td><a href="{{ url_for('venues.venue_page', venue_id=m.venue_id) }}">{{ m.venue }}</a><br>
-        <span class="muted">{{ m.court }}{% if m.is_indoor %} · indoor{% endif %}</span></td>
-      <td>{{ m.district }}</td>
-      <td>{% if m.min_skill %}{{ m.min_skill }}–{{ m.max_skill }}{% else %}<span class="muted">any</span>{% endif %}</td>
-      <td class="num">{% if m.free_spots > 0 %}{{ m.free_spots }} / {{ m.capacity }}{% else %}<span class="badge">full</span>{% endif %}</td>
-      <td class="num">{{ '%.0f'|format(m.fee_per_player) }}</td>
-    </tr>
-  {% else %}
-    <tr><td colspan="7" class="muted">No matches for these filters. Try more districts, a later date or a higher fee.</td></tr>
-  {% endfor %}
-  </tbody>
-</table>
+{% set sport_name = (sports|selectattr('sport_id', 'equalto', f.sport_id)|map(attribute='name')|first)|default('') %}
+<div class="tickets">
+{% for m in rows %}
+  {% if loop.changed(m.starts_at.date()) %}<h2>{{ m.starts_at.strftime('%A %d %B') }}</h2>{% endif %}
+  {{ ticket(url_for('play.match_page', match_id=m.match_id), m.title, sport_name, m.starts_at, m.venue ~ ', ' ~ m.district,
+            m.court ~ (', indoor' if m.is_indoor else '') ~ ' · ' ~ level(m) ~ ' · ' ~ '%.0f TL'|format(m.fee_per_player),
+            m.free_spots if m.free_spots > 0 else 'Full', 'of %d left'|format(m.capacity) if m.free_spots > 0 else '%d players'|format(m.capacity),
+            ends_at=m.ends_at, place_url=url_for('venues.venue_page', venue_id=m.venue_id),
+            action='Open' if m.i_am_in or m.free_spots <= 0 else 'Join', badge="I'm in" if m.i_am_in else '') }}
+{% else %}
+  <p>No matches for these filters. Try more districts, a later date or a higher fee.</p>
+{% endfor %}
 </div>
 <p>
   {% if page > 1 %}<a href="{{ url_for('venues.find_matches', **first_args) }}">« First page</a>{% endif %}

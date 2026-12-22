@@ -5,6 +5,7 @@ from flask import Blueprint, render_template, request
 
 
 from .db import query, query_one
+from .helpers import me_id
 
 bp = Blueprint("main", __name__)
 
@@ -41,6 +42,17 @@ ORDER BY starts_at, match_id
 LIMIT 50
 """
 
+# The large ticket on top of the list: my next confirmed match (FR-19).
+NEXT_MATCH_SQL = """
+SELECT v.match_id, v.title, v.sport_name, v.venue_name, v.court_name, v.district,
+       v.starts_at, v.fee_per_player, v.min_skill, v.max_skill
+FROM match_participants mp
+JOIN v_open_matches v ON v.match_id = mp.match_id
+WHERE mp.user_id = %(me)s AND mp.status = 'confirmed'
+ORDER BY v.starts_at
+LIMIT 1
+"""
+
 
 def _optional_int(value):
     return int(value) if value and value.isdigit() else None
@@ -69,6 +81,7 @@ def matches():
     rows = query(OPEN_MATCHES_SQL, {"sport_id": sport_id, "district": district})
     return render_template(
         "matches.html",
+        next_match=query_one(NEXT_MATCH_SQL, {"me": me_id()}) if me_id() else None,
         rows=rows, sports=sports, districts=districts,
         sport_id=sport_id, district=district,
     )

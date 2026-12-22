@@ -1,0 +1,50 @@
+{# Match tickets, used by every page that lists or shows matches.
+   The colour comes from the sport: class sport-<name> in static/style.css. #}
+
+{% macro sport_class(sport) %}sport-{{ sport|lower|replace(' ', '-') }}{% endmacro %}
+
+{% macro level(m) %}{% if m.min_skill %}Level {{ m.min_skill }}–{{ m.max_skill }}{% else %}All levels{% endif %}{% endmacro %}
+
+{# One row of a match list. big / small: the text on the stub. #}
+{% macro ticket(url, title, sport, starts_at, place, info, big, small, ends_at=none, place_url=none, day=false, action='Join', badge='') %}
+<article class="ticket {{ sport_class(sport) }}">
+  <div class="when">
+    {% if day %}<span>{{ starts_at.strftime('%a %d.%m') }}</span>{% endif %}
+    <strong>{{ starts_at.strftime('%H:%M') }}</strong>
+    {% if ends_at %}<span>to {{ ends_at.strftime('%H:%M') }}</span>{% endif %}
+    <span>{{ sport }}</span>
+  </div>
+  <div class="what">
+    <h3><a href="{{ url }}">{{ title }}</a>{% if badge %} <span class="badge">{{ badge }}</span>{% endif %}</h3>
+    <span>{% if place_url %}<a href="{{ place_url }}">{{ place }}</a>{% else %}{{ place }}{% endif %}</span>
+    <span class="muted">{{ info }}</span>
+  </div>
+  <div class="stub">
+    <span><strong>{{ big }}</strong>{{ small }}</span>
+    <a class="button" href="{{ url }}" aria-label="{{ action }}: {{ title }}">{{ action }}</a>
+  </div>
+</article>
+{% endmacro %}
+
+{# The ball on a large ticket. #}
+{% macro ball(sport) %}
+<svg viewBox="0 0 100 100" aria-hidden="true">
+{% if sport in ('Football', 'Futsal') %}
+  <circle cx="50" cy="50" r="46" fill="#fff"></circle>
+  <path d="M50 32 67 44 61 64H39L33 44ZM38 6 50 13 62 6A46 46 0 0 0 38 6ZM95 40 86 37 88 24A46 46 0 0 1 95 40ZM5 40 14 37 12 24A46 46 0 0 0 5 40ZM80 85 72 81 62 94A46 46 0 0 0 80 85ZM20 85 28 81 38 94A46 46 0 0 1 20 85Z" fill="#231a3d"></path>
+  <path d="M50 32V12M67 44 86 37M61 64 72 81M39 64 28 81M33 44 14 37" stroke="#231a3d" stroke-width="4"></path>
+{% elif sport == 'Basketball' %}
+  <circle cx="50" cy="50" r="46" fill="#ffb56b"></circle>
+  <path d="M50 4V96M4 50H96M18 17C38 34 38 66 18 83M82 17C62 34 62 66 82 83" fill="none" stroke="#231a3d" stroke-width="4"></path>
+{% elif sport == 'Volleyball' %}
+  <circle cx="50" cy="50" r="46" fill="#fff"></circle>
+  <path d="M50 50C48 30 58 12 76 12M50 50C66 38 88 42 95 58M50 50C62 66 58 86 42 95M50 50C32 56 12 50 6 34M50 50C34 38 32 18 42 5M35 27C48 20 60 22 66 13M70 42C76 54 74 66 84 80M52 72C40 78 26 74 16 80" fill="none" stroke="#231a3d" stroke-width="4"></path>
+{% elif sport == 'Tennis' %}
+  <circle cx="50" cy="50" r="46" fill="#f3ff9c" stroke="#231a3d" stroke-width="3"></circle>
+  <path d="M16 20C40 34 40 66 16 80M84 20C60 34 60 66 84 80" fill="none" stroke="#231a3d" stroke-width="4"></path>
+{% else %}
+  <circle cx="50" cy="50" r="46" fill="#fff"></circle>
+  <path d="M50 20 59 40 81 42 64 57 69 79 50 67 31 79 36 57 19 42 41 40Z" fill="#231a3d"></path>
+{% endif %}
+</svg>
+{% endmacro %}

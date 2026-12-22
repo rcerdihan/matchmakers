@@ -2,7 +2,6 @@
 {% block title %}Teams · MatchMakers{% endblock %}
 {% block content %}
 <h1>Teams</h1>
-<p><a href="{{ url_for('teams.for_me') }}">Teams for me</a> · <a href="{{ url_for('teams.my_teams') }}">My teams</a> · <a href="{{ url_for('teams.create') }}">+ Create a team</a></p>
 <form class="filters" method="get">
   <label>Sport
     <select name="sport_id">
@@ -31,7 +30,7 @@
   </label>
   <label>Average level from <input type="number" name="min_level" min="1" max="5" step="0.1" value="{{ f.min_level or '' }}"></label>
   <label>to <input type="number" name="max_level" min="1" max="5" step="0.1" value="{{ f.max_level or '' }}"></label>
-  <label>Recruiting only <input type="checkbox" name="recruiting" {% if f.recruiting_only %}checked{% endif %}></label>
+  <label class="check"><input type="checkbox" name="recruiting" {% if f.recruiting_only %}checked{% endif %}> Recruiting only</label>
   <button type="submit">Search</button>
 </form>
 

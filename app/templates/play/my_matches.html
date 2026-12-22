@@ -1,13 +1,26 @@
 {% extends "base.html" %}
+{% from "_ticket.html" import ticket %}
 {% block title %}My matches · MatchMakers{% endblock %}
 {% block content %}
 <h1>My matches</h1>
-<p><a href="{{ url_for('main.matches') }}">Find an open match</a></p>
+{% set coming = rows|selectattr('is_upcoming')|selectattr('my_status', 'equalto', 'confirmed')|selectattr('match_status', 'equalto', 'scheduled')|list %}
+<h2>Upcoming</h2>
+<div class="tickets">
+{% for r in coming|reverse %}
+  {{ ticket(url_for('play.match_page', match_id=r.match_id), r.title, r.sport, r.starts_at, r.venue ~ ', ' ~ r.district,
+            'With %d guest%s'|format(r.guest_count, '' if r.guest_count == 1 else 's') if r.guest_count else '',
+            r.team_side or 'In', 'your side' if r.team_side else 'you play', day=true, action='Open') }}
+{% else %}
+  <p>No upcoming match. <a href="{{ url_for('main.matches') }}">Find an open match</a></p>
+{% endfor %}
+</div>
+
+<h2>Past, left and cancelled</h2>
 <div class="table-wrap">
 <table>
-  <thead><tr><th>When</th><th>Match</th><th>Sport</th><th>Venue</th><th>Match status</th><th>Me</th><th class="num">Guests</th><th>Score</th></tr></thead>
+  <thead><tr><th>When</th><th>Match</th><th>Sport</th><th>Venue</th><th>Match status</th><th>Me</th><th class="num">Guests</th><th class="num">Score</th></tr></thead>
   <tbody>
-  {% for r in rows %}
+  {% for r in rows if r not in coming %}
     <tr>
       <td>{{ r.starts_at.strftime('%d.%m.%Y %H:%M') }}{% if r.is_upcoming %} <span class="badge">upcoming</span>{% endif %}</td>
       <td><a href="{{ url_for('play.match_page', match_id=r.match_id) }}">{{ r.title }}</a></td>
@@ -16,10 +29,10 @@
       <td>{{ r.match_status }}</td>
       <td>{{ r.my_status }}{% if r.team_side %} · side {{ r.team_side }}{% endif %}{% if r.attended is false %} · no-show{% endif %}</td>
       <td class="num">{{ r.guest_count or '' }}</td>
-      <td>{% if r.score_a is not none %}{{ r.score_a }}–{{ r.score_b }}{% endif %}</td>
+      <td class="num">{% if r.score_a is not none %}{{ r.score_a }}–{{ r.score_b }}{% endif %}</td>
     </tr>
   {% else %}
-    <tr><td colspan="8" class="muted">You have not joined any match yet.</td></tr>
+    <tr><td colspan="8" class="muted">No earlier match yet.</td></tr>
   {% endfor %}
   </tbody>
 </table>

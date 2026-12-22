@@ -1,0 +1,61 @@
+{# The menu. Each section: name, its pages (endpoint, text), and the other pages
+   that belong to it. To add a page to the menu, add one line here. #}
+{% set matches = [('main.matches', 'Open matches'), ('venues.find_matches', 'Find a match')] %}
+{% set venues = [('venues.venue_list', 'All venues'), ('venues.popular_venues', 'Popular venues'), ('venues.court_prices', 'Court prices')] %}
+{% if me %}
+{% set sections = [
+  ('Matches', matches + [('play.my_matches', 'My matches'), ('venues.my_organized', 'Organize')],
+    ['play.match_page', 'lineup.lineup', 'venues.new_match', 'venues.edit_match']),
+  ('Venues', venues + [('venues.new_venue', 'Add a venue')], ['venues.venue_page']),
+  ('Teams', [('teams.search', 'All teams'), ('teams.for_me', 'Teams for me'), ('teams.my_teams', 'My teams'), ('teams.create', 'Create a team')],
+    ['teams.team_page', 'teams.edit']),
+  ('Players', [('catalog.players', 'Find players'), ('catalog.sports', 'Sports')], ['catalog.sport_page']),
+  ('Messages', [('messages.inbox', 'My messages')], ['messages.match_room', 'messages.team_room']),
+] %}
+{% if me.role == 'admin' %}
+{% set sections = sections + [
+  ('Admin', [('venues.admin_venues', 'Venue review'), ('venues.admin_matches', 'Manage matches'), ('catalog.position_demand', 'Position demand')],
+    ['venues.edit_venue']),
+] %}
+{% endif %}
+{% set mine = [('accounts.profile', 'My profile'), ('play.my_sports', 'My sports'), ('stats.my_stats', 'My stats')] %}
+{% else %}
+{% set sections = [
+  ('Matches', matches, ['play.match_page']),
+  ('Venues', venues, ['venues.venue_page']),
+  ('Sports', [('catalog.sports', 'Sports')], ['catalog.sport_page']),
+] %}
+{% set mine = [] %}
+{% endif %}
+{% set here = namespace(pages=[]) %}
+<header>
+  <nav aria-label="Main">
+    <a class="brand" href="{{ url_for('main.matches') }}">MatchMakers</a>
+    {% for name, pages, others in sections %}
+      {% set on = request.endpoint in pages|map('first')|list + others %}
+      {% if on %}{% set here.pages = pages %}{% endif %}
+    <a href="{{ url_for(pages[0][0]) }}" {% if on %}class="on"{% endif %}>{{ name }}</a>
+    {% endfor %}
+    <div class="user">
+    {% if me %}
+      {% set on = request.endpoint in mine|map('first')|list %}
+      {% if on %}{% set here.pages = mine %}{% endif %}
+      <a href="{{ url_for('accounts.profile') }}" {% if on %}class="on"{% endif %}>{{ me.name }}{% if me.role == 'admin' %} (admin){% endif %}</a>
+      <form class="inline" method="post" action="{{ url_for('accounts.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ account_csrf() }}">
+        <button class="link" type="submit">Log out</button>
+      </form>
+    {% else %}
+      <a href="{{ url_for('accounts.login') }}" {% if request.endpoint == 'accounts.login' %}class="on"{% endif %}>Log in</a>
+      <a href="{{ url_for('accounts.register') }}" {% if request.endpoint == 'accounts.register' %}class="on"{% endif %}>Register</a>
+    {% endif %}
+    </div>
+  </nav>
+  {% if here.pages|length > 1 %}
+  <nav class="sub" aria-label="Pages of this section">
+    {% for endpoint, text in here.pages %}
+    <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}class="on" aria-current="page"{% endif %}>{{ text }}</a>
+    {% endfor %}
+  </nav>
+  {% endif %}
+</header>

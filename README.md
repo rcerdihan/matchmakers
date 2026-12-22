@@ -144,7 +144,8 @@ Current pages:
 ```
 app/                Flask application: factory (__init__.py), pool and transactions (db.py),
                     SQL loader (sql.py), routes.py, teams.py, participation.py, venues.py,
-                    catalog.py, messages.py, templates/
+                    catalog.py, messages.py, templates/ (menu in _menu.html, match tickets in
+                    _ticket.html), static/style.css (the design of all pages)
 db/crud/            raw SQL CRUD per area, loaded by the routes, with runnable demos
 db/schema_m2.sql    13 tables, constraints, triggers, views
 db/roles_m2.sql     application role mm_app (NFR-03)

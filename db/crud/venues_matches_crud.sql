@@ -283,21 +283,27 @@ FROM merged;
 --         - the organizer is not confirmed in another overlapping match (BR-11)
 --         The DBMS rejects the rest with an error:
 --         - matches_court_no_overlap: the court is booked at that time (BR-18);
---           two simultaneous requests for the same slot -> exactly one wins
+--           two simultaneous requests for the same slot -> exactly one wins.
+--           The court row is locked first (slot), so simultaneous requests
+--           for one court wait in line instead of deadlocking on the
+--           exclusion constraint: every loser gets "already booked" (NFR-06).
 --         - matches_time_chk (30 min - 6 h), matches_capacity_chk (2-30),
 --           matches_skill_chk, matches_cost_chk (0 - 50,000 TL)
 --         fee_per_player is not a parameter: the database derives it from
 --         court_cost and capacity (generated column, BR-19). The organizer's
 --         participation row satisfies the deferred FK (match_id, organizer_id)
 --         and the trigger sets confirmed_count to 1.
-WITH new_match AS (
+WITH slot AS (
+    SELECT court_id FROM courts WHERE court_id = %(court_id)s FOR NO KEY UPDATE
+), new_match AS (
     INSERT INTO matches (organizer_id, court_id, title, description, starts_at, ends_at,
                          capacity, min_skill, max_skill, court_cost)
     SELECT %(user_id)s, c.court_id, %(title)s, %(description)s,
            %(starts_at)s::timestamptz,
            %(starts_at)s::timestamptz + make_interval(mins => %(duration_min)s::int),
            %(capacity)s, %(min_skill)s, %(max_skill)s, %(court_cost)s
-    FROM courts c
+    FROM slot
+    JOIN courts c ON c.court_id = slot.court_id
     JOIN venues v         ON v.venue_id = c.venue_id
     JOIN player_sports ps ON ps.user_id = %(user_id)s AND ps.sport_id = c.sport_id
     WHERE c.court_id = %(court_id)s

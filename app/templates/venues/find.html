@@ -35,7 +35,7 @@
 <p>Only matches at <a href="{{ url_for('venues.venue_page', venue_id=venue.venue_id) }}">{{ venue.name }}</a>
   · <a href="{{ url_for('venues.find_matches', **dict(f, venue_id='')) }}">all venues</a></p>
 {% endif %}
-<p class="muted">Upcoming scheduled matches, earliest first, 20 per page (keyset pagination on start time and match id).
+<p class="muted">Upcoming matches, earliest first, 20 per page.
   {% if my_level is none %}The sport is not in your profile, so the level filter is off.{% endif %}
   Page {{ page }}: {{ rows|length }} match{{ '' if rows|length == 1 else 'es' }}.</p>
 

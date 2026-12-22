@@ -6,7 +6,7 @@
   <div><a href="{{ url_for('play.match_page', match_id=m.match_id) }}">{{ m.title }}</a> · {{ m.sport }} · {{ m.venue }}</div>
   <div>{{ m.confirmed_count }} / {{ m.capacity }} spots taken · {{ '%.0f'|format(m.fee_per_player) }} TL per player</div>
   {% if not m.editable %}
-    <div class="muted">Other players have joined: court, time, capacity and cost are frozen, and the skill range can only be widened (BR-17).</div>
+    <div class="muted">Other players have joined: court, time, capacity and cost stay fixed, and the level range can only be widened.</div>
   {% endif %}
 </div>
 

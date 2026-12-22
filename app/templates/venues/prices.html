@@ -29,24 +29,24 @@
   <button type="submit">Show</button>
 </form>
 
-<p class="muted">Hourly price of a match = court cost ÷ duration in hours. The database takes the median of the court's
-  non-cancelled matches in the last 180 days (BR-19); courts without such matches are not listed.
-  The stored reference price is what the venue page shows; the maintenance job (NFR-12) keeps it equal to the median.
+<p class="muted">The price per hour of a match is its court cost divided by its length. For each court you see the
+  typical (median), lowest and highest price of its matches in the last 180 days; courts without matches in that time
+  are not listed. The reference price is the one shown on the venue page; the daily maintenance keeps it up to date.
   Most expensive first. Showing {{ rows|length }} of {{ total }} courts.</p>
 
 {% if admin %}
 <form class="row card" method="post" action="{{ url_for('venues.run_maintenance', **request.args) }}">
   <span><span class="badge">admin</span>
-    {% if stale %}<strong>{{ stale }}</strong> of these {{ total }} courts have a stored price that differs from the current median.
-    {% else %}The stored prices of all {{ total }} courts are up to date.{% endif %}</span>
-  <button type="submit">Run maintenance job now</button>
+    {% if stale %}<strong>{{ stale }}</strong> of these {{ total }} courts show an out-of-date reference price.
+    {% else %}The reference prices of all {{ total }} courts are up to date.{% endif %}</span>
+  <button type="submit">Update prices and overdue matches now</button>
 </form>
 {% endif %}
 
 <div class="table-wrap">
 <table>
   <thead><tr><th>Venue / court</th><th>District</th><th>Sport</th><th class="num">Matches</th>
-    <th class="num">Median TL / hour</th><th class="num">Min – max</th><th class="num">Stored reference</th></tr></thead>
+    <th class="num">Typical TL / hour</th><th class="num">Min – max</th><th class="num">Reference price</th></tr></thead>
   <tbody>
   {% for r in rows %}
     <tr>

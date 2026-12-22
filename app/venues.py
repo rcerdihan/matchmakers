@@ -19,7 +19,7 @@ import psycopg
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
 from .db import execute, query, query_one
-from .helpers import flash_db_error, flash_result, is_admin, me_id, to_int
+from .helpers import flash_result, is_admin, me_id, to_int
 from .sql import load
 
 bp = Blueprint("venues", __name__)
@@ -83,6 +83,46 @@ FROM player_sports ps JOIN sports s ON s.sport_id = ps.sport_id
 WHERE ps.user_id = %(user_id)s AND s.is_active
 ORDER BY s.sport_id
 """
+# What the user reads when PostgreSQL rejects a change (the UI never shows
+# table or constraint names; the constraint itself still does the checking).
+FRIENDLY_ERRORS = {
+    "matches_court_no_overlap": "This court is already booked at that time. Choose another time or another court.",
+    "venues_name_uq": "A venue with this name already exists in this district. Use that venue or choose another name.",
+    "courts_name_uq": "This venue already has a court with this name.",
+    "venues_osm_uq": "This OpenStreetMap place is already in the list.",
+    "venues_coords_chk": "Enter both latitude and longitude, or leave both empty.",
+    "venues_lat_chk": "The latitude must be between -90 and 90.",
+    "venues_lon_chk": "The longitude must be between -180 and 180.",
+    "matches_capacity_chk": "A match needs between 2 and 30 players.",
+    "matches_time_chk": "A match lasts between 30 minutes and 6 hours.",
+    "matches_skill_chk": "Choose a level range between 1 and 5 with the lower level first.",
+    "matches_skill_pair_chk": "Choose both ends of the level range, or neither.",
+    "matches_cost_chk": "The court cost must be between 0 and 50,000 TL.",
+    "matches_count_chk": "The capacity cannot be lower than the number of players who already joined.",
+    "matches_score_chk": "Scores cannot be negative.",
+    "matches_organizer_fk": "The organizer has to be a player of the match.",
+    "matches_court_id_fkey": "This court cannot be removed because matches were played on it.",
+    "courts_venue_id_fkey": "This venue no longer exists.",
+    "courts_sport_id_fkey": "This sport is not available.",
+}
+
+
+def _db_error(err):
+    """Flash a readable message for a change PostgreSQL rejected."""
+    name = getattr(err.diag, "constraint_name", None)
+    if name in FRIENDLY_ERRORS:
+        msg = FRIENDLY_ERRORS[name]
+    elif isinstance(err, psycopg.errors.RaiseException):      # trigger messages are written for users
+        msg = (err.diag.message_primary or "This change is not allowed.").rstrip(".") + "."
+    elif isinstance(err, psycopg.errors.ExclusionViolation):
+        msg = FRIENDLY_ERRORS["matches_court_no_overlap"]
+    elif isinstance(err, psycopg.errors.UniqueViolation):
+        msg = "This already exists."
+    else:
+        msg = "This change could not be saved because it breaks one of the app's rules."
+    flash(msg, "error")
+
+
 HAS_PROFILE_SQL = "SELECT 1 FROM player_profiles WHERE user_id = %(user_id)s"
 DURATIONS = [30, 60, 90, 120, 150, 180, 240, 300, 360]
 ISTANBUL = timezone(timedelta(hours=3))   # Türkiye has no DST since 2016; no tzdata needed on Windows
@@ -224,7 +264,7 @@ def new_venue():
                 try:
                     rows = execute(V()["C-V-1"], p)
                 except psycopg.Error as err:
-                    flash_db_error(err)
+                    _db_error(err)
                 else:
                     if flash_result(rows, "Venue added (unverified until an admin checks it).",
                                     "Not added: " + _venue_refusal(p["user_id"])):
@@ -241,7 +281,7 @@ def add_court(venue_id):
     try:
         rows = execute(V()["C-C-1"], p)
     except psycopg.Error as err:
-        flash_db_error(err)
+        _db_error(err)
     else:
         flash_result(rows, f"Court '{p['court_name']}' added.",
                      "Not added: the venue is inactive or merged.")
@@ -263,7 +303,7 @@ def _admin_write(tag, ok, refused, **params):
     try:
         rows = execute(V()[tag], {"user_id": me_id(), **params})
     except psycopg.Error as err:
-        flash_db_error(err)
+        _db_error(err)
         return []
     return flash_result(rows, ok, refused)
 
@@ -385,7 +425,7 @@ def _create_refusal(court, p):
     if clash:
         return (f"you already play '{clash['title']}' at that time "
                 f"({clash['starts_at']:%d.%m %H:%M}–{clash['ends_at']:%H:%M}).")
-    return "a rule of FR-11 failed."
+    return "the match could not be created with these details."
 
 
 @bp.route("/matches/new", methods=["GET", "POST"])
@@ -407,11 +447,11 @@ def new_match():
             try:
                 rows = execute(V()["C-M-1"], p)
             except psycopg.Error as err:
-                flash_db_error(err)
+                _db_error(err)
             else:
                 if rows:
                     m = rows[0]
-                    flash(f"Match created. Fee per player (computed by the database): "
+                    flash(f"Match created. Fee per player: "
                           f"{m['fee_per_player']:.0f} TL.", "ok")
                     return redirect(url_for("play.match_page", match_id=m["match_id"]))
                 flash("Not created: " + _create_refusal(court, p), "error")
@@ -479,7 +519,7 @@ def _organizer_write(tag, ok, refused, **params):
     try:
         rows = execute(V()[tag], {"user_id": me_id(), **params})
     except psycopg.Error as err:
-        flash_db_error(err)
+        _db_error(err)
         return []
     return flash_result(rows, ok, refused)
 
@@ -499,7 +539,7 @@ def edit_match(match_id):
         elif _organizer_write(
                 "U-M-1", "Match updated.",
                 "Not changed. Once another player has joined, court, time, capacity and cost "
-                "are frozen and the skill range can only be widened (BR-17); the range must "
+                "are fixed and the level range can only be widened; the range must "
                 "include your level, and the new time must not clash with your other matches.",
                 **params):
             return redirect(url_for("venues.my_organized"))
@@ -532,7 +572,7 @@ def record_result(match_id):
     """U-M-3: record or correct the score inside the 72-hour window (FR-14)."""
     _organizer_write("U-M-3", "Result saved; the match is completed.",
                      "Not saved: the result can be recorded only between the end of the "
-                     "match and 72 hours later (BR-20).",
+                     "match and 72 hours later.",
                      match_id=match_id, score_a=to_int(request.form.get("score_a")),
                      score_b=to_int(request.form.get("score_b")))
     return redirect(url_for("venues.my_organized"))

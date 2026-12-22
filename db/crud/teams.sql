@@ -247,16 +247,27 @@ RETURNING user_id, status;
 
 -- ---------------------------------------------------------------------
 -- @U7  Transfer captaincy to another active member (FR-21, BR-13)
+--     The same statement posts a system message in the team room (FR-26).
 -- ---------------------------------------------------------------------
-UPDATE teams t
-SET    captain_id = %(new_captain)s
-WHERE  t.team_id    = %(team_id)s
-  AND  t.captain_id = %(me)s
-  AND  EXISTS (SELECT 1 FROM team_members tm
-               WHERE tm.team_id = t.team_id
-                 AND tm.user_id = %(new_captain)s
-                 AND tm.status  = 'active')
-RETURNING t.team_id, t.captain_id;
+WITH moved AS (
+    UPDATE teams t
+    SET    captain_id = %(new_captain)s
+    WHERE  t.team_id    = %(team_id)s
+      AND  t.captain_id = %(me)s
+      AND  %(new_captain)s::bigint <> %(me)s::bigint
+      AND  EXISTS (SELECT 1 FROM team_members tm
+                   WHERE tm.team_id = t.team_id
+                     AND tm.user_id = %(new_captain)s
+                     AND tm.status  = 'active')
+    RETURNING t.team_id, t.captain_id
+), note AS (
+    INSERT INTO messages (team_id, kind, body)
+    SELECT mv.team_id, 'system',
+           'Takım kaptanlığı ' || pp.first_name || ' ' || pp.last_name || ' adlı oyuncuya devredildi.'
+    FROM   moved mv
+    JOIN   player_profiles pp ON pp.user_id = mv.captain_id
+)
+SELECT team_id, captain_id FROM moved;
 
 
 -- ---------------------------------------------------------------------
@@ -275,19 +286,29 @@ RETURNING team_id, user_id;
 -- @U9a  Leave every team when an account is deleted (FR-30, FR-04, BR-22)
 --     -- FOUR STATEMENTS, ONE TRANSACTION, before the account is anonymized
 --     (app/teams.py: leave_all_teams). Step 1: every team the user captains
---     goes to its longest-serving other active member.
+--     goes to its longest-serving other active member, with a system
+--     message in the team room (FR-26).
 -- ---------------------------------------------------------------------
-UPDATE teams t
-SET    captain_id = (SELECT tm.user_id FROM team_members tm
-                     WHERE tm.team_id = t.team_id AND tm.status = 'active'
-                       AND tm.user_id <> t.captain_id
-                     ORDER BY tm.joined_at, tm.user_id
-                     LIMIT 1)
-WHERE  t.captain_id = %(me)s
-  AND  EXISTS (SELECT 1 FROM team_members tm
-               WHERE tm.team_id = t.team_id AND tm.status = 'active'
-                 AND tm.user_id <> t.captain_id)
-RETURNING t.team_id, t.captain_id;
+WITH moved AS (
+    UPDATE teams t
+    SET    captain_id = (SELECT tm.user_id FROM team_members tm
+                         WHERE tm.team_id = t.team_id AND tm.status = 'active'
+                           AND tm.user_id <> t.captain_id
+                         ORDER BY tm.joined_at, tm.user_id
+                         LIMIT 1)
+    WHERE  t.captain_id = %(me)s
+      AND  EXISTS (SELECT 1 FROM team_members tm
+                   WHERE tm.team_id = t.team_id AND tm.status = 'active'
+                     AND tm.user_id <> t.captain_id)
+    RETURNING t.team_id, t.captain_id
+), note AS (
+    INSERT INTO messages (team_id, kind, body)
+    SELECT mv.team_id, 'system',
+           'Kaptan hesabını sildi, takım kaptanlığı ' || pp.first_name || ' ' || pp.last_name || ' adlı oyuncuya geçti.'
+    FROM   moved mv
+    JOIN   player_profiles pp ON pp.user_id = mv.captain_id
+)
+SELECT team_id, captain_id FROM moved;
 
 -- @U9b  step 2: a team with no other active member is deleted
 DELETE FROM teams

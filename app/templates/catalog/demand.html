@@ -1,7 +1,42 @@
 {% extends "base.html" %}
-{% block title %}Position supply vs. demand · MatchMakers{% endblock %}
+{% block title %}Dashboard · MatchMakers{% endblock %}
 {% block content %}
-<h1>Position supply vs. demand</h1>
+<h1>Dashboard</h1>
+
+<h2>Matches</h2>
+<p class="muted">Fill rate: average share of taken spots (players and guests) in upcoming matches.
+Unreported: the result was not entered within 72 hours after the match.</p>
+<table>
+  <thead><tr><th>Sport</th><th class="num">Upcoming matches</th><th class="num">Average fill rate</th><th class="num">Unreported matches</th></tr></thead>
+  <tbody>
+  {% for r in matches %}
+    <tr>
+      <td>{% if r.sport %}{{ r.sport }}{% else %}<strong>All sports</strong>{% endif %}</td>
+      <td class="num">{{ r.upcoming }}</td>
+      <td class="num">{{ r.avg_fill_pct ~ '%' if r.avg_fill_pct is not none else '–' }}</td>
+      <td class="num">{{ r.unreported }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>Players by level</h2>
+<p class="muted">Active players. Someone who plays two sports is counted once in the total of all sports,
+and once per sport in the levels.</p>
+<table>
+  <thead><tr><th>Sport</th><th class="num">Players</th>{% for n in range(1, 6) %}<th class="num">Level {{ n }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for r in players %}
+    <tr>
+      <td>{% if r.sport %}{{ r.sport }}{% else %}<strong>All sports</strong>{% endif %}</td>
+      <td class="num">{{ r.players }}</td>
+      {% for n in range(1, 6) %}<td class="num">{{ r['level_' ~ n] }}</td>{% endfor %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>Position supply vs. demand</h2>
 <p class="muted">Supply: active players who prefer the position.
 Demand: open spots for it in upcoming matches with free spots, from the sport's players per side
 divided over its positions, minus the participants already playing there.</p>

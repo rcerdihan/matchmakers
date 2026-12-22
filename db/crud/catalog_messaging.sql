@@ -110,6 +110,42 @@ WHERE  p.position_id = %(position_id)s
 RETURNING p.position_id, p.sport_id, p.code, p.name;
 
 
+-- @R-DB-1  READ: admin dashboard, players per sport and level (FR-09).
+--          Only active accounts and active sports; a sport without players
+--          stays in the list (LEFT JOIN). ROLLUP adds the row "all sports"
+--          (sport IS NULL), where a player of two sports counts once in
+--          "players" but has one level per sport.
+SELECT s.name AS sport,
+       COUNT(DISTINCT u.user_id)                       AS players,
+       COUNT(u.user_id) FILTER (WHERE ps.skill_level = 1) AS level_1,
+       COUNT(u.user_id) FILTER (WHERE ps.skill_level = 2) AS level_2,
+       COUNT(u.user_id) FILTER (WHERE ps.skill_level = 3) AS level_3,
+       COUNT(u.user_id) FILTER (WHERE ps.skill_level = 4) AS level_4,
+       COUNT(u.user_id) FILTER (WHERE ps.skill_level = 5) AS level_5
+FROM sports s
+LEFT JOIN player_sports ps ON ps.sport_id = s.sport_id
+LEFT JOIN users u          ON u.user_id = ps.user_id AND u.status = 'active'
+WHERE s.is_active
+GROUP BY ROLLUP ((s.sport_id, s.name))
+ORDER BY GROUPING(s.sport_id), s.sport_id;
+
+-- @R-DB-2  READ: admin dashboard, matches per sport (FR-09): upcoming
+--          matches, their average fill rate (taken spots / capacity) and the
+--          matches whose result was never reported. The fill rate is NULL
+--          for a sport without upcoming matches; ROLLUP adds "all sports".
+SELECT s.name AS sport,
+       COUNT(*) FILTER (WHERE m.status = 'scheduled' AND m.starts_at > now()) AS upcoming,
+       round(100 * AVG(m.confirmed_count::numeric / m.capacity)
+                   FILTER (WHERE m.status = 'scheduled' AND m.starts_at > now()), 1) AS avg_fill_pct,
+       COUNT(*) FILTER (WHERE m.status = 'unreported') AS unreported
+FROM sports s
+LEFT JOIN courts c  ON c.sport_id = s.sport_id
+LEFT JOIN matches m ON m.court_id = c.court_id
+WHERE s.is_active
+GROUP BY ROLLUP ((s.sport_id, s.name))
+ORDER BY GROUPING(s.sport_id), s.sport_id;
+
+
 -- =====================================================================
 --  C. messages - match and team rooms, private inquiries (FR-26, FR-27)
 --     Pass match_id OR team_id (the other one NULL); msg_room_chk

@@ -31,7 +31,7 @@ MatchMakers is a database-backed web application that helps amateur players find
 | Front end | Server-rendered Jinja templates |
 | Passwords | Salted scrypt hashes (Werkzeug) |
 | Environment | Docker Compose |
-| Testing | Runnable SQL walkthroughs and constraint tests in `db/crud/` (M3); pytest against a disposable PostgreSQL database with GitHub Actions is planned for M4 (NFR-10) |
+| Testing | pytest suite against a disposable PostgreSQL database, run by GitHub Actions on every push (NFR-10); runnable SQL walkthroughs and constraint tests in `db/crud/` |
 | Data | Synthetic data from `db/seed/generate_seed.py` (standard library only, curated Turkish name lists and text templates) for all 13 tables; OpenStreetMap (Overpass API) import of İstanbul venues prepared in `fetch_osm.py` |
 
 ---
@@ -92,7 +92,7 @@ pip install -r requirements-dev.txt
 python -m pytest                           # needs the running database container
 ```
 
-The tests create a separate database `matchmakers_test`, load the schema and the `mm_app` role into it and drop it at the end; the development data is not touched. They cover guest / player / admin access, CSRF tokens and error pages (`test_access.py`), database constraints (`test_constraints.py`), create, read, update and delete through the pages of every area (`test_crud.py`), and simultaneous requests, including 50 joins for one remaining spot (`test_concurrency.py`). GitHub Actions runs them on every push (`.github/workflows/tests.yml`, NFR-10).
+The tests create a separate database `matchmakers_test`, load the schema and the `mm_app` role into it and drop it at the end; the development data is not touched. They cover guest / player / admin access, CSRF tokens and error pages (`test_access.py`), database constraints (`test_constraints.py`), create, read, update and delete through the pages of every area (`test_crud.py`), messaging, the admin dashboard and the maintenance job (`test_messaging.py`), and simultaneous requests, including 50 joins for one remaining spot (`test_concurrency.py`). GitHub Actions runs them on every push (`.github/workflows/tests.yml`, NFR-10).
 
 Performance (NFR-04): every response carries a `Server-Timing: app;dur=…` header with the server time of the request, and requests slower than 300 ms are logged. With the app running, the load test sends 20 concurrent guests to the match search and match pages and checks that the 95th percentile stays within 300 ms (standard library only):
 
@@ -143,7 +143,7 @@ Current pages:
 | `/matches/<id>/edit` | Edit a match under the BR-17 rules; hand over the organizer role | R-M-2, U-M-1, U-M-4 (FR-13, FR-29) |
 | `/sports` | Sports with players per side, number of positions and players; admins also see inactive sports and add a sport | `catalog_messaging.sql` R-SP-1, C-SP-1 (FR-06) |
 | `/sports/<id>` | Positions of a sport and how many players prefer each; for admins: add, rename, delete positions, edit, deactivate or delete the sport | R-PO-1, C/U/D-PO-1, U-SP-1, D-SP-1 (FR-06, FR-07) |
-| `/sports/demand` | Admin dashboard: position supply vs. demand in upcoming matches | complex query Q-04 of `complex_queries_m2.sql` (FR-09) |
+| `/sports/demand` | Admin dashboard: upcoming matches, average fill rate and unreported matches per sport, players per sport and level, position supply vs. demand | R-DB-1, R-DB-2, complex query Q-04 of `complex_queries_m2.sql` (FR-09) |
 | `/players` | Player search by sport, level range, position, district, "looking for a team", optionally only players free in a time slot | complex query Q-03 (FR-08) |
 | `/matches/<id>/room`, `/teams/<id>/room` | Message room of a match / team: read the latest 50 messages and post (members only); outsiders send a private message to the organizer / captain | R-MS-1, C-MS-1, C-MS-2 (FR-26, FR-27) |
 | `/me/messages` | My private messages with reply; delete own messages; admins hide a room message and show it again | R-MS-2, C-MS-2, D-MS-1, U-MS-1 (FR-27) |
@@ -159,7 +159,7 @@ db/crud/            raw SQL CRUD per area, loaded by the routes, with runnable d
 db/schema_m2.sql    13 tables, constraints, triggers, views
 db/roles_m2.sql     application role mm_app (NFR-03)
 db/rebuild.sql      one-command rebuild of the database (NFR-08)
-db/complex_queries_m2.sql   planned complex queries Q-01 – Q-11
+db/complex_queries_m2.sql   complex queries Q-01 – Q-11
 db/seed/            seed data generator and checks
 docs/               ER diagrams
 tests/              pytest suite (NFR-10), run by .github/workflows/tests.yml

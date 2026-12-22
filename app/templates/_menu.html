@@ -14,7 +14,7 @@
 ] %}
 {% if me.role == 'admin' %}
 {% set sections = sections + [
-  ('Admin', [('venues.admin_venues', 'Venue review'), ('venues.admin_matches', 'Manage matches'), ('catalog.position_demand', 'Position demand'), ('main.database', 'Database')],
+  ('Admin', [('venues.admin_venues', 'Venue review'), ('venues.admin_matches', 'Manage matches'), ('catalog.position_demand', 'Dashboard'), ('main.database', 'Database')],
     ['venues.edit_venue']),
 ] %}
 {% endif %}

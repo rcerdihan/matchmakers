@@ -265,7 +265,8 @@ def remove(team_id, user_id):
 
 @bp.post("/teams/<int:team_id>/transfer")
 def transfer(team_id):
-    """U7: give the captaincy to another active member."""
+    """U7: give the captaincy to another active member; a system message
+    in the team room tells the members (FR-26)."""
     _write("U7", team_id=team_id,
            new_captain=to_int(request.form.get("new_captain")),
            ok="Captaincy transferred.",

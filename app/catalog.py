@@ -145,10 +145,12 @@ def position_delete(position_id):
 
 @bp.get("/sports/demand")
 def position_demand():
-    """Q-04: position supply vs. demand in upcoming matches (admin dashboard)."""
+    """Admin dashboard: R-DB-1 players per sport and level, R-DB-2 upcoming
+    matches, fill rate and unreported matches, Q-04 position supply vs. demand."""
     if not is_admin():
         abort(403)
-    return render_template("catalog/demand.html", rows=query(Q()["Q-04"]))
+    return render_template("catalog/demand.html", players=query(C()["R-DB-1"]),
+                           matches=query(C()["R-DB-2"]), rows=query(Q()["Q-04"]))
 
 
 # ---------------------------------------------------------------- player search (FR-08)

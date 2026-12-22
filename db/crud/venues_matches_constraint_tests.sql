@@ -21,6 +21,7 @@ SELECT m.match_id AS up_id, m.court_id AS up_court, m.organizer_id AS up_org,
        to_char(m.starts_at + interval '30 minutes', 'YYYY-MM-DD HH24:MI') AS clash_start
   FROM matches m WHERE m.status = 'scheduled' AND m.starts_at > now() + interval '1 day' ORDER BY m.match_id LIMIT 1 \gset
 SELECT v.venue_id AS v1, v.name AS v1_name, v.district AS v1_district FROM venues v WHERE venue_id = 1 \gset
+SELECT c.sport_id AS c1_sport, upper(c.name) AS c1_upper FROM courts c WHERE c.venue_id = 1 ORDER BY c.court_id LIMIT 1 \gset
 -- a venue whose name has a dotless ı, written in capitals as a Turkish user types it (ı -> I, i -> İ)
 SELECT v.name AS v2_name, v.district AS v2_district,
        translate(upper(translate(v.name, 'iı', 'İI')), 'ı', 'I') AS v2_upper,
@@ -116,9 +117,9 @@ INSERT INTO venues (name, city, district, osm_id) VALUES ('OSM Test', 'İstanbul
 ROLLBACK;
 
 \echo
-\echo '[T14] BR-07 courts_name_uq: a second "SAHA 1" in venue 1'
+\echo '[T14] BR-07 courts_name_uq: a second court' :'c1_upper' 'in venue 1'
 BEGIN;
-INSERT INTO courts (venue_id, sport_id, name) VALUES (1, 1, 'SAHA 1');
+INSERT INTO courts (venue_id, sport_id, name) VALUES (1, :c1_sport, :'c1_upper');
 ROLLBACK;
 
 \echo

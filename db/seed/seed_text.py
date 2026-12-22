@@ -40,6 +40,17 @@ LAST_NAMES = [
 
 # district -> (lat, lon, relative population weight, side)
 # side: "E" = European side, "A" = Anatolian side, "I" = islands
+_NAME_KEY = str.maketrans({"İ": "i", "I": "i", "ı": "i"})
+
+
+def name_key(s):
+    """Python twin of the SQL function name_key(): İ, I and ı count as i,
+    then lowercase. Venue and court names that get the same key would be
+    rejected by venues_name_uq / courts_name_uq, so the seed and the OSM
+    cleaning compare names with it."""
+    return s.translate(_NAME_KEY).lower()
+
+
 ISTANBUL_DISTRICTS = {
     "Adalar":        (40.876, 29.091, 0.2, "I"),
     "Arnavutköy":    (41.185, 28.740, 2.0, "E"),

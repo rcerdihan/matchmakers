@@ -1,0 +1,6202 @@
+{
+ "source": "OpenStreetMap via Overpass API",
+ "license": "© OpenStreetMap contributors, ODbL 1.0 - https://www.openstreetmap.org/copyright",
+ "fetched_at": "2026-12-22T05:40:00Z",
+ "venues": [
+  {
+   "osm_id": "way/1417949215",
+   "name": "Merkez Kort",
+   "district": "Sarıyer",
+   "address": null,
+   "lat": 41.139907,
+   "lon": 29.033708,
+   "courts": [
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 2",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 3",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 4",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 5",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 6",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "9 (Limak Kort)",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 7",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 8",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 9",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kapalı 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kapalı 2",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kapalı 3",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": true
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1540340148",
+   "name": "ENKA Sadi Gülçelik Spor Sitesi",
+   "district": "Beykoz",
+   "address": null,
+   "lat": 41.112232,
+   "lon": 29.036329,
+   "courts": [
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 2",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 3",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 4",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 5",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 6",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 7",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 8",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 9",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 10",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/307991395",
+   "name": "Bakırköy Belediyesi Spor Tesisleri",
+   "district": "Bahçelievler",
+   "address": null,
+   "lat": 40.998322,
+   "lon": 28.882066,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 2",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 3",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 4",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 5",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 3",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 6",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 7",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 8",
+     "sport": "Tennis",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1396061328",
+   "name": "Marmara Eğitim Kurumları Spor Tesisleri",
+   "district": "Maltepe",
+   "address": null,
+   "lat": 40.959054,
+   "lon": 29.186149,
+   "courts": [
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 2",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 3",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 4",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 5",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 6",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 7",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 8",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1456719655",
+   "name": "Muhsin Yazıcıoğlu Kapalı Spor Salonu",
+   "district": "Ataşehir",
+   "address": null,
+   "lat": 41.001459,
+   "lon": 29.071993,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Voleybol Sahası 1",
+     "sport": "Volleyball",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 3",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 2",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 4",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Kapalı Salon (Basketbol)",
+     "sport": "Basketball",
+     "is_indoor": true
+    },
+    {
+     "name": "Kapalı Salon (Voleybol)",
+     "sport": "Volleyball",
+     "is_indoor": true
+    },
+    {
+     "name": "Kapalı Salon (Futsal)",
+     "sport": "Futsal",
+     "is_indoor": true
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1540236530",
+   "name": "Türkiye Tenis Federasyonu İstanbul Merkezi",
+   "district": "Beykoz",
+   "address": null,
+   "lat": 41.117456,
+   "lon": 29.038671,
+   "courts": [
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 2",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 3",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 4",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 5",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 6",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 7",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 8",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 9",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 10",
+     "sport": "Tennis",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/740801911",
+   "name": "Ataşehir Belediye Spor Kulübü",
+   "district": "Ataşehir",
+   "address": null,
+   "lat": 40.991765,
+   "lon": 29.111411,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": true
+    },
+    {
+     "name": "Garden Park Halı Saha Tesisleri",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Voleybol Sahası 1",
+     "sport": "Volleyball",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 2",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 3",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 4",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 5",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1350086289",
+   "name": "Metin Oktay Spor Tesisleri",
+   "district": "Küçükçekmece",
+   "address": null,
+   "lat": 40.97502,
+   "lon": 28.799716,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 3",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 4",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 5",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 6",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 7",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 8",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 9",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1446859272",
+   "name": "19 Mayıs Spor Parkı",
+   "district": "Sancaktepe",
+   "address": null,
+   "lat": 40.98751,
+   "lon": 29.223809,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 3",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 4",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 5",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 6",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 7",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 8",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 9",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/145819342",
+   "name": "Merkez Spor Salonu",
+   "district": "Sarıyer",
+   "address": "Katar Caddesi No:2/27",
+   "lat": 41.102955,
+   "lon": 29.021335,
+   "courts": [
+    {
+     "name": "D",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 2",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "A",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "B",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "C",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Kapalı Salon (Basketbol)",
+     "sport": "Basketball",
+     "is_indoor": true
+    },
+    {
+     "name": "Kapalı Salon (Voleybol)",
+     "sport": "Volleyball",
+     "is_indoor": true
+    }
+   ]
+  },
+  {
+   "osm_id": "way/689297763",
+   "name": "Optimum Tenis Akademisi",
+   "district": "Beykoz",
+   "address": null,
+   "lat": 41.073069,
+   "lon": 29.09471,
+   "courts": [
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 2",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 3",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 4",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 5",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 6",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 7",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 8",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 9",
+     "sport": "Tennis",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/740815397",
+   "name": "Çamolukspor Kulübü Tesisleri",
+   "district": "Ataşehir",
+   "address": null,
+   "lat": 40.989864,
+   "lon": 29.109586,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 2",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 3",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 4",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Genç Tenis Akademisi",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 5",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 6",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1433511873",
+   "name": "Marmara Üniversitesi Spor Sahaları",
+   "district": "Ataşehir",
+   "address": null,
+   "lat": 40.963525,
+   "lon": 29.130167,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 2",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 2",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 3",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 4",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/201146721",
+   "name": "Yeşilyurt Spor Kulübü",
+   "district": "Bakırköy",
+   "address": null,
+   "lat": 40.962736,
+   "lon": 28.842075,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 2",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 3",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 4",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 5",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 6",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 7",
+     "sport": "Tennis",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/395918114",
+   "name": "Ümraniye Spor Kompleksi",
+   "district": "Ümraniye",
+   "address": null,
+   "lat": 41.058897,
+   "lon": 29.110355,
+   "courts": [
+    {
+     "name": "Ümraniye Şehir Stadyumu",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 2",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 3",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 4",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/406058528",
+   "name": "Pendik Çamlık Spor Tesisleri",
+   "district": "Sultanbeyli",
+   "address": "Erguvan Sokağı No:2",
+   "lat": 40.928593,
+   "lon": 29.280257,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Kapalı Spor Salonu",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 2",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 3",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 4",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/847301088",
+   "name": "Kemerburgaz Spor Kulübü Spor Kompleksi",
+   "district": "Sultangazi",
+   "address": null,
+   "lat": 41.156738,
+   "lon": 28.922774,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 3",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 4",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Voleybol Sahası 1",
+     "sport": "Volleyball",
+     "is_indoor": false
+    },
+    {
+     "name": "Voleybol Sahası 2",
+     "sport": "Volleyball",
+     "is_indoor": false
+    },
+    {
+     "name": "Voleybol Sahası 3",
+     "sport": "Volleyball",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 5",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1225640321",
+   "name": "Bizimtepe Aydos Spor Kompleksi",
+   "district": "Sultanbeyli",
+   "address": null,
+   "lat": 40.964982,
+   "lon": 29.236648,
+   "courts": [
+    {
+     "name": "Voleybol Sahası 1",
+     "sport": "Volleyball",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 2",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 2",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Voleybol Sahası 2",
+     "sport": "Volleyball",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/275413427",
+   "name": "Novartis Kurtköy - Spor salonu",
+   "district": "Sultanbeyli",
+   "address": null,
+   "lat": 40.937717,
+   "lon": 29.321707,
+   "courts": [
+    {
+     "name": "Novartis Kurtköy - Halı saha",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 2",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kapalı Salon (Basketbol)",
+     "sport": "Basketball",
+     "is_indoor": true
+    },
+    {
+     "name": "Kapalı Salon (Voleybol)",
+     "sport": "Volleyball",
+     "is_indoor": true
+    },
+    {
+     "name": "Kapalı Salon (Futsal)",
+     "sport": "Futsal",
+     "is_indoor": true
+    }
+   ]
+  },
+  {
+   "osm_id": "way/462078400",
+   "name": "Vakıfbank Spor Sarayı",
+   "district": "Üsküdar",
+   "address": null,
+   "lat": 41.025146,
+   "lon": 29.034649,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "fazilet eğitim kurumları futbol sahası",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Kapalı Salon (Basketbol)",
+     "sport": "Basketball",
+     "is_indoor": true
+    },
+    {
+     "name": "Kapalı Salon (Voleybol)",
+     "sport": "Volleyball",
+     "is_indoor": true
+    },
+    {
+     "name": "Kapalı Salon (Futsal)",
+     "sport": "Futsal",
+     "is_indoor": true
+    }
+   ]
+  },
+  {
+   "osm_id": "way/691957223",
+   "name": "İstanbul Büyükşehir Belediyesi Spor Salonu",
+   "district": "Ataşehir",
+   "address": null,
+   "lat": 40.983908,
+   "lon": 29.121271,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 3",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kapalı Salon (Basketbol)",
+     "sport": "Basketball",
+     "is_indoor": true
+    },
+    {
+     "name": "Kapalı Salon (Voleybol)",
+     "sport": "Volleyball",
+     "is_indoor": true
+    },
+    {
+     "name": "Kapalı Salon (Futsal)",
+     "sport": "Futsal",
+     "is_indoor": true
+    }
+   ]
+  },
+  {
+   "osm_id": "way/738229382",
+   "name": "Alibeyköy Spor Kompleksi",
+   "district": "Eyüpsultan",
+   "address": null,
+   "lat": 41.072043,
+   "lon": 28.946477,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 2",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 3",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 2",
+     "sport": "Tennis",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/866661190",
+   "name": "Galatasaray SK Taç Spor Tesisleri",
+   "district": "Ataşehir",
+   "address": null,
+   "lat": 40.985517,
+   "lon": 29.128393,
+   "courts": [
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 2",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 3",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 4",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 5",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 6",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "node/11650999806",
+   "name": "Kayalar Spor Tesisi",
+   "district": "Esenler",
+   "address": null,
+   "lat": 41.03365,
+   "lon": 28.895427,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 3",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Voleybol Sahası 1",
+     "sport": "Volleyball",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 2",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/499316059",
+   "name": "Raket Kulüp",
+   "district": "Kadıköy",
+   "address": null,
+   "lat": 40.965704,
+   "lon": 29.064554,
+   "courts": [
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 2",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 3",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 4",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 5",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 6",
+     "sport": "Tennis",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/499623787",
+   "name": "Tenis Kortu",
+   "district": "Beykoz",
+   "address": null,
+   "lat": 41.206481,
+   "lon": 29.237967,
+   "courts": [
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 2",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 3",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 4",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 5",
+     "sport": "Tennis",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/625263690",
+   "name": "Gölet Spor Tesisleri",
+   "district": "Sultanbeyli",
+   "address": null,
+   "lat": 40.950328,
+   "lon": 29.27482,
+   "courts": [
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 2",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 3",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/733819907",
+   "name": "Fenerbahçe Can Bartu Spor Tesisleri",
+   "district": "Sultanbeyli",
+   "address": null,
+   "lat": 40.951014,
+   "lon": 29.218803,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 3",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 4",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/781376290",
+   "name": "Gençlik ve Spor Bakanlığı Bakırköy İlçe Müdürlüğü",
+   "district": "Bakırköy",
+   "address": "Burhan Doğançay Caddesi",
+   "lat": 40.98967,
+   "lon": 28.832428,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 2",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 3",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Voleybol Sahası 1",
+     "sport": "Volleyball",
+     "is_indoor": false
+    },
+    {
+     "name": "Voleybol Sahası 2",
+     "sport": "Volleyball",
+     "is_indoor": false
+    },
+    {
+     "name": "Voleybol Sahası 3",
+     "sport": "Volleyball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/926982108",
+   "name": "Prof. Dr. Turgay Atasü Spor Salonu",
+   "district": "Avcılar",
+   "address": null,
+   "lat": 40.98474,
+   "lon": 28.727202,
+   "courts": [
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 2",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Kapalı Salon (Basketbol)",
+     "sport": "Basketball",
+     "is_indoor": true
+    },
+    {
+     "name": "Kapalı Salon (Voleybol)",
+     "sport": "Volleyball",
+     "is_indoor": true
+    },
+    {
+     "name": "Kapalı Salon (Futsal)",
+     "sport": "Futsal",
+     "is_indoor": true
+    }
+   ]
+  },
+  {
+   "osm_id": "node/2514368510",
+   "name": "Hidayet Türkoğlu Basketbol ve Spor Okulları",
+   "district": "Ümraniye",
+   "address": null,
+   "lat": 41.002337,
+   "lon": 29.137659,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 2",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Green Garden",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 3",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1316797688",
+   "name": "Miltaş Sport Tesisleri",
+   "district": "Ataşehir",
+   "address": null,
+   "lat": 40.959199,
+   "lon": 29.087751,
+   "courts": [
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 2",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 3",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 4",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 5",
+     "sport": "Tennis",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1421324731",
+   "name": "İbn Haldun Üniversitesi Spor Merkezi",
+   "district": "Başakşehir",
+   "address": null,
+   "lat": 41.134134,
+   "lon": 28.80016,
+   "courts": [
+    {
+     "name": "Voleybol Sahası 1",
+     "sport": "Volleyball",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 3",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1423940135",
+   "name": "Çamlıca İş Bankası Tesisleri",
+   "district": "Üsküdar",
+   "address": null,
+   "lat": 41.019578,
+   "lon": 29.053364,
+   "courts": [
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 2",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 3",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1472821385",
+   "name": "Beşiktaş JK Futbol Akademisi 15 Temmuz Tesisleri",
+   "district": "Sancaktepe",
+   "address": null,
+   "lat": 41.002461,
+   "lon": 29.225856,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Voleybol Sahası 1",
+     "sport": "Volleyball",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 3",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/389520107",
+   "name": "Tenis Kortu",
+   "district": "Bakırköy",
+   "address": null,
+   "lat": 40.976115,
+   "lon": 28.84567,
+   "courts": [
+    {
+     "name": "Halı Saha",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 2",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 2",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/680591896",
+   "name": "Hamza Yerlikaya Spor Kompleksi",
+   "district": "Sultangazi",
+   "address": null,
+   "lat": 41.086844,
+   "lon": 28.870647,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 3",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 4",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "node/12302090001",
+   "name": "Kapalı Spor Salonu",
+   "district": "Sancaktepe",
+   "address": null,
+   "lat": 41.050788,
+   "lon": 29.245459,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Kapalı Salon (Basketbol)",
+     "sport": "Basketball",
+     "is_indoor": true
+    },
+    {
+     "name": "Kapalı Salon (Voleybol)",
+     "sport": "Volleyball",
+     "is_indoor": true
+    },
+    {
+     "name": "Kapalı Salon (Futsal)",
+     "sport": "Futsal",
+     "is_indoor": true
+    }
+   ]
+  },
+  {
+   "osm_id": "node/13844002420",
+   "name": "Rıdvan Dilmen Halı Sahaları",
+   "district": "Sancaktepe",
+   "address": null,
+   "lat": 41.005033,
+   "lon": 29.260876,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Voleybol Sahası 1",
+     "sport": "Volleyball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "node/2258710175",
+   "name": "Ağaoğlu Spor Salonu",
+   "district": "Çekmeköy",
+   "address": null,
+   "lat": 41.027932,
+   "lon": 29.19135,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Kapalı Salon (Basketbol)",
+     "sport": "Basketball",
+     "is_indoor": true
+    },
+    {
+     "name": "Kapalı Salon (Voleybol)",
+     "sport": "Volleyball",
+     "is_indoor": true
+    },
+    {
+     "name": "Kapalı Salon (Futsal)",
+     "sport": "Futsal",
+     "is_indoor": true
+    }
+   ]
+  },
+  {
+   "osm_id": "node/5081610964",
+   "name": "Zigana spor tesisleri",
+   "district": "Fatih",
+   "address": "Hacı piri sokağı",
+   "lat": 40.99935,
+   "lon": 28.922146,
+   "courts": [
+    {
+     "name": "Namik Sevik Stadi",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 3",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1307616943",
+   "name": "Ankara Mercan Court",
+   "district": "Tuzla",
+   "address": null,
+   "lat": 40.823393,
+   "lon": 29.279567,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 2",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 3",
+     "sport": "Tennis",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/147564514",
+   "name": "Şampiyon Halısaha",
+   "district": "Üsküdar",
+   "address": null,
+   "lat": 41.036231,
+   "lon": 29.047599,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 3",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "şampiyon halı saha",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/339350105",
+   "name": "Eski Spor Salonu",
+   "district": "Pendik",
+   "address": null,
+   "lat": 40.895322,
+   "lon": 29.374099,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Kapalı Salon (Basketbol)",
+     "sport": "Basketball",
+     "is_indoor": true
+    },
+    {
+     "name": "Kapalı Salon (Voleybol)",
+     "sport": "Volleyball",
+     "is_indoor": true
+    },
+    {
+     "name": "Kapalı Salon (Futsal)",
+     "sport": "Futsal",
+     "is_indoor": true
+    }
+   ]
+  },
+  {
+   "osm_id": "way/436554858",
+   "name": "Tenis Kortu",
+   "district": "Çekmeköy",
+   "address": null,
+   "lat": 41.136064,
+   "lon": 29.296576,
+   "courts": [
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 2",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Halı Saha",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/499516114",
+   "name": "İbb İstanbul Spor Okulları Tenis Kortu",
+   "district": "Tuzla",
+   "address": null,
+   "lat": 40.81251,
+   "lon": 29.30941,
+   "courts": [
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": true
+    },
+    {
+     "name": "İbb İstanbul Spor Okulları Basketbol Sahası",
+     "sport": "Basketball",
+     "is_indoor": true
+    },
+    {
+     "name": "İbb İstanbul Spor Okulları Futbol Sahası",
+     "sport": "Futsal",
+     "is_indoor": true
+    },
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/499614507",
+   "name": "Beşiktaş Nevzat Demir Tesisleri",
+   "district": "Ümraniye",
+   "address": null,
+   "lat": 41.035061,
+   "lon": 29.138058,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 3",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 4",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/648862364",
+   "name": "Koşuyolu Parkı Basketbol Sahası",
+   "district": "Kadıköy",
+   "address": null,
+   "lat": 41.007338,
+   "lon": 29.038441,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/677994811",
+   "name": "Pendik Belediyesi Aydos Spor Merkezi",
+   "district": "Pendik",
+   "address": null,
+   "lat": 40.921432,
+   "lon": 29.270058,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 2",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 3",
+     "sport": "Tennis",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/687397359",
+   "name": "Teknosports Tenis Kortu",
+   "district": "Pendik",
+   "address": null,
+   "lat": 40.91979,
+   "lon": 29.316549,
+   "courts": [
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 2",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 3",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 4",
+     "sport": "Tennis",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/734095130",
+   "name": "Vakıfbank Bağlarbaşı Spor Sarayı",
+   "district": "Üsküdar",
+   "address": null,
+   "lat": 41.02516,
+   "lon": 29.034802,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Kapalı Salon (Basketbol)",
+     "sport": "Basketball",
+     "is_indoor": true
+    },
+    {
+     "name": "Kapalı Salon (Voleybol)",
+     "sport": "Volleyball",
+     "is_indoor": true
+    },
+    {
+     "name": "Kapalı Salon (Futsal)",
+     "sport": "Futsal",
+     "is_indoor": true
+    }
+   ]
+  },
+  {
+   "osm_id": "way/734738446",
+   "name": "İstanbul Büyükşehir Belediyesi Beykoz Spor Kompleksi",
+   "district": "Beykoz",
+   "address": null,
+   "lat": 41.12502,
+   "lon": 29.100389,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Voleybol Sahası 1",
+     "sport": "Volleyball",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/810050793",
+   "name": "Club Sporium",
+   "district": "Ataşehir",
+   "address": null,
+   "lat": 40.960266,
+   "lon": 29.108661,
+   "courts": [
+    {
+     "name": "Clubsporium Halı Saha",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 2",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/972358300",
+   "name": "Zara Ekinli Spor Kulübü Derneği Sosyal Tesisleri",
+   "district": "Sultangazi",
+   "address": null,
+   "lat": 41.106824,
+   "lon": 28.878029,
+   "courts": [
+    {
+     "name": "Zara Ekinli Spor Tesisi",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Futsal Sahası 1",
+     "sport": "Futsal",
+     "is_indoor": true
+    },
+    {
+     "name": "Futsal Sahası 2",
+     "sport": "Futsal",
+     "is_indoor": true
+    },
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "node/12198605401",
+   "name": "Acıbadem Sports",
+   "district": "Şişli",
+   "address": "Hakkı Yeten Caddesi No:10/D",
+   "lat": 41.054267,
+   "lon": 29.000125,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Hakkı Yeten Futbol Altyapı Tesisleri",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "node/14068354371",
+   "name": "Aydın Örs Spor Salonu",
+   "district": "Beylikdüzü",
+   "address": null,
+   "lat": 40.986619,
+   "lon": 28.647808,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 2",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Voleybol Sahası 1",
+     "sport": "Volleyball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "node/14091519803",
+   "name": "Spor ve Sanat Kompleksi",
+   "district": "Ümraniye",
+   "address": null,
+   "lat": 41.01772,
+   "lon": 29.087692,
+   "courts": [
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "node/14152849301",
+   "name": "Club Aydınoğlu",
+   "district": "Maltepe",
+   "address": null,
+   "lat": 40.942229,
+   "lon": 29.127323,
+   "courts": [
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 2",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 3",
+     "sport": "Tennis",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "node/2129726903",
+   "name": "Altayçeşme Sports Center",
+   "district": "Maltepe",
+   "address": null,
+   "lat": 40.940279,
+   "lon": 29.12871,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "node/4678706702",
+   "name": "İBB Pendik Kurtköy Spor Kompleksi",
+   "district": "Pendik",
+   "address": "Reyhan Caddesi No:58-60",
+   "lat": 40.930914,
+   "lon": 29.320419,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "node/5283742468",
+   "name": "Karayemiş Tesisleri",
+   "district": "Kartal",
+   "address": null,
+   "lat": 40.89881,
+   "lon": 29.164493,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "node/5542891434",
+   "name": "Sultanbeyli belediyesi spor salonu",
+   "district": "Sultanbeyli",
+   "address": "kubbe Caddesi",
+   "lat": 40.983883,
+   "lon": 29.268887,
+   "courts": [
+    {
+     "name": "Kapalı Salon (Basketbol)",
+     "sport": "Basketball",
+     "is_indoor": true
+    },
+    {
+     "name": "Kapalı Salon (Voleybol)",
+     "sport": "Volleyball",
+     "is_indoor": true
+    },
+    {
+     "name": "Kapalı Salon (Futsal)",
+     "sport": "Futsal",
+     "is_indoor": true
+    }
+   ]
+  },
+  {
+   "osm_id": "node/5667643002",
+   "name": "Akyüz Spor Salonu",
+   "district": "Zeytinburnu",
+   "address": null,
+   "lat": 41.002538,
+   "lon": 28.901906,
+   "courts": [
+    {
+     "name": "Kapalı Salon (Basketbol)",
+     "sport": "Basketball",
+     "is_indoor": true
+    },
+    {
+     "name": "Kapalı Salon (Voleybol)",
+     "sport": "Volleyball",
+     "is_indoor": true
+    },
+    {
+     "name": "Kapalı Salon (Futsal)",
+     "sport": "Futsal",
+     "is_indoor": true
+    }
+   ]
+  },
+  {
+   "osm_id": "node/5959828252",
+   "name": "Fırat Spor Kompleksi",
+   "district": "Tuzla",
+   "address": null,
+   "lat": 40.927364,
+   "lon": 29.416261,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 3",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "node/6673797132",
+   "name": "Selimiye Stadı",
+   "district": "Üsküdar",
+   "address": "Kavak İskele Caddesi No:22B",
+   "lat": 41.009631,
+   "lon": 29.019349,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1293008651",
+   "name": "Mehmet Çakır Kültür ve Spor Merkezi",
+   "district": "Beşiktaş",
+   "address": null,
+   "lat": 41.054114,
+   "lon": 29.069758,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1315073695",
+   "name": "Hamidiye Spor Merkezi",
+   "district": "Kağıthane",
+   "address": null,
+   "lat": 41.095112,
+   "lon": 28.971165,
+   "courts": [
+    {
+     "name": "Hasdal Futbol Sahası",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Hasdal Saha",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1526881581",
+   "name": "Kayaşehir Spor Parkı",
+   "district": "Başakşehir",
+   "address": null,
+   "lat": 41.107053,
+   "lon": 28.762386,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 2",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1564864730",
+   "name": "Hadımköy Kapalı Spor Kompleksi",
+   "district": "Arnavutköy",
+   "address": null,
+   "lat": 41.159728,
+   "lon": 28.609883,
+   "courts": [
+    {
+     "name": "Kapalı Salon (Basketbol)",
+     "sport": "Basketball",
+     "is_indoor": true
+    },
+    {
+     "name": "Kapalı Salon (Voleybol)",
+     "sport": "Volleyball",
+     "is_indoor": true
+    },
+    {
+     "name": "Kapalı Salon (Futsal)",
+     "sport": "Futsal",
+     "is_indoor": true
+    }
+   ]
+  },
+  {
+   "osm_id": "way/245965601",
+   "name": "Spor Center Halı Saha",
+   "district": "Ümraniye",
+   "address": null,
+   "lat": 41.02122,
+   "lon": 29.132789,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 2",
+     "sport": "Tennis",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/249589121",
+   "name": "Vadi Yurtları Spor Salonu",
+   "district": "Beykoz",
+   "address": null,
+   "lat": 41.108057,
+   "lon": 29.03573,
+   "courts": [
+    {
+     "name": "Kapalı Salon (Basketbol)",
+     "sport": "Basketball",
+     "is_indoor": true
+    },
+    {
+     "name": "Kapalı Salon (Voleybol)",
+     "sport": "Volleyball",
+     "is_indoor": true
+    },
+    {
+     "name": "Kapalı Salon (Futsal)",
+     "sport": "Futsal",
+     "is_indoor": true
+    }
+   ]
+  },
+  {
+   "osm_id": "way/276462595",
+   "name": "İstanbul Büyükşehir Belediyesi Florya Spor Tesisi",
+   "district": "Küçükçekmece",
+   "address": null,
+   "lat": 40.97513,
+   "lon": 28.791039,
+   "courts": [
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/315721239",
+   "name": "Tenis Kortu",
+   "district": "Başakşehir",
+   "address": null,
+   "lat": 41.121578,
+   "lon": 28.803833,
+   "courts": [
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 2",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/316651509",
+   "name": "Halı Saha",
+   "district": "Küçükçekmece",
+   "address": null,
+   "lat": 41.036902,
+   "lon": 28.775305,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Voleybol Sahası 1",
+     "sport": "Volleyball",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/325726729",
+   "name": "Sinan Erdem Spor Salonu",
+   "district": "Bahçelievler",
+   "address": null,
+   "lat": 40.988602,
+   "lon": 28.854006,
+   "courts": [
+    {
+     "name": "Kapalı Salon (Basketbol)",
+     "sport": "Basketball",
+     "is_indoor": true
+    },
+    {
+     "name": "Kapalı Salon (Voleybol)",
+     "sport": "Volleyball",
+     "is_indoor": true
+    },
+    {
+     "name": "Kapalı Salon (Futsal)",
+     "sport": "Futsal",
+     "is_indoor": true
+    }
+   ]
+  },
+  {
+   "osm_id": "way/403554074",
+   "name": "BJK Akatlar Arena",
+   "district": "Kağıthane",
+   "address": null,
+   "lat": 41.087059,
+   "lon": 29.023548,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/461948509",
+   "name": "Tenis Kortu",
+   "district": "Maltepe",
+   "address": null,
+   "lat": 40.952897,
+   "lon": 29.166376,
+   "courts": [
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 2",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/494225750",
+   "name": "Gülsuyu Stadı",
+   "district": "Maltepe",
+   "address": null,
+   "lat": 40.924164,
+   "lon": 29.157393,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 3",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/499172504",
+   "name": "Vezirspor",
+   "district": "Üsküdar",
+   "address": null,
+   "lat": 41.023954,
+   "lon": 29.05193,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/531395619",
+   "name": "Çapa Fen Lisesi Futsal sahası",
+   "district": "Fatih",
+   "address": null,
+   "lat": 41.015241,
+   "lon": 28.936485,
+   "courts": [
+    {
+     "name": "Futsal Sahası 1",
+     "sport": "Futsal",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 2",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/548728975",
+   "name": "Öncü Halı Saha",
+   "district": "Kartal",
+   "address": null,
+   "lat": 40.907247,
+   "lon": 29.219116,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 3",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/549178949",
+   "name": "spor sahası",
+   "district": "Küçükçekmece",
+   "address": null,
+   "lat": 41.042474,
+   "lon": 28.768636,
+   "courts": [
+    {
+     "name": "Voleybol Sahası 1",
+     "sport": "Volleyball",
+     "is_indoor": false
+    },
+    {
+     "name": "Voleybol Sahası 2",
+     "sport": "Volleyball",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/594557896",
+   "name": "mashattan tennis court",
+   "district": "Kağıthane",
+   "address": null,
+   "lat": 41.112484,
+   "lon": 29.014518,
+   "courts": [
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "mashattan basketballcourt",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 2",
+     "sport": "Tennis",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/684401547",
+   "name": "Pendik Sahil Spor Tesisi",
+   "district": "Pendik",
+   "address": null,
+   "lat": 40.875575,
+   "lon": 29.242711,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/721568848",
+   "name": "Club Aydınoğlu (2)",
+   "district": "Maltepe",
+   "address": "Namık Kemal Caddesi No:96",
+   "lat": 40.942297,
+   "lon": 29.127483,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 3",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/736868016",
+   "name": "İbb Tevfik Aydeniz Spor Tesisi",
+   "district": "Eyüpsultan",
+   "address": null,
+   "lat": 41.081558,
+   "lon": 28.938419,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 2",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/810542724",
+   "name": "Futbol Park",
+   "district": "Ümraniye",
+   "address": null,
+   "lat": 41.028935,
+   "lon": 29.12462,
+   "courts": [
+    {
+     "name": "Futbol Park 1. Saha",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Futbol Park 2. Saha",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Futbol Park 3. Saha",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/818068947",
+   "name": "Ümraniye Yüzme Havuzu ve Spor Merkezi",
+   "district": "Çekmeköy",
+   "address": null,
+   "lat": 41.016476,
+   "lon": 29.180914,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 2",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/956420608",
+   "name": "Halı Saha (2)",
+   "district": "Ümraniye",
+   "address": null,
+   "lat": 41.007766,
+   "lon": 29.115215,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 2",
+     "sport": "Tennis",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "node/12752923387",
+   "name": "Sancak Halısaha",
+   "district": "Ümraniye",
+   "address": null,
+   "lat": 41.039608,
+   "lon": 29.08615,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "node/13954731885",
+   "name": "Kaptan Spor Akademi",
+   "district": "Sultangazi",
+   "address": null,
+   "lat": 41.120405,
+   "lon": 28.849085,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "node/14135827954",
+   "name": "Çayırbaşı Halısaha",
+   "district": "Şile",
+   "address": null,
+   "lat": 41.149253,
+   "lon": 29.644937,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "node/14253264538",
+   "name": "Galatasaray Spor Kulübü Voleybol Akademisi",
+   "district": "Beyoğlu",
+   "address": null,
+   "lat": 41.034772,
+   "lon": 28.981763,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "node/3129217294",
+   "name": "Güngören Spor Kulübü",
+   "district": "Güngören",
+   "address": null,
+   "lat": 41.023354,
+   "lon": 28.870755,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "node/530603479",
+   "name": "Okyanusfly",
+   "district": "Ümraniye",
+   "address": null,
+   "lat": 41.006975,
+   "lon": 29.139388,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 2",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "node/5667657811",
+   "name": "Hasan doğan spor kompleksi",
+   "district": "Zeytinburnu",
+   "address": "Prof. Dr.turan Güneş Caddesi",
+   "lat": 40.994711,
+   "lon": 28.894523,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "node/6669838399",
+   "name": "Burhan Felek Spor Kompleksi",
+   "district": "Üsküdar",
+   "address": null,
+   "lat": 41.014129,
+   "lon": 29.030351,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "node/6752791262",
+   "name": "Altınova Halı Saha Tesisleri",
+   "district": "Güngören",
+   "address": null,
+   "lat": 41.018044,
+   "lon": 28.898113,
+   "courts": [
+    {
+     "name": "Altınova Spor Kulübü Sahası",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1030958210",
+   "name": "Güzelbağ Basketbol Sahası",
+   "district": "Başakşehir",
+   "address": null,
+   "lat": 41.132004,
+   "lon": 28.77686,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 2",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1031378772",
+   "name": "Başakşehir Spor Parkı",
+   "district": "Başakşehir",
+   "address": null,
+   "lat": 41.10643,
+   "lon": 28.780352,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1079263730",
+   "name": "Ali Samiyen Stadyumu",
+   "district": "Beyoğlu",
+   "address": null,
+   "lat": 41.033155,
+   "lon": 28.979142,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1133984291",
+   "name": "Esatpaşa Spor Tesisi",
+   "district": "Ataşehir",
+   "address": "Ziya Paşa Caddesi No:58",
+   "lat": 41.001453,
+   "lon": 29.085491,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1147517646",
+   "name": "Kartal Topselvi Halı Saha Tesisleri",
+   "district": "Kartal",
+   "address": null,
+   "lat": 40.899091,
+   "lon": 29.212545,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1248878958",
+   "name": "Halı Futbol Sahası",
+   "district": "Silivri",
+   "address": null,
+   "lat": 41.318473,
+   "lon": 28.09832,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1327038535",
+   "name": "Bahçelievler Spor Kompleksi",
+   "district": "Bahçelievler",
+   "address": "Mehtap Sokağı No:17",
+   "lat": 41.002211,
+   "lon": 28.880504,
+   "courts": [
+    {
+     "name": "Bahçelievler Merter Spor Kulübü",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1342262078",
+   "name": "Dost Halı Saha Tesisleri",
+   "district": "Avcılar",
+   "address": null,
+   "lat": 40.979237,
+   "lon": 28.707855,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1487920947",
+   "name": "Altınşehir Millet Bahçesi Spor Parkı",
+   "district": "Başakşehir",
+   "address": null,
+   "lat": 41.06611,
+   "lon": 28.758515,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1526881580",
+   "name": "Fenertepe Spor Parkı",
+   "district": "Başakşehir",
+   "address": null,
+   "lat": 41.139743,
+   "lon": 28.787881,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1540757314",
+   "name": "İstinye Avcılık ve Atıcılık Spor Kulübü",
+   "district": "Beykoz",
+   "address": null,
+   "lat": 41.114959,
+   "lon": 29.038847,
+   "courts": [
+    {
+     "name": "Enka Atletizm Pisti",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/167450761",
+   "name": "Uçaksavar Kapalı Spor Salonu",
+   "district": "Şişli",
+   "address": null,
+   "lat": 41.085878,
+   "lon": 29.039432,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Uçaksavar Kampüs Futbol Sahası",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/216493839",
+   "name": "Çekmeköy Spor Kompleksi",
+   "district": "Çekmeköy",
+   "address": null,
+   "lat": 41.023454,
+   "lon": 29.185308,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/218462100",
+   "name": "Hakan Şükür Stadyumu",
+   "district": "Esenyurt",
+   "address": null,
+   "lat": 41.023237,
+   "lon": 28.667085,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/218532601",
+   "name": "Solarkent Sosyal Tesis",
+   "district": "Esenyurt",
+   "address": null,
+   "lat": 41.016148,
+   "lon": 28.677107,
+   "courts": [
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/31616349",
+   "name": "Semahat Arsel Spor Salonu",
+   "district": "Sarıyer",
+   "address": null,
+   "lat": 41.207411,
+   "lon": 29.072519,
+   "courts": [
+    {
+     "name": "Kapalı Salon (Basketbol)",
+     "sport": "Basketball",
+     "is_indoor": true
+    },
+    {
+     "name": "Kapalı Salon (Voleybol)",
+     "sport": "Volleyball",
+     "is_indoor": true
+    }
+   ]
+  },
+  {
+   "osm_id": "way/361214607",
+   "name": "Örnek Spor Tesisleri",
+   "district": "Ataşehir",
+   "address": null,
+   "lat": 40.992371,
+   "lon": 29.084014,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/361214616",
+   "name": "Libadiye Spor Kulübü - Şaban Çalımlı Tesisi",
+   "district": "Ataşehir",
+   "address": null,
+   "lat": 40.998657,
+   "lon": 29.078641,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 2",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/374348212",
+   "name": "Beykozspor Stadyumu",
+   "district": "Beykoz",
+   "address": null,
+   "lat": 41.139636,
+   "lon": 29.083098,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/403554075",
+   "name": "BJK Çilekli Tesisleri",
+   "district": "Kağıthane",
+   "address": null,
+   "lat": 41.088439,
+   "lon": 29.019137,
+   "courts": [
+    {
+     "name": "Koza Sitesi Basket Sahası",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/436557224",
+   "name": "TEB Saklıköy",
+   "district": "Çekmeköy",
+   "address": null,
+   "lat": 41.134807,
+   "lon": 29.294194,
+   "courts": [
+    {
+     "name": "Voleybol Sahası 1",
+     "sport": "Volleyball",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/461011362",
+   "name": "Ayışığı Spor Tesisleri",
+   "district": "Maltepe",
+   "address": null,
+   "lat": 40.932451,
+   "lon": 29.131876,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/461203618",
+   "name": "MALTEPE FITNES CANTER (MFC)",
+   "district": "Maltepe",
+   "address": "Begonya Sokak",
+   "lat": 40.938507,
+   "lon": 29.127753,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 2",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/462396233",
+   "name": "Müzahir Sille Spor Kompleksi",
+   "district": "Maltepe",
+   "address": null,
+   "lat": 40.942818,
+   "lon": 29.140329,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/466648638",
+   "name": "Kapalı Halı Saha",
+   "district": "Bahçelievler",
+   "address": null,
+   "lat": 41.005689,
+   "lon": 28.881072,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/466920128",
+   "name": "Bahçelievler Belediyesi Spor Kompleksi",
+   "district": "Bahçelievler",
+   "address": null,
+   "lat": 41.016614,
+   "lon": 28.828025,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/497355975",
+   "name": "İZÜ Basketbol Sahası",
+   "district": "Küçükçekmece",
+   "address": null,
+   "lat": 41.033857,
+   "lon": 28.786204,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/498371207",
+   "name": "sariyer park halisaha",
+   "district": "Sarıyer",
+   "address": null,
+   "lat": 41.126869,
+   "lon": 29.037714,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/498371228",
+   "name": "Bubble Kort",
+   "district": "Beşiktaş",
+   "address": null,
+   "lat": 41.084483,
+   "lon": 29.051865,
+   "courts": [
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 2",
+     "sport": "Tennis",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/498633958",
+   "name": "İTÜ Gümüşsuyu Halı Saha",
+   "district": "Beyoğlu",
+   "address": null,
+   "lat": 41.037337,
+   "lon": 28.991075,
+   "courts": [
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "İtü Gümüşsuyu Kampüsü Spor Tesisleri",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/498633973",
+   "name": "MGSK Muradiye",
+   "district": "Beşiktaş",
+   "address": null,
+   "lat": 41.052606,
+   "lon": 29.004371,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Voleybol Sahası 1",
+     "sport": "Volleyball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/498879496",
+   "name": "Parseller Spor Kulübü",
+   "district": "Eyüpsultan",
+   "address": null,
+   "lat": 41.081144,
+   "lon": 28.928453,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/499316105",
+   "name": "Moda 2 Tenis Kortu",
+   "district": "Kadıköy",
+   "address": null,
+   "lat": 40.980128,
+   "lon": 29.029353,
+   "courts": [
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/499387667",
+   "name": "Yenisahra Stadyumu",
+   "district": "Ataşehir",
+   "address": null,
+   "lat": 40.99265,
+   "lon": 29.088695,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/499614642",
+   "name": "Kemerdere Spor Tesisleri",
+   "district": "Çekmeköy",
+   "address": null,
+   "lat": 41.018469,
+   "lon": 29.17378,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Ortaklar Halısaha Tesisleri",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/499704729",
+   "name": "Bulvar Spor Tesisleri",
+   "district": "Kartal",
+   "address": null,
+   "lat": 40.899962,
+   "lon": 29.186374,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/499961421",
+   "name": "Korupark Spor Tesisleri",
+   "district": "Başakşehir",
+   "address": null,
+   "lat": 41.1058,
+   "lon": 28.786358,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/509838973",
+   "name": "Kapalı Futbol Sahası",
+   "district": "Bayrampaşa",
+   "address": null,
+   "lat": 41.049674,
+   "lon": 28.893883,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/547282935",
+   "name": "Siltaş Yapı Pendikspor Stadı",
+   "district": "Pendik",
+   "address": null,
+   "lat": 40.887636,
+   "lon": 29.227652,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/547921292",
+   "name": "Pendik Spor",
+   "district": "Pendik",
+   "address": "Ayazma Caddesi No:137",
+   "lat": 40.899114,
+   "lon": 29.246093,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/678438558",
+   "name": "Halı Saha",
+   "district": "Kartal",
+   "address": null,
+   "lat": 40.910974,
+   "lon": 29.224411,
+   "courts": [
+    {
+     "name": "Voleybol Sahası 1",
+     "sport": "Volleyball",
+     "is_indoor": false
+    },
+    {
+     "name": "Voleybol Sahası 2",
+     "sport": "Volleyball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/682258059",
+   "name": "Çelik Spor Tesisleri",
+   "district": "Pendik",
+   "address": null,
+   "lat": 40.908648,
+   "lon": 29.256173,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/746324363",
+   "name": "Şehit Erdem Özçelik Stadyumu",
+   "district": "Başakşehir",
+   "address": null,
+   "lat": 41.12302,
+   "lon": 28.748764,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/808195045",
+   "name": "Ayazma Halı Saha",
+   "district": "Kartal",
+   "address": null,
+   "lat": 40.914974,
+   "lon": 29.231283,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": true
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": true
+    }
+   ]
+  },
+  {
+   "osm_id": "way/847301082",
+   "name": "Kemerburgaz Metin Oktay Tesisleri",
+   "district": "Eyüpsultan",
+   "address": "Eski Kemerburgaz Yolu No:31",
+   "lat": 41.133438,
+   "lon": 28.942613,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Saha 2",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/857729230",
+   "name": "Aydan Siyavuş Açık Basketbol Sahası",
+   "district": "Silivri",
+   "address": null,
+   "lat": 41.078115,
+   "lon": 28.254425,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 2",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/912979312",
+   "name": "Basketbol Sahası",
+   "district": "Çatalca",
+   "address": null,
+   "lat": 41.412738,
+   "lon": 28.182112,
+   "courts": [
+    {
+     "name": "Binkılıç Futbol Sahası",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/931794163",
+   "name": "Borsa İstanbul Spor Tesisleri",
+   "district": "Başakşehir",
+   "address": null,
+   "lat": 41.086916,
+   "lon": 28.806324,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/938752561",
+   "name": "Seymen Futbol Sahası",
+   "district": "Silivri",
+   "address": null,
+   "lat": 41.16129,
+   "lon": 28.166518,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "İSTAÇ Seymen Halı Saha",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/968906063",
+   "name": "Mini Futbol",
+   "district": "Maltepe",
+   "address": null,
+   "lat": 40.930442,
+   "lon": 29.213479,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    },
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/979531457",
+   "name": "İBB İstanbul Üniversitesi Avcılar Spor Kompleksi",
+   "district": "Avcılar",
+   "address": null,
+   "lat": 40.997009,
+   "lon": 28.721447,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    },
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "node/12301204501",
+   "name": "GSB - Alemdağ Stadı",
+   "district": "Çekmeköy",
+   "address": null,
+   "lat": 41.047433,
+   "lon": 29.233486,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "node/12301210201",
+   "name": "Üstü Kapalı Halı Saha",
+   "district": "Çekmeköy",
+   "address": null,
+   "lat": 41.048244,
+   "lon": 29.233345,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "node/12730609087",
+   "name": "Dündürbey Basketbol Sahası",
+   "district": "Sarıyer",
+   "address": null,
+   "lat": 41.186468,
+   "lon": 29.042749,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "node/12802213730",
+   "name": "Üsküdar Dış Ticaret Meslek Lisesi Halısahası",
+   "district": "Üsküdar",
+   "address": null,
+   "lat": 41.026335,
+   "lon": 29.021127,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "node/12881074094",
+   "name": "Mahmut Şevket Paşa Halı Sahası",
+   "district": "Şişli",
+   "address": null,
+   "lat": 41.05342,
+   "lon": 28.967002,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "node/12920133104",
+   "name": "Esperanza Sport Club",
+   "district": "Eyüpsultan",
+   "address": null,
+   "lat": 41.083541,
+   "lon": 28.923814,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "node/14253264541",
+   "name": "Beyoğlu Belediyesi Spor Tesisi",
+   "district": "Beyoğlu",
+   "address": null,
+   "lat": 41.032968,
+   "lon": 28.9708,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "node/4359597889",
+   "name": "Validesuyu Halısaha Tesisleri",
+   "district": "Gaziosmanpaşa",
+   "address": "Kemal Şeker Bulvarı No:51",
+   "lat": 41.074612,
+   "lon": 28.912728,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "node/5115939293",
+   "name": "Uzun Yusuf Spor Tesisleri",
+   "district": "Fatih",
+   "address": "Evliya Ata Sokak",
+   "lat": 41.010407,
+   "lon": 28.927339,
+   "courts": [
+    {
+     "name": "Halı Saha",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "node/5263362933",
+   "name": "Volkswagen Arena",
+   "district": "Kağıthane",
+   "address": null,
+   "lat": 41.108729,
+   "lon": 29.007678,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": true
+    }
+   ]
+  },
+  {
+   "osm_id": "node/6317600216",
+   "name": "Şehit Burhan Öner Spor Kompleksi",
+   "district": "Pendik",
+   "address": null,
+   "lat": 40.915115,
+   "lon": 29.279756,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "node/6495058966",
+   "name": "Let's Club",
+   "district": "Ataşehir",
+   "address": "Şerif Ali Caddesi No:62/64",
+   "lat": 40.983037,
+   "lon": 29.124653,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "node/6964045867",
+   "name": "İSMEK Spor Eğitim Merkezi",
+   "district": "Güngören",
+   "address": null,
+   "lat": 41.013392,
+   "lon": 28.890479,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "relation/23097325",
+   "name": "Ufuk Halısaha",
+   "district": "Üsküdar",
+   "address": null,
+   "lat": 41.034074,
+   "lon": 29.050755,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1091917739",
+   "name": "E.C.A Elginkan Anadolu Lisesi Spor Merkezi",
+   "district": "Maltepe",
+   "address": null,
+   "lat": 40.927046,
+   "lon": 29.135516,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1098835380",
+   "name": "Pierre Loti Halı Saha",
+   "district": "Eyüpsultan",
+   "address": null,
+   "lat": 41.053774,
+   "lon": 28.932321,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1107383732",
+   "name": "Kağıthane Belediyesi Yahya Kemal Spor Kompleksi",
+   "district": "Kağıthane",
+   "address": null,
+   "lat": 41.086318,
+   "lon": 28.987637,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1110587303",
+   "name": "Aras Halı Saha",
+   "district": "Sancaktepe",
+   "address": null,
+   "lat": 41.024042,
+   "lon": 29.224307,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1111912174",
+   "name": "Erdoğan Demirören Stadı",
+   "district": "Sultanbeyli",
+   "address": null,
+   "lat": 40.928452,
+   "lon": 29.320274,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1112999428",
+   "name": "Özalibeyköy Halı Saha",
+   "district": "Eyüpsultan",
+   "address": null,
+   "lat": 41.075997,
+   "lon": 28.939078,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1125410519",
+   "name": "Fenerbahçe Blokları Basketbol Sahası",
+   "district": "Ataşehir",
+   "address": null,
+   "lat": 40.978239,
+   "lon": 29.156048,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1130850001",
+   "name": "Rami Spor Tesisleri",
+   "district": "Bayrampaşa",
+   "address": null,
+   "lat": 41.047437,
+   "lon": 28.917252,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1133395880",
+   "name": "Ataşehir Doğuş Spor Kulübü Emre İncemollaoğlu Tesisleri",
+   "district": "Ataşehir",
+   "address": null,
+   "lat": 40.998876,
+   "lon": 29.088697,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/115366118",
+   "name": "Merkezefendi Spor Kulübü Sahası",
+   "district": "Zeytinburnu",
+   "address": null,
+   "lat": 41.01182,
+   "lon": 28.914708,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1168232516",
+   "name": "Kaya Halı Saha Tesisi",
+   "district": "Esenyurt",
+   "address": null,
+   "lat": 41.024622,
+   "lon": 28.638587,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1213727772",
+   "name": "İBB Recep Türkoğlu Spor Kompleksi",
+   "district": "Bayrampaşa",
+   "address": "Tuna Caddesi",
+   "lat": 41.044502,
+   "lon": 28.910937,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1237461065",
+   "name": "Birikim Koleji Basketbol Saha 1",
+   "district": "Sancaktepe",
+   "address": null,
+   "lat": 41.0026,
+   "lon": 29.220326,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1239616988",
+   "name": "Hasan Özaydın Spor Tesisleri",
+   "district": "Beşiktaş",
+   "address": null,
+   "lat": 41.050397,
+   "lon": 29.056607,
+   "courts": [
+    {
+     "name": "Futsal Sahası 1",
+     "sport": "Futsal",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1244844962",
+   "name": "TSYD Spor Tesisleri",
+   "district": "Şişli",
+   "address": null,
+   "lat": 41.080623,
+   "lon": 29.020418,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1246168855",
+   "name": "Sezai Karakoç Gençlik, Spor ve Engelliler Merkezi",
+   "district": "Sultangazi",
+   "address": "2369 sokak No:1",
+   "lat": 41.096487,
+   "lon": 28.881,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1251131322",
+   "name": "Yavuz Selim Halısaha",
+   "district": "Çekmeköy",
+   "address": null,
+   "lat": 41.081398,
+   "lon": 29.158957,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1251786157",
+   "name": "Bahçe Cafe Halı Saha",
+   "district": "Pendik",
+   "address": null,
+   "lat": 40.85583,
+   "lon": 29.300196,
+   "courts": [
+    {
+     "name": "Futsal Sahası 1",
+     "sport": "Futsal",
+     "is_indoor": true
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1266073189",
+   "name": "Sağmalcılar Anadolu Lisesi Halı Sahası",
+   "district": "Gaziosmanpaşa",
+   "address": null,
+   "lat": 41.057522,
+   "lon": 28.906066,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/128542335",
+   "name": "Fenerbahçe Şükrü Saraçoğlu Spor Kompleksi",
+   "district": "Kadıköy",
+   "address": null,
+   "lat": 40.987627,
+   "lon": 29.036939,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1288687246",
+   "name": "Emlak Bankası Spor Kulübü Tenis kortları",
+   "district": "Bakırköy",
+   "address": null,
+   "lat": 40.98225,
+   "lon": 28.856256,
+   "courts": [
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1299898668",
+   "name": "Top Sahası",
+   "district": "Çatalca",
+   "address": null,
+   "lat": 41.100747,
+   "lon": 28.372432,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1305493374",
+   "name": "Göktürk Futbol Sahası",
+   "district": "Sultangazi",
+   "address": null,
+   "lat": 41.185912,
+   "lon": 28.873144,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1309034415",
+   "name": "Abdurrahman Nafiz Gürman Parkı Basketbol Sahası",
+   "district": "Bahçelievler",
+   "address": null,
+   "lat": 41.002918,
+   "lon": 28.884466,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1320797871",
+   "name": "Tepeören Halı Sahası",
+   "district": "Pendik",
+   "address": null,
+   "lat": 40.913155,
+   "lon": 29.390173,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1347174342",
+   "name": "Dragos Sahil Sitesi Tenis Kortu",
+   "district": "Kartal",
+   "address": null,
+   "lat": 40.901789,
+   "lon": 29.156546,
+   "courts": [
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1380596402",
+   "name": "Kılıç Spor Tesisi",
+   "district": "Ataşehir",
+   "address": null,
+   "lat": 40.957601,
+   "lon": 29.105818,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1381652928",
+   "name": "Ay Yıldız Halı Saha",
+   "district": "Bağcılar",
+   "address": null,
+   "lat": 41.05818,
+   "lon": 28.833092,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1408270457",
+   "name": "Bahçelievler Cumhuriyet Anadolu Lisesi Futsal Sahası",
+   "district": "Bahçelievler",
+   "address": null,
+   "lat": 40.998801,
+   "lon": 28.861485,
+   "courts": [
+    {
+     "name": "Futsal Sahası 1",
+     "sport": "Futsal",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/144722349",
+   "name": "Yakakent Spor Sahası",
+   "district": "Kartal",
+   "address": null,
+   "lat": 40.92065,
+   "lon": 29.218778,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1487920940",
+   "name": "Ayazma Spor Parkı",
+   "district": "Başakşehir",
+   "address": null,
+   "lat": 41.067593,
+   "lon": 28.773762,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1491401465",
+   "name": "Göztepe Spor Kompleksi",
+   "district": "Bağcılar",
+   "address": "Karanfil Caddesi No:61",
+   "lat": 41.05815,
+   "lon": 28.83592,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1526506075",
+   "name": "Çınar Konutları Basketbol Sahası",
+   "district": "Başakşehir",
+   "address": "Şehit Salih Tortum Caddesi",
+   "lat": 41.133132,
+   "lon": 28.766897,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1547202838",
+   "name": "Green Garden",
+   "district": "Ümraniye",
+   "address": null,
+   "lat": 41.004733,
+   "lon": 29.1378,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1550765132",
+   "name": "Mete Gazoz Spor Kompleksi",
+   "district": "Pendik",
+   "address": null,
+   "lat": 40.897411,
+   "lon": 29.271203,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1554535148",
+   "name": "Basketbol Sahası",
+   "district": "Başakşehir",
+   "address": null,
+   "lat": 41.073396,
+   "lon": 28.751005,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1564253675",
+   "name": "Şehit Yalçın Aran Spor Kompleksi",
+   "district": "Pendik",
+   "address": null,
+   "lat": 40.880433,
+   "lon": 29.272914,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/1566605380",
+   "name": "İnönü Spor Kulübü Halı Sahası",
+   "district": "Küçükçekmece",
+   "address": null,
+   "lat": 41.019286,
+   "lon": 28.799211,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/157131557",
+   "name": "Bostancı Spor Kulübü",
+   "district": "Ataşehir",
+   "address": null,
+   "lat": 40.954416,
+   "lon": 29.088114,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/175124040",
+   "name": "Metin Oktay Stadı",
+   "district": "Küçükçekmece",
+   "address": null,
+   "lat": 40.987479,
+   "lon": 28.771009,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/175129392",
+   "name": "Yeşilova Kemal Aktaş Stadı",
+   "district": "Küçükçekmece",
+   "address": null,
+   "lat": 40.989771,
+   "lon": 28.790633,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/178774133",
+   "name": "Halı Saha",
+   "district": "Maltepe",
+   "address": null,
+   "lat": 40.923755,
+   "lon": 29.125889,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/204990428",
+   "name": "Orhan Keçeli Futbol Sahası",
+   "district": "Sarıyer",
+   "address": null,
+   "lat": 41.190775,
+   "lon": 29.027741,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/226421064",
+   "name": "Athletic Center",
+   "district": "Sancaktepe",
+   "address": null,
+   "lat": 41.034088,
+   "lon": 29.257874,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/229476767",
+   "name": "İBB Cebeci Spor Kompleksi",
+   "district": "Sultangazi",
+   "address": null,
+   "lat": 41.10736,
+   "lon": 28.876304,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/235253301",
+   "name": "Kadıköy Belediyesi Caferağa Spor Salonu",
+   "district": "Kadıköy",
+   "address": null,
+   "lat": 40.988385,
+   "lon": 29.026037,
+   "courts": [
+    {
+     "name": "Kapalı Salon (Basketbol)",
+     "sport": "Basketball",
+     "is_indoor": true
+    }
+   ]
+  },
+  {
+   "osm_id": "way/242561278",
+   "name": "Tenis Kortu",
+   "district": "Sarıyer",
+   "address": null,
+   "lat": 41.204823,
+   "lon": 29.070187,
+   "courts": [
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/245967697",
+   "name": "Haldun Alagaş Spor Salonu",
+   "district": "Ümraniye",
+   "address": null,
+   "lat": 41.025616,
+   "lon": 29.104883,
+   "courts": [
+    {
+     "name": "Kapalı Salon (Basketbol)",
+     "sport": "Basketball",
+     "is_indoor": true
+    }
+   ]
+  },
+  {
+   "osm_id": "way/278992016",
+   "name": "Kilyos Futbol Stadyumu",
+   "district": "Sarıyer",
+   "address": null,
+   "lat": 41.247222,
+   "lon": 29.038114,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/307900719",
+   "name": "Mustafa Öncel Kültür ve Spor Kompleksi",
+   "district": "Sultanbeyli",
+   "address": null,
+   "lat": 40.964113,
+   "lon": 29.236145,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/31356051",
+   "name": "Dave Philips Sahası",
+   "district": "Beşiktaş",
+   "address": null,
+   "lat": 41.067906,
+   "lon": 29.031775,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/315608507",
+   "name": "kavaklı Hasan Doğan Stadyum",
+   "district": "Beylikdüzü",
+   "address": null,
+   "lat": 40.975332,
+   "lon": 28.638886,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/315614036",
+   "name": "Necmi Kadıoğlu Stadı",
+   "district": "Esenyurt",
+   "address": null,
+   "lat": 41.024324,
+   "lon": 28.697788,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/315721248",
+   "name": "Tenis Kortu (2)",
+   "district": "Başakşehir",
+   "address": null,
+   "lat": 41.120269,
+   "lon": 28.798514,
+   "courts": [
+    {
+     "name": "Kort 1",
+     "sport": "Tennis",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/342794930",
+   "name": "Avcılar Belediyesi Stadyumu",
+   "district": "Esenyurt",
+   "address": null,
+   "lat": 41.013855,
+   "lon": 28.699538,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/344318775",
+   "name": "Kanarya Stadı",
+   "district": "Küçükçekmece",
+   "address": null,
+   "lat": 41.010958,
+   "lon": 28.771039,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/371472120",
+   "name": "Şile Stadyumu",
+   "district": "Şile",
+   "address": null,
+   "lat": 41.174123,
+   "lon": 29.605104,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/375805454",
+   "name": "Halı Saha",
+   "district": "Ümraniye",
+   "address": null,
+   "lat": 41.022355,
+   "lon": 29.110087,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/389496267",
+   "name": "Bayrampaşa Belediye Stadı",
+   "district": "Gaziosmanpaşa",
+   "address": null,
+   "lat": 41.055546,
+   "lon": 28.895959,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/390417466",
+   "name": "Basketbol Sahas",
+   "district": "Zeytinburnu",
+   "address": null,
+   "lat": 40.99073,
+   "lon": 28.910897,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/418953619",
+   "name": "Astro turf",
+   "district": "Sultanbeyli",
+   "address": null,
+   "lat": 40.960432,
+   "lon": 29.264045,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/420438970",
+   "name": "Karacaköy Stadı",
+   "district": "Çatalca",
+   "address": null,
+   "lat": 41.40927,
+   "lon": 28.372944,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/442179525",
+   "name": "İstanbul Site Spor Kulübü",
+   "district": "Ümraniye",
+   "address": null,
+   "lat": 40.989964,
+   "lon": 29.151565,
+   "courts": [
+    {
+     "name": "Site Spor",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/454243003",
+   "name": "Büyükçekmece Voleybol Akademisi",
+   "district": "Büyükçekmece",
+   "address": null,
+   "lat": 41.010478,
+   "lon": 28.540851,
+   "courts": [
+    {
+     "name": "Voleybol Sahası 1",
+     "sport": "Volleyball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/457055225",
+   "name": "başak halı saha",
+   "district": "Sancaktepe",
+   "address": null,
+   "lat": 41.008767,
+   "lon": 29.217453,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/457055441",
+   "name": "Zigana Halı Saha",
+   "district": "Sancaktepe",
+   "address": null,
+   "lat": 41.007653,
+   "lon": 29.220183,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/457647995",
+   "name": "Asiye Ağaoğlu Çim Saha",
+   "district": "Ümraniye",
+   "address": null,
+   "lat": 41.016143,
+   "lon": 29.132119,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/462643979",
+   "name": "Sapanbağları Spor Kulubü",
+   "district": "Kartal",
+   "address": null,
+   "lat": 40.881469,
+   "lon": 29.221349,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/462759618",
+   "name": "Koca Yusuf Futbol Sahası",
+   "district": "Adalar",
+   "address": null,
+   "lat": 40.864134,
+   "lon": 29.124959,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/490954236",
+   "name": "Nur Halı Saha",
+   "district": "Sultanbeyli",
+   "address": null,
+   "lat": 40.96641,
+   "lon": 29.262861,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/491139389",
+   "name": "Yıldırım Halı Saha",
+   "district": "Sultanbeyli",
+   "address": null,
+   "lat": 40.964205,
+   "lon": 29.263126,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/491369653",
+   "name": "Ülker Spor Tesisleri",
+   "district": "Sultanbeyli",
+   "address": null,
+   "lat": 40.962516,
+   "lon": 29.271845,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/492412459",
+   "name": "İzzettin Stadı",
+   "district": "Çatalca",
+   "address": null,
+   "lat": 41.180586,
+   "lon": 28.503042,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/495795082",
+   "name": "Gençlerbirliği Spor Kulübü Seyit Ateş Stadı",
+   "district": "Sultangazi",
+   "address": null,
+   "lat": 41.088282,
+   "lon": 28.876329,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/498348911",
+   "name": "Yusuf Ziya Öniş Stadyumu",
+   "district": "Sarıyer",
+   "address": null,
+   "lat": 41.172607,
+   "lon": 29.050277,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/498633989",
+   "name": "Kağıthane Belediyesi Spor Tesisleri",
+   "district": "Kağıthane",
+   "address": null,
+   "lat": 41.075238,
+   "lon": 28.962259,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/498634032",
+   "name": "Plateau",
+   "district": "Beşiktaş",
+   "address": null,
+   "lat": 41.06881,
+   "lon": 29.03816,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/498785069",
+   "name": "Sütlüce Stadı",
+   "district": "Eyüpsultan",
+   "address": null,
+   "lat": 41.055741,
+   "lon": 28.949699,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/498796835",
+   "name": "Esenler Stadı",
+   "district": "Bağcılar",
+   "address": null,
+   "lat": 41.053762,
+   "lon": 28.856394,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/498837523",
+   "name": "Taksim Spor Süleyman Seba Tesisleri",
+   "district": "Şişli",
+   "address": "Çobanoğlu Sk.",
+   "lat": 41.050836,
+   "lon": 28.979295,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/498905059",
+   "name": "Mimar Sinan Stadı",
+   "district": "Fatih",
+   "address": null,
+   "lat": 41.024062,
+   "lon": 28.934316,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/498931438",
+   "name": "Sefaköy Kartal Stadı",
+   "district": "Küçükçekmece",
+   "address": null,
+   "lat": 41.000862,
+   "lon": 28.790725,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/499172485",
+   "name": "Halı Saha",
+   "district": "Kadıköy",
+   "address": null,
+   "lat": 41.003382,
+   "lon": 29.02528,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/499387747",
+   "name": "Cevizli Anadolu Spor Tesisleri",
+   "district": "Maltepe",
+   "address": null,
+   "lat": 40.913144,
+   "lon": 29.170901,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/499614651",
+   "name": "Dudullu Futbol Sahası",
+   "district": "Çekmeköy",
+   "address": null,
+   "lat": 41.014318,
+   "lon": 29.161568,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/499699591",
+   "name": "Yakacık Spor Halı Sahası",
+   "district": "Kartal",
+   "address": null,
+   "lat": 40.914646,
+   "lon": 29.222191,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": true
+    }
+   ]
+  },
+  {
+   "osm_id": "way/501758876",
+   "name": "Arda Turan Tesisleri",
+   "district": "Bayrampaşa",
+   "address": null,
+   "lat": 41.038853,
+   "lon": 28.90612,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/518523522",
+   "name": "Topçuoğlu Halı Saha",
+   "district": "Esenler",
+   "address": null,
+   "lat": 41.046115,
+   "lon": 28.868055,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/547305910",
+   "name": "Çekmeköy Belediyesi Spor Tesisleri",
+   "district": "Çekmeköy",
+   "address": null,
+   "lat": 41.038168,
+   "lon": 29.175701,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/55217266",
+   "name": "Mecidiyeköy Spor Kulübü",
+   "district": "Şişli",
+   "address": null,
+   "lat": 41.071103,
+   "lon": 29.009514,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/552731143",
+   "name": "Gümüşpınar Halısaha",
+   "district": "Çatalca",
+   "address": null,
+   "lat": 41.311039,
+   "lon": 28.285632,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/555942219",
+   "name": "İrem Halı Saha Tesisi",
+   "district": "Sultanbeyli",
+   "address": null,
+   "lat": 40.927551,
+   "lon": 29.305904,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/569192567",
+   "name": "Spor Tesisleri",
+   "district": "Sancaktepe",
+   "address": null,
+   "lat": 40.993299,
+   "lon": 29.187834,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/638281835",
+   "name": "Açık Basketbol Sahası",
+   "district": "Ataşehir",
+   "address": null,
+   "lat": 40.981786,
+   "lon": 29.115578,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/653816498",
+   "name": "Siteler Halı Saha",
+   "district": "Beylikdüzü",
+   "address": null,
+   "lat": 40.987272,
+   "lon": 28.608894,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/656496077",
+   "name": "Ağaçsaray Evleri Futbol Sahası",
+   "district": "Esenyurt",
+   "address": null,
+   "lat": 41.054276,
+   "lon": 28.626089,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/682735680",
+   "name": "Aynaoğlu Halı Saha",
+   "district": "Pendik",
+   "address": null,
+   "lat": 40.903335,
+   "lon": 29.271149,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/697661111",
+   "name": "Futbol Sahası",
+   "district": "Çatalca",
+   "address": null,
+   "lat": 41.138641,
+   "lon": 28.367649,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/722145903",
+   "name": "Soğuksu Spor Tesisleri",
+   "district": "Beykoz",
+   "address": null,
+   "lat": 41.114866,
+   "lon": 29.105331,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/793455138",
+   "name": "Şafak Spor Sosyal Tesisleri",
+   "district": "Fatih",
+   "address": null,
+   "lat": 41.037432,
+   "lon": 28.937148,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/801942589",
+   "name": "Hayal Çocuk Parkı Basket Sahası",
+   "district": "Kağıthane",
+   "address": null,
+   "lat": 41.092346,
+   "lon": 29.015476,
+   "courts": [
+    {
+     "name": "Basketbol Sahası 1",
+     "sport": "Basketball",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/810768705",
+   "name": "Oyun Sahası",
+   "district": "Esenyurt",
+   "address": null,
+   "lat": 41.063265,
+   "lon": 28.68757,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/810768706",
+   "name": "Akasya Sitesi Oyun Parkı",
+   "district": "Esenyurt",
+   "address": null,
+   "lat": 41.061605,
+   "lon": 28.689568,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/812845624",
+   "name": "Avcılar Olimpik Spor Tesisleri",
+   "district": "Avcılar",
+   "address": null,
+   "lat": 40.999299,
+   "lon": 28.714123,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/831761432",
+   "name": "Kireçburnu Spor Kulübü Halı Saha",
+   "district": "Sarıyer",
+   "address": null,
+   "lat": 41.144641,
+   "lon": 29.050834,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/83740888",
+   "name": "Zeytinburnu Stadyumu",
+   "district": "Zeytinburnu",
+   "address": null,
+   "lat": 40.994051,
+   "lon": 28.912091,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/866661191",
+   "name": "Galatasaray SK Taç Spor Tesisleri (2)",
+   "district": "Ataşehir",
+   "address": null,
+   "lat": 40.98472,
+   "lon": 29.129227,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  },
+  {
+   "osm_id": "way/957567556",
+   "name": "Maltepe Hasan Polat Stadyumu",
+   "district": "Maltepe",
+   "address": null,
+   "lat": 40.920465,
+   "lon": 29.131355,
+   "courts": [
+    {
+     "name": "Saha 1",
+     "sport": "Football",
+     "is_indoor": false
+    }
+   ]
+  }
+ ]
+}

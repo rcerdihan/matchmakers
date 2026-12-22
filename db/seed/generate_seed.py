@@ -339,7 +339,7 @@ class Generator:
             self.stats["venue_source"] = "generated fallback list (run fetch_osm.py for real OSM data)"
         seen = set()
         for rv in raw:
-            key = (rv["name"].lower(), "İstanbul", rv["district"])
+            key = (T.name_key(rv["name"]), "İstanbul", rv["district"])
             if key in seen or not rv["courts"]:
                 continue
             seen.add(key)
@@ -348,9 +348,9 @@ class Generator:
             names = set()
             for rc in rv["courts"]:
                 sid = self.sport_by_name.get(rc["sport"])
-                if not sid or rc["name"].lower() in names:
+                if not sid or T.name_key(rc["name"]) in names:
                     continue
-                names.add(rc["name"].lower())
+                names.add(T.name_key(rc["name"]))
                 self.add_court(v, sid, rc["name"], bool(rc.get("is_indoor")), None, self.import_time)
         self.venues = [v for v in self.venues if v.courts]
         for i, v in enumerate(self.venues, start=1):
@@ -368,9 +368,9 @@ class Generator:
             kind = wchoice(rng, kinds)
             for _ in range(20):
                 name = f"{district} {rng.choice(T.VENUE_WORDS)} {rng.choice(T.VENUE_KINDS[kind])}"
-                if (name.lower(), district) not in used:
+                if (T.name_key(name), district) not in used:
                     break
-            used.add((name.lower(), district))
+            used.add((T.name_key(name), district))
             lat, lon, _, _ = T.ISTANBUL_DISTRICTS[district]
             courts = []
             if kind == "Football":
@@ -437,7 +437,7 @@ class Generator:
         """FR-31: venues added by players (some verified, some not) and a few merged duplicates."""
         rng = self.rng
         n_added = self.n(self.args.player_venues)
-        names = {(v.name.lower(), v.city, v.district) for v in self.venues}
+        names = {(T.name_key(v.name), v.city, v.district) for v in self.venues}
         eligible = [u for u in self.players if u.sports and u.status == "active"]
         outside = [u for u in eligible if u.city != "İstanbul"]
         for i in range(n_added):
@@ -448,9 +448,9 @@ class Generator:
             for _ in range(20):
                 kind = sp["name"] if sp["name"] in T.VENUE_KINDS else "Mixed"
                 name = f"{u.district} {rng.choice(T.VENUE_WORDS)} {rng.choice(T.VENUE_KINDS[kind])}"
-                if (name.lower(), u.city, u.district) not in names:
+                if (T.name_key(name), u.city, u.district) not in names:
                     break
-            names.add((name.lower(), u.city, u.district))
+            names.add((T.name_key(name), u.city, u.district))
             if u.city == "İstanbul":
                 lat, lon = T.ISTANBUL_DISTRICTS[u.district][:2]
             else:
@@ -468,9 +468,9 @@ class Generator:
         for _ in range(min(3, len(imported))):
             kept = rng.choice(imported)
             dup_name = kept.name + " Tesisleri" if not kept.name.endswith("Tesisleri") else kept.name.replace(" Tesisleri", "")
-            if (dup_name.lower(), kept.city, kept.district) in names:
+            if (T.name_key(dup_name), kept.city, kept.district) in names:
                 continue
-            names.add((dup_name.lower(), kept.city, kept.district))
+            names.add((T.name_key(dup_name), kept.city, kept.district))
             u = rng.choice([p for p in eligible if p.city == "İstanbul"])
             created = round_minute(between(rng, max(u.created, self.launch + 30 * DAY), self.now - 10 * DAY))
             v = self.add_venue(dup_name, kept.city, kept.district, None, None, None, None, "unverified", u.id, created)

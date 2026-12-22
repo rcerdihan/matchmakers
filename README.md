@@ -77,7 +77,7 @@ python -m venv .venv
 pip install -r requirements.txt
 cp .env.example .env                       # Windows: copy .env.example .env
 flask --app app run --debug                # http://localhost:5000
-flask --app app venues maintenance         # optional, another terminal: NFR-12 maintenance job (run daily)
+flask --app app venues maintenance         # optional, another terminal: NFR-12 maintenance job (schedule it, e.g. every 10 minutes)
 flask --app app teams expire-requests      # optional: expire join requests older than 14 days (FR-30, run daily)
 ```
 
@@ -121,12 +121,14 @@ Current pages:
 | `/venues` | Browse venues by district, sport, indoor/outdoor, status and name | `venues_matches_crud.sql` R-V-1 (FR-10) |
 | `/venues/popular` | Venue popularity ranking: completed matches and average fill rate in the last 90 days | complex query Q-06 of `complex_queries_m2.sql` (FR-10) |
 | `/matches/find` | Open match finder with all FR-12 filters: sport, district, venue, date range, my level, max fee, free spots; 20 per page with keyset pagination | complex query Q-05 (FR-12, NFR-04) |
-| `/venues/prices` | Court reference prices: median, min and max hourly price of each court in the last 180 days next to the stored price; admins can run the maintenance job | complex query Q-07 (FR-10, BR-19); J-M-1 (NFR-12) |
+| `/venues/prices` | Court reference prices: median, min and max hourly price of each court in the last 180 days next to the stored price; admins can run the maintenance job (overdue matches become unreported, 14-day team requests expire, expired reset tokens are deleted, reference prices are refreshed) | complex query Q-07 (FR-10, BR-19); J-M-1 (NFR-12) |
 | `/venues/<id>` | Venue page with its courts and reference prices; add a missing court | R-V-2, R-C-1, C-C-1 (FR-10, FR-31) |
 | `/venues/new` | Add a missing venue with its first court; similar venues are shown first | R-V-3, C-V-1 (FR-31) |
 | `/admin/venues` | Admin only: venue review list (unverified / inactive or merged / all) with possible duplicates; verify, deactivate or reactivate | R-V-4, U-V-1, U-V-3 (BR-27, FR-10) |
 | `/admin/venues/<id>/edit` | Admin only: correct a venue, merge a duplicate into the kept venue (its courts move along), manage its courts | R-V-2, U-V-2, U-V-4, R-V-3 (BR-27) |
+| `/admin/venues/<id>/delete` | Admin only: delete a venue where no match was ever played (its courts go with it); otherwise it is deactivated | D-V-1 (FR-10) |
 | `/admin/courts/<id>/active`, `/admin/courts/<id>/delete` | Admin only: deactivate / reactivate a court, delete a court that never hosted a match | U-C-1, D-C-1 (FR-10) |
+| `/admin/matches` | Admin only: upcoming, finished (30 days) and cancelled matches with search; cancel or delete any upcoming match, record or correct a result after the end (also after the 72-hour window; a system message records it) | R-M-3, U-M-2, D-M-1, U-M-3 (FR-13, FR-14) |
 | `/matches/new?court_id=` | Create a match on a court; the organizer joins in the same statement, the DB computes the fee | C-M-1 (FR-11) |
 | `/me/organized` | Matches I organize: edit, cancel, delete, record the result | R-M-1, U-M-2, D-M-1, U-M-3 (FR-13, FR-14) |
 | `/matches/<id>/edit` | Edit a match under the BR-17 rules; hand over the organizer role | R-M-2, U-M-1, U-M-4 (FR-13, FR-29) |

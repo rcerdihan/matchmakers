@@ -197,14 +197,15 @@ def court_prices():
 
 @bp.post("/venues/prices/refresh")
 def run_maintenance():
-    """J-M-1 run by an admin: mark overdue matches unreported and refresh the
-    reference prices (NFR-12). The scheduler runs the same statement with
+    """J-M-1 run by an admin: mark overdue matches unreported, expire old team
+    requests, delete expired reset tokens and refresh the reference prices (NFR-12). The scheduler runs the same statement with
     'flask --app app venues maintenance'."""
     if not is_admin():
         abort(403)
     r = execute(V()["J-M-1"], {})[0]
-    flash(f"Maintenance job done: {r['matches_marked_unreported']} overdue match(es) marked unreported, "
-          f"{r['court_prices_updated']} court reference price(s) updated.", "ok")
+    flash(f"Maintenance done: {r['matches_marked_unreported']} overdue match(es) marked unreported, "
+          f"{r['requests_expired']} old team request(s) expired, {r['tokens_deleted']} expired reset "
+          f"link(s) removed, {r['court_prices_updated']} court reference price(s) updated.", "ok")
     return redirect(url_for("venues.court_prices", **request.args))
 
 
@@ -214,6 +215,7 @@ def maintenance_command():
     flask --app app venues maintenance"""
     r = execute(V()["J-M-1"], {})[0]
     print(f"{r['matches_marked_unreported']} match(es) marked unreported, "
+          f"{r['requests_expired']} team request(s) expired, {r['tokens_deleted']} expired token(s) deleted, "
           f"{r['court_prices_updated']} court reference price(s) updated.")
 
 
@@ -377,6 +379,17 @@ def merge_venue(venue_id):
     if rows:
         flash(f"{rows[0]['moved_courts']} court(s) moved; the duplicate is now inactive.", "ok")
         return redirect(url_for("venues.venue_page", venue_id=target_id))
+    return redirect(url_for("venues.edit_venue", venue_id=venue_id))
+
+
+@bp.post("/admin/venues/<int:venue_id>/delete")
+def delete_venue(venue_id):
+    """D-V-1: delete a venue that never hosted a match; its courts go with it (FR-10)."""
+    rows = _admin_write("D-V-1", "Venue deleted with its courts.",
+                        "Not deleted: matches were played at this venue or another venue was merged "
+                        "into it. Deactivate it instead.", venue_id=venue_id)
+    if rows:
+        return redirect(url_for("venues.admin_venues", show=request.form.get("show") or "all"))
     return redirect(url_for("venues.edit_venue", venue_id=venue_id))
 
 
@@ -554,31 +567,53 @@ def edit_match(match_id):
 
 @bp.post("/matches/<int:match_id>/cancel")
 def cancel_match(match_id):
-    """U-M-2: cancel an upcoming match; a system message goes to the room (FR-13)."""
+    """U-M-2: the organizer or an admin cancels an upcoming match; a system
+    message goes to the room (FR-13)."""
     _organizer_write("U-M-2", "Match cancelled; the court slot is free again.",
-                     "Not cancelled: only the organizer can cancel a match before it starts.",
+                     "Not cancelled: only the organizer or an admin can cancel a match before it starts.",
                      match_id=match_id)
-    return redirect(url_for("venues.my_organized"))
+    return _back_to_matches()
 
 
 @bp.post("/matches/<int:match_id>/delete")
 def delete_match(match_id):
-    """D-M-1: delete a match while nobody else has joined (FR-13)."""
+    """D-M-1: the organizer deletes a match nobody else joined; an admin any
+    scheduled or cancelled match (FR-13)."""
     _organizer_write("D-M-1", "Match deleted.",
-                     "Not deleted: other players have joined. Cancel the match instead.",
+                     "Not deleted: other players have joined (cancel the match instead), "
+                     "or the match was already played.",
                      match_id=match_id)
-    return redirect(url_for("venues.my_organized"))
+    return _back_to_matches()
 
 
 @bp.post("/matches/<int:match_id>/result")
 def record_result(match_id):
-    """U-M-3: record or correct the score inside the 72-hour window (FR-14)."""
+    """U-M-3: the organizer records or corrects the score inside the 72-hour
+    window; an admin at any time after the end (FR-14)."""
     _organizer_write("U-M-3", "Result saved; the match is completed.",
                      "Not saved: the result can be recorded only between the end of the "
                      "match and 72 hours later.",
                      match_id=match_id, score_a=to_int(request.form.get("score_a")),
                      score_b=to_int(request.form.get("score_b")))
+    return _back_to_matches()
+
+
+def _back_to_matches():
+    if request.form.get("next") == "admin":
+        return redirect(url_for("venues.admin_matches", show=request.form.get("show") or "upcoming",
+                                q=request.form.get("q") or None))
     return redirect(url_for("venues.my_organized"))
+
+
+@bp.get("/admin/matches")
+def admin_matches():
+    """R-M-3: admin match management - cancel or delete any upcoming match,
+    record or correct results after the end (FR-13, FR-14)."""
+    _admin_only()
+    show = request.args.get("show") if request.args.get("show") in ("upcoming", "past", "cancelled") else "upcoming"
+    q = (request.args.get("q") or "").strip() or None
+    return render_template("venues/admin_matches.html", rows=query(V()["R-M-3"], {"show": show, "q": q}),
+                           show=show, q=q or "")
 
 
 @bp.post("/matches/<int:match_id>/transfer")

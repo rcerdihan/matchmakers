@@ -60,7 +60,8 @@
       <a href="{{ url_for('catalog.players') }}">Find players</a>
       <a href="{{ url_for('messages.inbox') }}">Messages</a>
       <a href="{{ url_for('accounts.profile') }}">My profile</a>
-      {% if me.role == 'admin' %}<a href="{{ url_for('venues.admin_venues') }}">Venue review</a>{% endif %}
+      {% if me.role == 'admin' %}<a href="{{ url_for('venues.admin_venues') }}">Venue review</a>
+      <a href="{{ url_for('venues.admin_matches') }}">Manage matches</a>{% endif %}
       <span class="me">{{ me.name }} · {{ me.role }}</span>
       <form class="inline" method="post" action="{{ url_for('accounts.logout') }}">
         <input type="hidden" name="csrf_token" value="{{ account_csrf() }}">

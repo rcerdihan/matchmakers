@@ -31,7 +31,7 @@
 
 <p class="muted">The price per hour of a match is its court cost divided by its length. For each court you see the
   typical (median), lowest and highest price of its matches in the last 180 days; courts without matches in that time
-  are not listed. The reference price is the one shown on the venue page; the daily maintenance keeps it up to date.
+  are not listed. The reference price is the one shown on the venue page; the regular maintenance keeps it up to date (and also closes overdue matches and old team requests).
   Most expensive first. Showing {{ rows|length }} of {{ total }} courts.</p>
 
 {% if admin %}
@@ -39,7 +39,7 @@
   <span><span class="badge">admin</span>
     {% if stale %}<strong>{{ stale }}</strong> of these {{ total }} courts show an out-of-date reference price.
     {% else %}The reference prices of all {{ total }} courts are up to date.{% endif %}</span>
-  <button type="submit">Update prices and overdue matches now</button>
+  <button type="submit">Run the maintenance now</button>
 </form>
 {% endif %}
 

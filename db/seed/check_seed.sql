@@ -53,12 +53,16 @@ WITH checks(rule, violations) AS (
     WHERE mp.joined_at < u.created_at OR mp.joined_at < m.created_at OR mp.joined_at > m.starts_at
 
     -- BR-20 / NFR-12: no open match is past its 72-hour window; results inside the window
+    -- (a late result set by an admin, FR-14, is marked by a system message and allowed)
     UNION ALL
     SELECT 'BR-20 results recorded inside the 72-hour window', COUNT(*)
-    FROM matches
-    WHERE (status = 'scheduled' AND ends_at < now() - INTERVAL '72 hours')
-       OR (status = 'completed' AND result_recorded_at > ends_at + INTERVAL '72 hours')
-       OR (status = 'completed' AND ends_at > now())
+    FROM matches m
+    WHERE (m.status = 'scheduled' AND m.ends_at < now() - INTERVAL '72 hours')
+       OR (m.status = 'completed' AND m.result_recorded_at > m.ends_at + INTERVAL '72 hours'
+           AND NOT EXISTS (SELECT 1 FROM messages g
+                            WHERE g.match_id = m.match_id AND g.kind = 'system'
+                              AND g.body LIKE 'Sonuç yönetici tarafından kaydedildi%'))
+       OR (m.status = 'completed' AND m.ends_at > now())
 
     -- BR-14: active members <= max_members, members play the team's sport
     UNION ALL

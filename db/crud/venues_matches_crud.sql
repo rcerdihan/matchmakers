@@ -425,21 +425,25 @@ UPDATE matches m
 RETURNING m.match_id, m.title, m.court_id, m.starts_at, m.ends_at, m.capacity,
           m.court_cost, m.fee_per_player, m.min_skill, m.max_skill;
 
--- @U-M-2  UPDATE: the organizer cancels an upcoming match (FR-13) and a
---         system message is posted in the match room (FR-26), in ONE
---         statement. Cancelling frees the court slot: the exclusion
---         constraint ignores cancelled matches (BR-18).
+-- @U-M-2  UPDATE: the organizer - or an admin (M4) - cancels an upcoming
+--         match (FR-13) and a system message is posted in the match room
+--         (FR-26), in ONE statement. Cancelling frees the court slot: the
+--         exclusion constraint ignores cancelled matches (BR-18).
 WITH cancelled AS (
-    UPDATE matches
+    UPDATE matches m
        SET status = 'cancelled'
-     WHERE match_id     = %(match_id)s
-       AND organizer_id = %(user_id)s
-       AND status       = 'scheduled'
-       AND starts_at    > now()
-    RETURNING match_id, title, status
+     WHERE m.match_id = %(match_id)s
+       AND (m.organizer_id = %(user_id)s
+            OR EXISTS (SELECT 1 FROM users a
+                        WHERE a.user_id = %(user_id)s AND a.role = 'admin' AND a.status = 'active'))
+       AND m.status    = 'scheduled'
+       AND m.starts_at > now()
+    RETURNING m.match_id, m.title, m.status, m.organizer_id
 ), note AS (
     INSERT INTO messages (match_id, kind, body)
-    SELECT match_id, 'system', 'Bu maç organizatör tarafından iptal edildi.'
+    SELECT match_id, 'system',
+           CASE WHEN organizer_id = %(user_id)s THEN 'Bu maç organizatör tarafından iptal edildi.'
+                ELSE 'Bu maç yönetici tarafından iptal edildi.' END
     FROM cancelled
     RETURNING message_id
 )
@@ -447,19 +451,37 @@ SELECT c.match_id, c.title, c.status, (SELECT COUNT(*) FROM note) AS system_mess
 FROM cancelled c;
 
 -- @U-M-3  UPDATE: the organizer records or corrects the final score, only
---         inside the 72-hour window after the end (FR-14, BR-20). The match
---         becomes 'completed'; matches_result_chk and matches_recorded_chk
---         keep score, status and result time consistent.
-UPDATE matches
-   SET score_a            = %(score_a)s,
-       score_b            = %(score_b)s,
-       status             = 'completed',
-       result_recorded_at = now()
- WHERE match_id     = %(match_id)s
-   AND organizer_id = %(user_id)s
-   AND status IN ('scheduled', 'completed')
-   AND now() BETWEEN ends_at AND ends_at + INTERVAL '72 hours'
-RETURNING match_id, status, score_a, score_b, result_recorded_at;
+--         inside the 72-hour window after the end (FR-14, BR-20). An admin
+--         (M4) may record or correct it at any time after the end, also for
+--         an 'unreported' match; a system message in the match room then
+--         records that an admin set the result (traceable, and check_seed
+--         accepts it). The match becomes 'completed'; matches_result_chk and
+--         matches_recorded_chk keep score, status and result time consistent.
+WITH saved AS (
+    UPDATE matches m
+       SET score_a            = %(score_a)s,
+           score_b            = %(score_b)s,
+           status             = 'completed',
+           result_recorded_at = now()
+     WHERE m.match_id = %(match_id)s
+       AND m.ends_at <= now()
+       AND (   (m.organizer_id = %(user_id)s
+                AND m.status IN ('scheduled', 'completed')
+                AND now() <= m.ends_at + INTERVAL '72 hours')
+            OR (m.status IN ('scheduled', 'completed', 'unreported')
+                AND EXISTS (SELECT 1 FROM users a
+                             WHERE a.user_id = %(user_id)s AND a.role = 'admin' AND a.status = 'active')))
+    RETURNING m.match_id, m.status, m.score_a, m.score_b, m.result_recorded_at, m.organizer_id
+), note AS (
+    INSERT INTO messages (match_id, kind, body)
+    SELECT match_id, 'system', 'Sonuç yönetici tarafından kaydedildi: ' || score_a || ' - ' || score_b || '.'
+    FROM saved
+    WHERE organizer_id IS DISTINCT FROM %(user_id)s
+    RETURNING message_id
+)
+SELECT s.match_id, s.status, s.score_a, s.score_b, s.result_recorded_at,
+       (SELECT COUNT(*) FROM note) AS system_messages
+FROM saved s;
 
 -- @U-M-4  UPDATE: the organizer transfers the organizer role of an upcoming
 --         match to another confirmed participant (FR-29), with a system
@@ -491,29 +513,77 @@ SELECT mv.match_id, mv.organizer_id, (SELECT COUNT(*) FROM note) AS system_messa
 FROM moved mv;
 
 -- @D-M-1  DELETE: the organizer deletes a scheduled or cancelled match while
---         nobody else has joined (FR-13). The organizer's participation row
---         and the room messages go with it (ON DELETE CASCADE).
+--         nobody else has joined; an admin (M4) may delete any scheduled or
+--         cancelled match, e.g. a spam match (FR-13). Played matches stay as
+--         history. Participation rows and room messages go with the match
+--         (ON DELETE CASCADE).
 DELETE FROM matches m
- WHERE m.match_id     = %(match_id)s
-   AND m.organizer_id = %(user_id)s
+ WHERE m.match_id = %(match_id)s
    AND m.status IN ('scheduled', 'cancelled')
-   AND NOT EXISTS (SELECT 1 FROM match_participants o
-                    WHERE o.match_id = m.match_id
-                      AND o.user_id <> m.organizer_id
-                      AND o.status = 'confirmed')
+   AND (   (m.organizer_id = %(user_id)s
+            AND NOT EXISTS (SELECT 1 FROM match_participants o
+                             WHERE o.match_id = m.match_id
+                               AND o.user_id <> m.organizer_id
+                               AND o.status = 'confirmed'))
+        OR EXISTS (SELECT 1 FROM users a
+                    WHERE a.user_id = %(user_id)s AND a.role = 'admin' AND a.status = 'active'))
 RETURNING m.match_id, m.title;
+
+
+-- @R-M-3  READ (admin): match management list (FR-13, FR-14). 'upcoming' =
+--         scheduled matches that have not started, 'past' = matches that
+--         ended in the last 30 days (results can be corrected), 'cancelled'.
+--         Optional search by match id, title or venue name.
+SELECT m.match_id, m.title, m.status, m.starts_at, m.ends_at, m.capacity, m.confirmed_count,
+       m.score_a, m.score_b, s.name AS sport, v.venue_id, v.name AS venue, v.district, c.name AS court,
+       pp.first_name || ' ' || pp.last_name AS organizer
+FROM matches m
+JOIN courts c ON c.court_id = m.court_id
+JOIN venues v ON v.venue_id = c.venue_id
+JOIN sports s ON s.sport_id = c.sport_id
+LEFT JOIN player_profiles pp ON pp.user_id = m.organizer_id
+WHERE CASE %(show)s::varchar
+        WHEN 'past'      THEN m.ends_at <= now() AND m.ends_at > now() - INTERVAL '30 days'
+                              AND m.status <> 'cancelled'
+        WHEN 'cancelled' THEN m.status = 'cancelled'
+        ELSE m.status = 'scheduled' AND m.starts_at > now()
+      END
+  AND (%(q)s::varchar IS NULL
+       OR m.match_id::text = %(q)s::varchar
+       OR strpos(name_key(m.title), name_key(%(q)s::varchar)) > 0
+       OR strpos(name_key(v.name), name_key(%(q)s::varchar)) > 0)
+ORDER BY CASE WHEN %(show)s::varchar = 'upcoming' THEN m.starts_at END ASC,
+         m.starts_at DESC, m.match_id
+LIMIT 50;
+
+-- @D-V-1  DELETE (admin): delete a venue that never hosted a match (FR-10).
+--         Its courts go with it (ON DELETE CASCADE). A venue whose courts
+--         have matches, or that another venue was merged into, stays: it is
+--         deactivated instead (U-V-3).
+DELETE FROM venues v
+ WHERE v.venue_id = %(venue_id)s
+   AND NOT EXISTS (SELECT 1 FROM matches m JOIN courts c ON c.court_id = m.court_id
+                    WHERE c.venue_id = v.venue_id)
+   AND NOT EXISTS (SELECT 1 FROM venues d WHERE d.merged_into = v.venue_id)
+   AND EXISTS (SELECT 1 FROM users a
+                WHERE a.user_id = %(user_id)s AND a.role = 'admin' AND a.status = 'active')
+RETURNING v.venue_id, v.name;
 
 
 -- =====================================================================
 --  C. maintenance job (NFR-12, BR-19, BR-20)
 -- =====================================================================
 
--- @J-M-1  JOB: the maintenance job, in ONE statement. (1) A scheduled match
---         whose result window (72 hours after the end, BR-20) has closed
---         without a result becomes 'unreported'; (2) refresh_reference_prices()
---         recomputes every court's reference hourly price (median of the last
---         180 days, BR-19). Returns how many rows each part changed.
---         Idempotent: running it twice changes nothing the second time. Run by
+-- @J-M-1  JOB: the maintenance job (NFR-12), in ONE statement and
+--         idempotent - running it twice changes nothing the second time:
+--         (1) a scheduled match whose result window (72 hours after the end,
+--             BR-20) has closed without a result becomes 'unreported';
+--         (2) a team join request pending for 14 days expires (BR-22); its
+--             end date is the day it expired;
+--         (3) password reset tokens that have expired are deleted (BR-26);
+--         (4) refresh_reference_prices() recomputes every court's reference
+--             hourly price (median of the last 180 days, BR-19).
+--         Returns how many rows each part changed. Run by
 --         'flask --app app venues maintenance' (scheduler) or by an admin on
 --         /venues/prices; the page checks the admin role.
 WITH marked AS (
@@ -522,6 +592,18 @@ WITH marked AS (
      WHERE m.status = 'scheduled'
        AND m.ends_at < now() - INTERVAL '72 hours'
     RETURNING m.match_id
+), expired AS (
+    UPDATE team_members tm
+       SET status = 'expired', ended_at = tm.requested_at + INTERVAL '14 days'
+     WHERE tm.status = 'pending'
+       AND tm.requested_at < now() - INTERVAL '14 days'
+    RETURNING tm.team_id
+), tokens AS (
+    DELETE FROM password_reset_tokens t
+     WHERE t.expires_at < now()
+    RETURNING t.token_hash
 )
 SELECT (SELECT COUNT(*) FROM marked)  AS matches_marked_unreported,
+       (SELECT COUNT(*) FROM expired) AS requests_expired,
+       (SELECT COUNT(*) FROM tokens)  AS tokens_deleted,
        refresh_reference_prices()     AS court_prices_updated;

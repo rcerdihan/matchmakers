@@ -67,7 +67,7 @@ git clone https://github.com/rcerdihan/matchmakers.git
 cd matchmakers
 
 # 1. database
-docker compose up -d                       # starts PostgreSQL 16
+docker compose up -d                       # starts PostgreSQL 16 and the maintenance scheduler
 python db/seed/generate_seed.py            # writes db/seed/seed.sql (standard library only)
 docker compose exec -T db psql -U mm_owner -d matchmakers -v ON_ERROR_STOP=1 -v with_seed=1 -f /db/rebuild.sql
 
@@ -77,7 +77,7 @@ python -m venv .venv
 pip install -r requirements.txt
 cp .env.example .env                       # Windows: copy .env.example .env
 flask --app app run --debug                # http://localhost:5000
-flask --app app venues maintenance         # optional, another terminal: NFR-12 maintenance job (schedule it, e.g. every 10 minutes)
+flask --app app venues maintenance         # optional: run the NFR-12 maintenance job now (the scheduler container runs it every 10 minutes)
 flask --app app teams expire-requests      # optional: expire join requests older than 14 days (FR-30, run daily)
 ```
 
@@ -93,6 +93,14 @@ python -m pytest                           # needs the running database containe
 ```
 
 The tests create a separate database `matchmakers_test`, load the schema and the `mm_app` role into it and drop it at the end; the development data is not touched. They cover guest / player / admin access, CSRF tokens and error pages (`test_access.py`), database constraints (`test_constraints.py`), create, read, update and delete through the pages of every area (`test_crud.py`), and simultaneous requests, including 50 joins for one remaining spot (`test_concurrency.py`). GitHub Actions runs them on every push (`.github/workflows/tests.yml`, NFR-10).
+
+Performance (NFR-04): every response carries a `Server-Timing: app;dur=…` header with the server time of the request, and requests slower than 300 ms are logged. With the app running, the load test sends 20 concurrent guests to the match search and match pages and checks that the 95th percentile stays within 300 ms (standard library only):
+
+```bash
+python tools/nfr04_load_test.py            # --users 20 --requests 25 --url http://127.0.0.1:5000
+```
+
+Maintenance (NFR-12): the `scheduler` service of `docker-compose.yml` runs the maintenance statement J-M-1 every 10 minutes as `mm_app` (`docker compose logs scheduler` shows each run): overdue matches become unreported, team requests older than 14 days expire, expired reset tokens are deleted and court reference prices are refreshed.
 
 ### How it works
 
@@ -123,7 +131,7 @@ Current pages:
 | `/matches/find` | Open match finder with all FR-12 filters: sport, district, venue, date range, my level, max fee, free spots; 20 per page with keyset pagination | complex query Q-05 (FR-12, NFR-04) |
 | `/venues/prices` | Court reference prices: median, min and max hourly price of each court in the last 180 days next to the stored price; admins can run the maintenance job (overdue matches become unreported, 14-day team requests expire, expired reset tokens are deleted, reference prices are refreshed) | complex query Q-07 (FR-10, BR-19); J-M-1 (NFR-12) |
 | `/venues/<id>` | Venue page with its courts and reference prices; add a missing court | R-V-2, R-C-1, C-C-1 (FR-10, FR-31) |
-| `/venues/new` | Add a missing venue with its first court; similar venues are shown first | R-V-3, C-V-1 (FR-31) |
+| `/venues/new` | Add a missing venue with its first court; similar venues are shown first. A player's venue is unverified (5 per day); an admin's venue is verified at once | R-V-3, C-V-1 (FR-10, FR-31) |
 | `/admin/venues` | Admin only: venue review list (unverified / inactive or merged / all) with possible duplicates; verify, deactivate or reactivate | R-V-4, U-V-1, U-V-3 (BR-27, FR-10) |
 | `/admin/venues/<id>/edit` | Admin only: correct a venue, merge a duplicate into the kept venue (its courts move along), manage its courts | R-V-2, U-V-2, U-V-4, R-V-3 (BR-27) |
 | `/admin/venues/<id>/delete` | Admin only: delete a venue where no match was ever played (its courts go with it); otherwise it is deactivated | D-V-1 (FR-10) |

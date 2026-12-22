@@ -19,5 +19,36 @@ services:
       timeout: 3s
       retries: 30
 
+  # NFR-12: runs the maintenance statement J-M-1 every 10 minutes (overdue
+  # matches -> unreported, 14-day team requests expire, expired reset tokens
+  # are deleted, court reference prices are refreshed). The SQL is read from
+  # db/crud/venues_matches_crud.sql, so it is the same statement as the admin
+  # button and 'flask --app app venues maintenance'. It connects as mm_app.
+  scheduler:
+    image: postgres:16
+    container_name: matchmakers-scheduler
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGDATABASE: matchmakers
+      PGUSER: mm_app
+      PGPASSWORD: ${MM_APP_PASSWORD:-change-me}
+      MAINTENANCE_EVERY_SECONDS: 600
+    volumes:
+      - ./db:/db:ro
+    restart: unless-stopped
+    entrypoint: ["bash", "-c"]
+    command:
+      - |
+        while true; do
+          echo "$$(date -u '+%Y-%m-%d %H:%M:%S') UTC maintenance (NFR-12):"
+          awk '/^-- @J-M-1/{p=1} /^-- @/ && !/^-- @J-M-1/{p=0} p' /db/crud/venues_matches_crud.sql \
+            | tr -d '\r' | psql -X -q -v ON_ERROR_STOP=1 -f - \
+            || echo "  skipped: the database is not built yet"
+          sleep "$$MAINTENANCE_EVERY_SECONDS"
+        done
+
 volumes:
   pgdata:

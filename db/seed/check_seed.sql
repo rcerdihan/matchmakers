@@ -138,7 +138,8 @@ WITH checks(rule, violations) AS (
     -- FR-31: at most 5 player-added venues per user and day
     UNION ALL
     SELECT 'FR-31 at most 5 player-added venues per user per day', COUNT(*)
-    FROM (SELECT created_by, created_at::date FROM venues WHERE created_by IS NOT NULL
+    FROM (SELECT v.created_by, v.created_at::date FROM venues v
+            JOIN users u ON u.user_id = v.created_by AND u.role = 'player'
           GROUP BY 1, 2 HAVING COUNT(*) > 5) x
 )
 SELECT rule, violations, CASE WHEN violations = 0 THEN 'ok' ELSE 'FAIL' END AS result

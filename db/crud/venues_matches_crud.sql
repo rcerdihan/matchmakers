@@ -100,18 +100,27 @@ LIMIT 10;
 --         court). It starts 'unverified' (BR-27) and can be used at once.
 --         Refused (0 rows) when the player already added 5 venues in the
 --         last 24 hours or has no player profile.
+--         An admin creates venues too (FR-10): without the daily limit, and
+--         the venue is 'verified' at once (an admin is the one who verifies).
 --         venues_name_uq rejects the same name in the same city/district
 --         (BR-07); venues_coords_chk rejects only one of lat/lon.
-WITH allowed AS (
-    SELECT 1
-    WHERE EXISTS (SELECT 1 FROM player_profiles WHERE user_id = %(user_id)s)
-      AND (SELECT COUNT(*) FROM venues
-            WHERE created_by = %(user_id)s
-              AND created_at > now() - INTERVAL '24 hours') < 5
+WITH me AS (
+    SELECT (u.role = 'admin' AND u.status = 'active') AS is_admin
+    FROM users u
+    WHERE u.user_id = %(user_id)s
+), allowed AS (
+    SELECT m.is_admin
+    FROM me m
+    WHERE m.is_admin
+       OR (EXISTS (SELECT 1 FROM player_profiles WHERE user_id = %(user_id)s)
+           AND (SELECT COUNT(*) FROM venues
+                 WHERE created_by = %(user_id)s
+                   AND created_at > now() - INTERVAL '24 hours') < 5)
 ), new_venue AS (
-    INSERT INTO venues (name, city, district, address, latitude, longitude, created_by)
-    SELECT %(name)s, %(city)s, %(district)s, %(address)s, %(latitude)s, %(longitude)s, %(user_id)s
-    FROM allowed
+    INSERT INTO venues (name, city, district, address, latitude, longitude, status, created_by)
+    SELECT %(name)s, %(city)s, %(district)s, %(address)s, %(latitude)s, %(longitude)s,
+           CASE WHEN a.is_admin THEN 'verified' ELSE 'unverified' END, %(user_id)s
+    FROM allowed a
     RETURNING venue_id, name, city, district, status, created_at
 ), new_court AS (
     INSERT INTO courts (venue_id, sport_id, name, is_indoor, created_by)
@@ -529,6 +538,47 @@ DELETE FROM matches m
                     WHERE a.user_id = %(user_id)s AND a.role = 'admin' AND a.status = 'active'))
 RETURNING m.match_id, m.title;
 
+
+-- @U-M-5  UPDATE: before an account is deleted (FR-04), every upcoming match
+--         the user organizes passes to its earliest-joined other confirmed
+--         participant (ties: lowest user id), who is told by a system
+--         message; a match without another participant is cancelled
+--         (FR-29, BR-21). Run in the same transaction as the account
+--         deletion, before it. Returns one row per affected match.
+WITH mine AS (
+    SELECT m.match_id,
+           (SELECT o.user_id FROM match_participants o
+             WHERE o.match_id = m.match_id AND o.status = 'confirmed'
+               AND o.user_id <> m.organizer_id
+             ORDER BY o.joined_at, o.user_id
+             LIMIT 1) AS heir
+    FROM matches m
+    WHERE m.organizer_id = %(user_id)s
+      AND m.status = 'scheduled'
+      AND m.starts_at > now()
+    FOR UPDATE OF m
+), handed AS (
+    UPDATE matches m
+       SET organizer_id = x.heir
+      FROM mine x
+     WHERE m.match_id = x.match_id AND x.heir IS NOT NULL
+    RETURNING m.match_id, m.organizer_id
+), cancelled AS (
+    UPDATE matches m
+       SET status = 'cancelled'
+      FROM mine x
+     WHERE m.match_id = x.match_id AND x.heir IS NULL
+    RETURNING m.match_id
+), notes AS (
+    INSERT INTO messages (match_id, kind, body)
+    SELECT match_id, 'system', 'Organizatör hesabını sildi; organizatörlük en erken katılan oyuncuya geçti.' FROM handed
+    UNION ALL
+    SELECT match_id, 'system', 'Organizatör hesabını sildiği için maç iptal edildi.' FROM cancelled
+    RETURNING message_id
+)
+SELECT match_id, 'handed over' AS outcome, organizer_id AS new_organizer FROM handed
+UNION ALL
+SELECT match_id, 'cancelled', NULL FROM cancelled;
 
 -- @R-M-3  READ (admin): match management list (FR-13, FR-14). 'upcoming' =
 --         scheduled matches that have not started, 'past' = matches that

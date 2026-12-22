@@ -14,15 +14,37 @@ in routes.py and participation.py.
 """
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
+from time import perf_counter
 
 import psycopg
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, current_app, flash, g, redirect, render_template, request, url_for
 
 from .db import execute, query, query_one
 from .helpers import current_user, flash_result, is_admin, me_id, to_int
 from .sql import load
 
 bp = Blueprint("venues", __name__)
+
+
+# NFR-04 (b): server response time of every request, from the moment Flask
+# receives it until the response is ready. It is sent back in the standard
+# Server-Timing header (visible in the browser's network tab) and read by
+# tools/nfr04_load_test.py; requests slower than 300 ms are logged.
+@bp.before_app_request
+def _start_timer():
+    g.request_started = perf_counter()
+
+
+@bp.after_app_request
+def _server_timing(response):
+    started = g.pop("request_started", None)
+    if started is not None:
+        ms = (perf_counter() - started) * 1000
+        response.headers["Server-Timing"] = f"app;dur={ms:.1f}"
+        if ms > 300:
+            current_app.logger.warning("slow request (NFR-04): %s %s %.0f ms", request.method, request.path, ms)
+    return response
+
 
 
 def V():
@@ -244,7 +266,7 @@ def _venue_form():
 def _venue_refusal(user_id):
     """C-V-1 returned 0 rows: tell which FR-31 rule failed."""
     if query_one(HAS_PROFILE_SQL, {"user_id": user_id}) is None:
-        return "only players with a player profile can add venues (admin accounts have none)."
+        return "only players and admins can add venues."
     return "you can add at most 5 venues in 24 hours."
 
 
@@ -268,7 +290,9 @@ def new_venue():
                 except psycopg.Error as err:
                     _db_error(err)
                 else:
-                    if flash_result(rows, "Venue added (unverified until an admin checks it).",
+                    ok = ("Venue added and verified." if rows and rows[0]["status"] == "verified"
+                          else "Venue added (unverified until an admin checks it).")
+                    if flash_result(rows, ok,
                                     "Not added: " + _venue_refusal(p["user_id"])):
                         return redirect(url_for("venues.venue_page", venue_id=rows[0]["venue_id"]))
     return render_template("venues/new.html", form=form, similar=similar,

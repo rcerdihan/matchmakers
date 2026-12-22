@@ -16,6 +16,10 @@
   {% if m.description %}<p class="muted" style="margin:8px 0 0">{{ m.description }}</p>{% endif %}
 </div>
 
+{% if me and m.organizer_id == me.user_id %}
+  <p><a href="{{ url_for('lineup.lineup', match_id=m.match_id) }}">Manage players: sides, removal, attendance</a></p>
+{% endif %}
+
 {% if not me %}
   <p><a href="{{ url_for('accounts.login') }}">Log in</a> or <a href="{{ url_for('accounts.register') }}">register</a> to join this match and see who is playing.</p>
 {% elif mine and mine.status == 'confirmed' %}

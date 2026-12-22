@@ -1,6 +1,6 @@
 -- =====================================================================
 --  Raw SQL CRUD - Participation & skills (Yusuf Cavus)
---  Tables: player_sports (FR-15), match_participants (FR-16, FR-17, FR-28)
+--  Tables: player_sports (FR-15), match_participants (FR-16 – FR-18, FR-28)
 --
 --  Every statement uses named placeholders (%(name)s) exactly as psycopg
 --  binds them from Flask (NFR-03): user input is never concatenated.
@@ -199,3 +199,109 @@ RETURNING mp.match_id, mp.user_id, mp.status;
 
 -- Note: participation rows are never hard-deleted by players; they are
 -- removed only together with their match (ON DELETE CASCADE, BR-15).
+
+
+-- =====================================================================
+--  C. match_participants - organizer actions (FR-18; BR-09, BR-12, BR-21)
+--     Every statement joins matches with organizer_id = %(user_id)s, so
+--     only the organizer of the match can run it: for anybody else it
+--     reads or changes 0 rows (NFR-02).
+-- =====================================================================
+
+-- @R-MP-3  READ: line-up page of the organizer. All confirmed players with
+--          their level in the match's sport, guests, side and attendance,
+--          plus a suggested side: players are ordered by level and dealt
+--          A, B, B, A, A, B, B, A ... (snake draft), so both sides get a
+--          similar sum of levels. suggested_total is that sum per side;
+--          guests play on their host's side with the host's level (FR-28).
+SELECT s.*,
+       SUM(s.level * (1 + s.guest_count)) OVER (PARTITION BY s.suggested_side) AS suggested_total
+  FROM (SELECT r.*,
+               CASE WHEN mod(r.pick, 4) IN (0, 1) THEN 'A' ELSE 'B' END AS suggested_side
+          FROM (SELECT mp.user_id,
+                       pp.first_name || ' ' || pp.last_name AS player,
+                       COALESCE(ps.skill_level, 3) AS level,
+                       mp.guest_count, mp.guest_note, mp.team_side, mp.attended,
+                       (mp.user_id = m.organizer_id) AS is_organizer,
+                       ROW_NUMBER() OVER (ORDER BY COALESCE(ps.skill_level, 3) DESC,
+                                                   mp.joined_at, mp.user_id) AS pick
+                  FROM match_participants mp
+                  JOIN matches m               ON m.match_id = mp.match_id
+                  JOIN courts c                ON c.court_id = m.court_id
+                  LEFT JOIN player_profiles pp ON pp.user_id = mp.user_id
+                  LEFT JOIN player_sports ps   ON ps.user_id = mp.user_id AND ps.sport_id = c.sport_id
+                 WHERE mp.match_id    = %(match_id)s
+                   AND m.organizer_id = %(user_id)s
+                   AND mp.status      = 'confirmed') r) s
+ ORDER BY s.level DESC, s.pick;
+
+-- @U-MP-3  UPDATE: apply the suggested sides of @R-MP-3 to all confirmed
+--          players in one statement (FR-18). Only while the match is
+--          scheduled; mp_side_chk allows only 'A' and 'B'.
+UPDATE match_participants mp
+   SET team_side = CASE WHEN mod(d.pick, 4) IN (0, 1) THEN 'A' ELSE 'B' END
+  FROM (SELECT p.user_id,
+               ROW_NUMBER() OVER (ORDER BY COALESCE(ps.skill_level, 3) DESC,
+                                           p.joined_at, p.user_id) AS pick
+          FROM match_participants p
+          JOIN matches m             ON m.match_id = p.match_id
+          JOIN courts c              ON c.court_id = m.court_id
+          LEFT JOIN player_sports ps ON ps.user_id = p.user_id AND ps.sport_id = c.sport_id
+         WHERE p.match_id    = %(match_id)s
+           AND p.status      = 'confirmed'
+           AND m.organizer_id = %(user_id)s
+           AND m.status      = 'scheduled') d
+ WHERE mp.match_id = %(match_id)s
+   AND mp.user_id  = d.user_id
+RETURNING mp.user_id, mp.team_side;
+
+-- @U-MP-4  UPDATE: the organizer moves one player to side A or B, or
+--          clears the side (NULL), while the match is scheduled (FR-18).
+UPDATE match_participants mp
+   SET team_side = %(team_side)s
+  FROM matches m
+ WHERE mp.match_id     = m.match_id
+   AND mp.match_id     = %(match_id)s
+   AND mp.user_id      = %(player_id)s
+   AND mp.status       = 'confirmed'
+   AND m.organizer_id  = %(user_id)s
+   AND m.status        = 'scheduled'
+RETURNING mp.user_id, mp.team_side;
+
+-- @U-MP-5  UPDATE (soft delete): the organizer removes a player before the
+--          match starts (FR-18). The row is kept as 'removed' (BR-09), so
+--          the join statement C-MP-1b never lets the player back; guests leave with
+--          the player and the trigger frees all their spots (BR-10).
+--          Run after @C-MP-1a (match row locked). The organizer cannot
+--          remove themself (BR-21).
+UPDATE match_participants mp
+   SET status      = 'removed',
+       guest_count = 0,
+       guest_note  = NULL,
+       team_side   = NULL
+  FROM matches m
+ WHERE mp.match_id     = m.match_id
+   AND mp.match_id     = %(match_id)s
+   AND mp.user_id      = %(player_id)s
+   AND mp.status       = 'confirmed'
+   AND m.organizer_id  = %(user_id)s
+   AND mp.user_id     <> m.organizer_id
+   AND m.status        = 'scheduled'
+   AND m.starts_at     > now()
+RETURNING mp.match_id, mp.user_id, mp.status;
+
+-- @U-MP-6  UPDATE: the organizer records attendance after the start, within
+--          the 72-hour result window (FR-18, BR-20). One statement for the
+--          whole form: players in %(present)s get TRUE, the other confirmed
+--          players FALSE (no-show). mp_attended_chk allows attendance only
+--          on confirmed rows (BR-12); Q-09 ranks players by it.
+UPDATE match_participants mp
+   SET attended = (mp.user_id = ANY (%(present)s::bigint[]))
+  FROM matches m
+ WHERE mp.match_id     = m.match_id
+   AND mp.match_id     = %(match_id)s
+   AND mp.status       = 'confirmed'
+   AND m.organizer_id  = %(user_id)s
+   AND m.status       IN ('scheduled', 'completed')
+   AND now() BETWEEN m.starts_at AND m.ends_at + INTERVAL '72 hours'
+RETURNING mp.user_id, mp.attended;

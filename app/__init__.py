@@ -54,7 +54,7 @@ def create_app(test_config=None):
     db.init_app(app)
     app.jinja_env.add_extension(CsrfForms)
 
-    from . import accounts, catalog, messages, participation, routes, stats, teams, venues
+    from . import accounts, catalog, lineup, messages, participation, routes, stats, teams, venues
     app.register_blueprint(accounts.bp)
     app.register_blueprint(routes.bp)
     app.register_blueprint(catalog.bp)
@@ -62,6 +62,7 @@ def create_app(test_config=None):
     app.register_blueprint(teams.bp)
     app.register_blueprint(participation.bp)
     app.register_blueprint(stats.bp)
+    app.register_blueprint(lineup.bp)
     app.register_blueprint(venues.bp)
 
     @app.before_request

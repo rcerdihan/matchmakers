@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Players · {{ m.title }} · MatchMakers{% endblock %}
+{% block content %}
+<h1>Manage players <span class="badge">{{ m.status }}</span></h1>
+<div class="card">
+  <div><a href="{{ url_for('play.match_page', match_id=m.match_id) }}">{{ m.title }}</a> · {{ m.sport }}</div>
+  <div>{{ m.starts_at.strftime('%d.%m.%Y %a %H:%M') }}–{{ m.ends_at.strftime('%H:%M') }}
+       · {{ m.confirmed_count }} / {{ m.capacity }} spots taken</div>
+  <div class="muted">Current sides:
+    {% for side in ['A', 'B', '-'] if side in totals %}
+      {{ 'no side' if side == '-' else 'side ' ~ side }}: {{ totals[side].players }} players, level sum {{ totals[side].level }}{{ '' if loop.last else ' · ' }}
+    {% endfor %}</div>
+</div>
+
+{% if m.status == 'scheduled' %}
+<form class="card row" method="post" action="{{ url_for('lineup.auto_sides', match_id=m.match_id) }}">
+  <div>Suggested balanced sides (players ordered by level, dealt A, B, B, A …):
+    side A level sum {{ suggested.get('A', 0) }} · side B level sum {{ suggested.get('B', 0) }}</div>
+  <button type="submit">Apply suggested sides</button>
+</form>
+{% endif %}
+
+<form id="attendance" method="post" action="{{ url_for('lineup.record_attendance', match_id=m.match_id) }}"></form>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Player</th><th class="num">Level</th><th class="num">Guests</th><th>Suggested</th><th>Side</th>
+    <th>Attended</th><th></th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td>{{ r.player }}{% if r.is_organizer %} <span class="badge">organizer</span>{% endif %}</td>
+      <td class="num">{{ r.level }}</td>
+      <td class="num">{{ r.guest_count or '' }}</td>
+      <td>{{ r.suggested_side }}</td>
+      <td>
+        {% if m.status == 'scheduled' %}
+        <form class="inline" method="post" action="{{ url_for('lineup.set_side', match_id=m.match_id, player_id=r.user_id) }}">
+          <select name="team_side">
+            <option value="" {% if not r.team_side %}selected{% endif %}>–</option>
+            <option {% if r.team_side == 'A' %}selected{% endif %}>A</option>
+            <option {% if r.team_side == 'B' %}selected{% endif %}>B</option>
+          </select>
+          <button type="submit">Save</button>
+        </form>
+        {% else %}{{ r.team_side or '' }}{% endif %}
+      </td>
+      <td>
+        {% if m.attendance_open %}
+          <input type="checkbox" form="attendance" name="present" value="{{ r.user_id }}"
+                 {% if r.attended or (r.attended is none) %}checked{% endif %}>
+        {% endif %}
+        {% if r.attended is true %}came{% elif r.attended is false %}no-show{% endif %}
+      </td>
+      <td>
+        {% if m.before_start and not r.is_organizer %}
+        <form class="inline" method="post" action="{{ url_for('lineup.remove_player', match_id=m.match_id, player_id=r.user_id) }}">
+          <button class="link danger" type="submit">Remove</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="muted">No confirmed players.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if m.attendance_open %}
+  <p><button type="submit" form="attendance">Save attendance</button>
+     <span class="muted">Ticked players came; the others are recorded as no-show. Attendance counts in the reliability leaderboard (Q-09).</span></p>
+{% else %}
+  <p class="muted">Attendance can be recorded from the start of the match until 72 hours after its end.</p>
+{% endif %}
+{% endblock %}

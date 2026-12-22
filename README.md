@@ -112,6 +112,7 @@ Current pages:
 | `/me/matches` | My upcoming and past matches | R-MP-2 (FR-19) |
 | `/me/sports` | My sports: add, edit level / position / looking for a team, remove | C/R/U/D-PS-1 (FR-15) |
 | `/me/stats` | My statistics per sport and the reliability leaderboard of a sport | `complex_queries_m2.sql` Q-08 (`v_player_stats`), Q-09 (FR-19) |
+| `/matches/<id>/lineup` | Organizer only: balanced A/B sides (suggested by level, or set per player), remove a player before the start, record attendance | R-MP-3, U-MP-3 – U-MP-6 (FR-18) |
 | `/teams` | Team search by sport, city, district, average member level and recruiting flag; admins can expire old join requests | `teams.sql` R1, U8 (FR-22, FR-30) |
 | `/teams/for-me` | Recruiting teams for me: closest average level first, marks teams that miss my position | complex query Q-10 (FR-22) |
 | `/teams/new` | Create a team (creator becomes captain) | C1 (FR-20) |

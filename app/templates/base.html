@@ -34,6 +34,7 @@
     form.stack label.check { flex-direction:row; align-items:center; gap:8px; color:var(--fg); }
     button.link { background:none; border:none; padding:0; color:var(--accent); cursor:pointer; }
     button.danger { color:#b42318; }
+    .field-error { color:#b42318; }
     .badge { display:inline-block; font-size:12px; padding:1px 8px; border:1px solid var(--line); background:#fafbfc; }
     .row { display:flex; gap:12px; flex-wrap:wrap; align-items:end; }
     h2 { font-size:17px; margin:24px 0 10px; }
@@ -44,8 +45,8 @@
   <header>
     <nav>
       <span class="brand">MatchMakers</span>
-      <a href="{{ url_for('main.index') }}">Database</a>
       {% if me %}
+      <a href="{{ url_for('main.index') }}">Database</a>
       <a href="{{ url_for('main.matches') }}">Open matches</a>
       <a href="{{ url_for('venues.find_matches') }}">Find a match</a>
       <a href="{{ url_for('venues.venue_list') }}">Venues</a>
@@ -66,6 +67,10 @@
         <button class="link" type="submit">Log out</button>
       </form>
       {% else %}
+      <a href="{{ url_for('main.matches') }}">Open matches</a>
+      <a href="{{ url_for('venues.find_matches') }}">Find a match</a>
+      <a href="{{ url_for('venues.venue_list') }}">Venues</a>
+      <a href="{{ url_for('catalog.sports') }}">Sports</a>
       <a href="{{ url_for('accounts.login') }}">Log in</a>
       <a href="{{ url_for('accounts.register') }}">Register</a>
       {% endif %}

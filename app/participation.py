@@ -12,8 +12,8 @@ from datetime import datetime, timezone
 import psycopg
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
-from .db import execute, query, query_one, transaction
-from .helpers import flash_db_error, flash_result, me_id, to_int
+from .db import execute, query, query_one, run_transaction
+from .helpers import current_user, flash_db_error, flash_result, me_id, to_int
 from .sql import load
 
 bp = Blueprint("play", __name__)
@@ -128,14 +128,22 @@ def delete_sport(sport_id):
 
 @bp.get("/matches/<int:match_id>")
 def match_page(match_id):
-    """Match details + R-MP-1 participants + my join/guest/leave forms."""
+    """Match details + R-MP-1 participants + my join/guest/leave forms.
+    Guests can open upcoming matches; names and notes are left out for them."""
     p = {"match_id": match_id, "user_id": me_id()}
     match = query_one(MATCH_SQL, p)
     if match is None:
         abort(404)
+    participants = query(P()["R-MP-1"], p)
+    if current_user() is None:
+        if match["status"] != "scheduled":
+            return redirect(url_for("accounts.login"))
+        match["organizer"] = None
+        participants = [{**x, "player": f"Player {i}", "guest_note": None}
+                        for i, x in enumerate(participants, 1)]
     return render_template(
         "play/match.html", m=match,
-        participants=query(P()["R-MP-1"], p),
+        participants=participants,
         mine=query_one(MY_PARTICIPATION_SQL, p),
         my_level=query_one(MY_LEVEL_SQL, {**p, "sport_id": match["sport_id"]}),
         positions=[x for x in query(POSITIONS_SQL) if x["sport_id"] == match["sport_id"]],
@@ -180,13 +188,16 @@ def join(match_id):
          "position_id": to_int(request.form.get("position_id"))}
     if p["guest_count"] == 0:
         p["guest_note"] = None
+
+    def work(conn):
+        m = conn.execute(P()["C-MP-1a"], p).fetchone()
+        if m is None:
+            abort(404)
+        rows = conn.execute(P()["C-MP-1b"], p).fetchall()
+        return rows, None if rows else _join_refusal(conn, m, p)
+
     try:
-        with transaction() as conn:
-            m = conn.execute(P()["C-MP-1a"], p).fetchone()
-            if m is None:
-                abort(404)
-            rows = conn.execute(P()["C-MP-1b"], p).fetchall()
-            reason = None if rows else _join_refusal(conn, m, p)
+        rows, reason = run_transaction(work)
     except psycopg.Error as err:
         flash_db_error(err)
     else:
@@ -202,10 +213,13 @@ def change_guests(match_id):
     p = {"match_id": match_id, "user_id": me_id(),
          "guest_count": to_int(request.form.get("guest_count")) or 0,
          "guest_note": request.form.get("guest_note", "").strip() or None}
+
+    def work(conn):
+        conn.execute(P()["C-MP-1a"], p)
+        return conn.execute(P()["U-MP-1"], p).fetchall()
+
     try:
-        with transaction() as conn:
-            conn.execute(P()["C-MP-1a"], p)
-            rows = conn.execute(P()["U-MP-1"], p).fetchall()
+        rows = run_transaction(work)
     except psycopg.Error as err:
         flash_db_error(err)
     else:
@@ -218,10 +232,13 @@ def change_guests(match_id):
 def leave(match_id):
     """C-MP-1a + U-MP-2: leave the match, guests leave too (FR-17)."""
     p = {"match_id": match_id, "user_id": me_id()}
+
+    def work(conn):
+        m = conn.execute(P()["C-MP-1a"], p).fetchone()
+        return m, conn.execute(P()["U-MP-2"], p).fetchall()
+
     try:
-        with transaction() as conn:
-            m = conn.execute(P()["C-MP-1a"], p).fetchone()
-            rows = conn.execute(P()["U-MP-2"], p).fetchall()
+        m, rows = run_transaction(work)
     except psycopg.Error as err:
         flash_db_error(err)
     else:

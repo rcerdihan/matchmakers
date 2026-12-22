@@ -4,7 +4,7 @@
 <h1>{{ sport.name }} {% if not sport.is_active %}<span class="badge">inactive</span>{% endif %}</h1>
 <div class="card">{{ sport.default_team_size }} player{{ '' if sport.default_team_size == 1 else 's' }} per side
   · default match capacity {{ 2 * sport.default_team_size }}
-  · <a href="{{ url_for('catalog.players', sport_id=sport.sport_id) }}">find players</a>
+  {% if me %}· <a href="{{ url_for('catalog.players', sport_id=sport.sport_id) }}">find players</a>{% endif %}
   · <a href="{{ url_for('main.matches', sport_id=sport.sport_id) }}">open matches</a></div>
 
 <h2>Positions</h2>

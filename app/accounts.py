@@ -24,8 +24,8 @@ def account_csrf():
     return session["account_csrf"]
 
 
-@bp.before_request
 def validate_form_token():
+    """Runs before every request of the app (registered in create_app)."""
     if request.method == "POST":
         supplied = request.form.get("csrf_token", "").encode()
         if not compare_digest(supplied, account_csrf().encode()):

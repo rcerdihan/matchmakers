@@ -7,16 +7,18 @@
 <div class="card">
   <div>{{ m.sport }} · {{ m.venue }} / {{ m.court }} · {{ m.district }}</div>
   <div>{{ m.starts_at.strftime('%d.%m.%Y %a %H:%M') }}–{{ m.ends_at.strftime('%H:%M') }}
-       · organizer {{ m.organizer }}
-       · <a href="{{ url_for('messages.match_room', room_id=m.match_id) }}">message room</a></div>
+       {% if me %}· organizer {{ m.organizer }}
+       · <a href="{{ url_for('messages.match_room', room_id=m.match_id) }}">message room</a>{% endif %}</div>
   <div>{{ m.confirmed_count }} / {{ m.capacity }} spots taken ({{ m.free_spots }} free)
        · level {% if m.min_skill %}{{ m.min_skill }}–{{ m.max_skill }}{% else %}any{% endif %}
        · {{ '%.0f'|format(m.fee_per_player) }} TL per player
-       · your level: {{ my_level.skill_level if my_level else 'sport not in your profile' }}</div>
+       {% if me %}· your level: {{ my_level.skill_level if my_level else 'sport not in your profile' }}{% endif %}</div>
   {% if m.description %}<p class="muted" style="margin:8px 0 0">{{ m.description }}</p>{% endif %}
 </div>
 
-{% if mine and mine.status == 'confirmed' %}
+{% if not me %}
+  <p><a href="{{ url_for('accounts.login') }}">Log in</a> or <a href="{{ url_for('accounts.register') }}">register</a> to join this match and see who is playing.</p>
+{% elif mine and mine.status == 'confirmed' %}
   <div class="row">
     <form class="row card" method="post" action="{{ url_for('play.change_guests', match_id=m.match_id) }}">
       <label>Guests

@@ -8,7 +8,7 @@
   <label>Sport
     <select name="sport_id">
       {% for s in sports %}
-        <option value="{{ s.sport_id }}" {% if s.sport_id == f.sport_id %}selected{% endif %}>{{ s.name }}{% if s.sport_id not in my_sport_ids %} (not in my sports){% endif %}</option>
+        <option value="{{ s.sport_id }}" {% if s.sport_id == f.sport_id %}selected{% endif %}>{{ s.name }}{% if me and s.sport_id not in my_sport_ids %} (not in my sports){% endif %}</option>
       {% endfor %}
     </select>
   </label>
@@ -23,9 +23,18 @@
   <label>From <input type="date" name="from" value="{{ f['from'] }}"></label>
   <label>To <input type="date" name="to" value="{{ f.to }}"></label>
   <label>Max fee (TL) <input type="number" name="max_fee" min="0" step="10" value="{{ f.max_fee }}" style="width:110px"></label>
+  {% if not me %}
+  <label>Level
+    <select name="level">
+      <option value="">Any</option>
+      {% for n in range(1, 6) %}<option {% if n == my_level %}selected{% endif %}>{{ n }}</option>{% endfor %}
+    </select>
+  </label>
+  {% else %}
   <label class="check" style="flex-direction:row;align-items:center;gap:6px">
     <input type="checkbox" name="fits" {% if f.fits %}checked{% endif %} {% if my_level is none %}disabled{% endif %}>
     Fits my level{% if my_level is not none %} ({{ my_level }}){% endif %}</label>
+  {% endif %}
   <label class="check" style="flex-direction:row;align-items:center;gap:6px">
     <input type="checkbox" name="free" {% if f.free %}checked{% endif %}> Free spots only</label>
   <button type="submit">Search</button>
@@ -36,7 +45,7 @@
   · <a href="{{ url_for('venues.find_matches', **dict(f, venue_id='')) }}">all venues</a></p>
 {% endif %}
 <p class="muted">Upcoming matches, earliest first, 20 per page.
-  {% if my_level is none %}The sport is not in your profile, so the level filter is off.{% endif %}
+  {% if me and my_level is none %}The sport is not in your profile, so the level filter is off.{% endif %}
   Page {{ page }}: {{ rows|length }} match{{ '' if rows|length == 1 else 'es' }}.</p>
 
 <div class="table-wrap">

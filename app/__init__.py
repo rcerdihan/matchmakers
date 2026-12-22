@@ -5,9 +5,38 @@ Raw, parameterized SQL through psycopg 3 - no ORM.
 import os
 import secrets
 
-from flask import Flask, redirect, request, url_for
+import psycopg
+from flask import Flask, g, redirect, render_template, request, url_for
+from werkzeug.exceptions import HTTPException
 
 from . import db
+from .helpers import CsrfForms, current_user
+
+# Pages a guest may open: sports, venues and upcoming matches (NFR-02).
+# Every other page sends an anonymous visitor to /login.
+PUBLIC_ENDPOINTS = {
+    None, "static", "accounts.register", "accounts.login",
+    "main.matches", "venues.find_matches", "play.match_page",
+    "venues.venue_list", "venues.venue_page", "venues.popular_venues", "venues.court_prices",
+    "catalog.sports", "catalog.sport_page",
+}
+ERROR_TEXTS = {
+    400: ("Request not accepted", "The form has expired or a value is not valid. "
+                                  "Go back, reload the page and try again."),
+    403: ("Not allowed", "Your account does not have permission for this page."),
+    404: ("Page not found", "The address is wrong, or the item was deleted."),
+    405: ("Not possible", "This address cannot be opened directly. Use the buttons on the pages."),
+    500: ("Something went wrong", "Nothing was saved. Please try again."),
+    503: ("Not available right now", "The database did not answer. Please try again in a minute."),
+}
+
+
+def error_page(code):
+    """Custom error page: a clear message, never a stack trace (NFR-07)."""
+    if code >= 500:
+        g.me = None                     # do not query the database again for the menu
+    title, text = ERROR_TEXTS.get(code, ("Request failed", "Please try again."))
+    return render_template("error.html", code=code, title=title, text=text), code
 
 
 def create_app(test_config=None):
@@ -23,6 +52,7 @@ def create_app(test_config=None):
         app.config.update(test_config)
 
     db.init_app(app)
+    app.jinja_env.add_extension(CsrfForms)
 
     from . import accounts, catalog, messages, participation, routes, stats, teams, venues
     app.register_blueprint(accounts.bp)
@@ -34,16 +64,30 @@ def create_app(test_config=None):
     app.register_blueprint(stats.bp)
     app.register_blueprint(venues.bp)
 
-    from .helpers import current_user
-
     @app.before_request
     def require_login():
-        if request.endpoint not in (None, "static", "accounts.register", "accounts.login"):
-            if current_user() is None:
-                return redirect(url_for("accounts.login"))
+        if request.endpoint not in PUBLIC_ENDPOINTS and current_user() is None:
+            return redirect(url_for("accounts.login"))
+
+    app.before_request(accounts.validate_form_token)      # every POST needs the token (NFR-01)
 
     @app.context_processor
     def inject_user():
         return {"me": current_user()}
+
+    @app.errorhandler(HTTPException)
+    def http_error(err):
+        return error_page(err.code)
+
+    @app.errorhandler(psycopg.DataError)
+    def bad_value(err):
+        """For example an id in the address that is larger than the column type."""
+        return error_page(400)
+
+    @app.errorhandler(psycopg.OperationalError)
+    def database_unavailable(err):
+        """Connection lost, no free connection, or the 5 s statement timeout."""
+        app.logger.error("database unavailable: %s", err)
+        return error_page(503)
 
     return app

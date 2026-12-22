@@ -19,7 +19,7 @@ import psycopg
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
 from .db import execute, query, query_one
-from .helpers import flash_result, is_admin, me_id, to_int
+from .helpers import current_user, flash_result, is_admin, me_id, to_int
 from .sql import load
 
 bp = Blueprint("venues", __name__)
@@ -483,6 +483,9 @@ def find_matches():
         flash("The end date is before the start date; showing one day.", "error")
         date_to = date_from
     fits_me = a.get("fits") == "on" if searched else True
+    if current_user() is None:                     # a guest types the level instead
+        my_level = to_int(a.get("level"))
+        my_level, fits_me = my_level if my_level in range(1, 6) else None, True
     free_only = a.get("free") == "on" if searched else True
     params = {
         "user_id": me_id(), "sport_id": sport_id, "city": "İstanbul",
@@ -497,7 +500,7 @@ def find_matches():
     page = to_int(a.get("page")) or 1
     base = {"searched": "1", "sport_id": sport_id, "district": params["district"] or "",
             "venue_id": params["venue_id"] or "", "from": date_from.isoformat(), "to": date_to.isoformat(),
-            "max_fee": a.get("max_fee") or "", "fits": "on" if fits_me else "", "free": "on" if free_only else ""}
+            "max_fee": a.get("max_fee") or "", "level": a.get("level") or "", "fits": "on" if fits_me else "", "free": "on" if free_only else ""}
     next_args = ({**base, "page": page + 1, "after_s": rows[-1]["starts_at"].isoformat(),
                   "after_id": rows[-1]["match_id"]} if len(rows) == 20 else None)
     venue = query_one(V()["R-V-2"], {"venue_id": params["venue_id"]}) if params["venue_id"] else None

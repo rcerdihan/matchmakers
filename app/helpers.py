@@ -1,6 +1,9 @@
 """Small helpers shared by the route modules."""
+import re
+
 import psycopg
 from flask import flash, g, session
+from jinja2.ext import Extension
 
 from .db import query_one
 
@@ -25,12 +28,28 @@ def current_user():
 
 
 def me_id():
-    return current_user()["user_id"]
+    """My user_id, or None for a guest."""
+    user = current_user()
+    return user["user_id"] if user else None
 
 
 def is_admin():
     """Only decides what the page shows: the SQL checks the role again (NFR-02)."""
-    return current_user()["role"] == "admin"
+    user = current_user()
+    return user is not None and user["role"] == "admin"
+
+
+class CsrfForms(Extension):
+    """Puts the hidden CSRF token into every <form method="post"> of the
+    templates, so that no form can be forgotten (NFR-01). Forms that already
+    start with the token stay as they are."""
+
+    _form = re.compile(r'''(<form\b(?:[^>"]|"[^"]*")*\bmethod="post"(?:[^>"]|"[^"]*")*>)'''
+                       r'''(?!\s*<input type="hidden" name="csrf_token")''', re.IGNORECASE)
+
+    def preprocess(self, source, name, filename=None):
+        return self._form.sub(
+            r'\1<input type="hidden" name="csrf_token" value="{{ account_csrf() }}">', source)
 
 
 def to_int(value):

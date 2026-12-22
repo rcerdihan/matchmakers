@@ -6,8 +6,11 @@ shown in Europe/Istanbul (BR-16, NFR-09), so each pooled connection sets
 its session time zone.
 """
 import atexit
+import random
+import time
 from contextlib import contextmanager
 
+from psycopg import errors
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
@@ -19,7 +22,8 @@ def init_app(app):
     _pool = ConnectionPool(
         conninfo=app.config["DATABASE_URL"],
         min_size=1,
-        max_size=5,
+        max_size=app.config.get("DB_POOL_SIZE", 5),
+        timeout=10,                     # seconds to wait for a free connection
         kwargs={
             "row_factory": dict_row,
             "options": "-c TimeZone=Europe/Istanbul",
@@ -48,8 +52,23 @@ def execute(sql, params=None):
     (ownership or business rule) did not match. Errors raised by the DBMS
     (constraints, triggers) roll the transaction back and propagate.
     """
-    with transaction() as conn:
-        return conn.execute(sql, params).fetchall()
+    return run_transaction(lambda conn: conn.execute(sql, params).fetchall())
+
+
+def run_transaction(work, retries=3):
+    """Run work(conn) in one transaction and return its result (NFR-07).
+
+    After a deadlock or a serialization failure PostgreSQL has rolled the
+    whole transaction back, so it is safe to run it again (at most 3 times).
+    """
+    for attempt in range(retries + 1):
+        try:
+            with transaction() as conn:
+                return work(conn)
+        except (errors.DeadlockDetected, errors.SerializationFailure):
+            if attempt == retries:
+                raise
+            time.sleep(random.uniform(0.01, 0.05) * (attempt + 1))
 
 
 @contextmanager

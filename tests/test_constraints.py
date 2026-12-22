@@ -49,6 +49,17 @@ def test_capacity_is_never_exceeded(world):
     refused(psycopg.Error, insert, match, world.user(), 0)
 
 
+def test_team_name_is_unique_with_turkish_letters(world):
+    world.browser(world.user()).post("/teams/new", name="IŞIKLI İdman", sport_id="1", city="İstanbul",
+                                     max_members="10")
+    insert = ("WITH t AS (INSERT INTO teams (name, sport_id, captain_id, city) VALUES (%s, %s, %s, 'İstanbul') "
+              "RETURNING team_id, captain_id) INSERT INTO team_members (team_id, user_id, status, joined_at) "
+              "SELECT team_id, captain_id, 'active', now() FROM t RETURNING team_id")
+    for name in ("ışıklı idman", "Işıklı İdman", "IŞIKLI IDMAN"):
+        refused(errors.UniqueViolation, insert, name, 1, world.user())
+    assert db.execute(insert, ("ışıklı idman", 2, world.user()))          # another sport is fine
+
+
 def test_captain_cannot_leave_the_team(world):
     captain = world.user()
     world.browser(captain).post("/teams/new", name="Captain team", sport_id="1", city="İstanbul", max_members="10")

@@ -53,6 +53,26 @@
 </table>
 </div>
 
+{% if former %}
+<h2>Former members</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Player</th><th class="num">Level</th><th>Preferred position</th><th>Joined</th><th>Until</th></tr></thead>
+  <tbody>
+  {% for m in former %}
+    <tr>
+      <td>{{ m.player or 'Deleted player' }}</td>
+      <td class="num">{{ m.skill_level or '' }}</td>
+      <td>{{ m.preferred_position or '' }}</td>
+      <td>{{ m.joined_at.strftime('%d.%m.%Y') }}</td>
+      <td>{{ m.ended_at.strftime('%d.%m.%Y') }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+
 <h2>Recent matches together</h2>
 <p class="muted">Completed {{ team.sport }} matches in which at least three current members played.</p>
 <div class="table-wrap">

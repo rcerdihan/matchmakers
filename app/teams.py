@@ -102,14 +102,24 @@ def _write(tag, ok, refused, **params):
 @bp.get("/teams")
 def search():
     """R1: teams of a sport by city, district, recruiting flag and average
-    member level (FR-22)."""
+    member level (FR-22), 20 per page. "Next" passes the last row shown and
+    R1 continues after it (keyset pagination, no OFFSET)."""
     a = request.args
     searched = "sport_id" in a                  # first visit: recruiting only is ticked
     f = {"sport_id": to_int(a.get("sport_id")) or 1,
          "city": a.get("city") or None, "district": a.get("district") or None,
          "recruiting_only": a.get("recruiting") == "on" if searched else True,
-         "min_level": _level("min_level"), "max_level": _level("max_level")}
-    return render_template("teams/search.html", rows=query(T()["R1"], f), f=f,
+         "min_level": _level("min_level"), "max_level": _level("max_level"),
+         "after_members": to_int(a.get("after_members")), "after_name": a.get("after_name") or ""}
+    rows = query(T()["R1"], f)
+    page = to_int(a.get("page")) or 1
+    first = {"sport_id": f["sport_id"], "city": f["city"], "district": f["district"],
+             "recruiting": "on" if f["recruiting_only"] else None,
+             "min_level": f["min_level"], "max_level": f["max_level"]}
+    following = {**first, "page": page + 1, "after_members": rows[19]["active_members"],
+                 "after_name": rows[19]["name"]} if len(rows) > 20 else None
+    return render_template("teams/search.html", rows=rows[:20], f=f, page=page,
+                           first=first, following=following,
                            sports=query(SPORTS_SQL), places=query(PLACES_SQL),
                            admin=is_admin())
 
@@ -129,7 +139,7 @@ def for_me():
 
 
 def _team_page(team_id, form=None, errors=None):
-    """R2 details, R3 active members, R4 pending requests (captain only),
+    """R2 details, R3 active and R3b former members, R4 pending requests (captain only),
     Q-11 recent matches together. form/errors: a refused settings form."""
     p = {"team_id": team_id, "me": me_id()}
     team = query_one(T()["R2"], p)
@@ -139,6 +149,7 @@ def _team_page(team_id, form=None, errors=None):
     return render_template(
         "teams/team.html", team=team, form=form or team, errors=errors or {},
         members=query(T()["R3"], p),
+        former=query(T()["R3b"], p),
         pending=query(T()["R4"], p),
         activity=query(Q()["Q-11"], p),
         my_status=mine["status"] if mine else None,

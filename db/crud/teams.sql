@@ -19,7 +19,8 @@
 --     statement. teams.captain_id -> team_members is DEFERRABLE, so it
 --     is checked at COMMIT, when both rows exist (BR-13).
 --     The creator must play the team's sport (BR-14).
---     Duplicate name in the same sport -> unique violation (teams_name_uq).
+--     Duplicate name in the same sport -> unique violation (teams_name_uq,
+--     which ignores case and treats I, İ, ı and i alike: name_key).
 -- ---------------------------------------------------------------------
 WITH new_team AS (
     INSERT INTO teams (name, sport_id, captain_id, city, district,
@@ -40,6 +41,9 @@ RETURNING team_id;
 -- @R1  Team search (FR-22): teams of a sport with optional city, district,
 --     recruiting-only and average-level filters. The average level is an
 --     aggregate over the active members, so its filter is in HAVING.
+--     Keyset pagination: the next page starts after the (active_members,
+--     name) of the last row shown; a name is unique within a sport. A page
+--     has 20 teams, and the 21st row only tells that there is a next page.
 -- ---------------------------------------------------------------------
 SELECT t.team_id, t.name, t.city, t.district, t.is_recruiting, t.max_members,
        COUNT(tm.user_id)             AS active_members,
@@ -56,8 +60,10 @@ WHERE t.sport_id = %(sport_id)s
 GROUP BY t.team_id, pp.first_name, pp.last_name
 HAVING (%(min_level)s::numeric IS NULL OR AVG(ps.skill_level) >= %(min_level)s::numeric)
    AND (%(max_level)s::numeric IS NULL OR AVG(ps.skill_level) <= %(max_level)s::numeric)
+   AND (%(after_members)s::int IS NULL
+        OR (-COUNT(tm.user_id), t.name) > (-%(after_members)s::int, %(after_name)s::varchar))
 ORDER BY active_members DESC, t.name
-LIMIT 50;
+LIMIT 21;
 
 
 -- ---------------------------------------------------------------------
@@ -86,6 +92,22 @@ LEFT JOIN positions pos      ON pos.position_id = ps.preferred_position_id
 WHERE tm.team_id = %(team_id)s
   AND tm.status = 'active'
 ORDER BY is_captain DESC, tm.joined_at;
+
+
+-- ---------------------------------------------------------------------
+-- @R3b  Team page: former members (left or removed), latest first (FR-24)
+--      The profile of a deleted account is gone, so player can be NULL.
+-- ---------------------------------------------------------------------
+SELECT pp.first_name || ' ' || pp.last_name AS player,
+       ps.skill_level, pos.name AS preferred_position, tm.joined_at, tm.ended_at
+FROM team_members tm
+JOIN teams t                 ON t.team_id = tm.team_id
+LEFT JOIN player_profiles pp ON pp.user_id = tm.user_id
+LEFT JOIN player_sports ps   ON ps.user_id = tm.user_id AND ps.sport_id = t.sport_id
+LEFT JOIN positions pos      ON pos.position_id = ps.preferred_position_id
+WHERE tm.team_id = %(team_id)s
+  AND tm.status IN ('left', 'removed')
+ORDER BY tm.ended_at DESC, tm.user_id;
 
 
 -- ---------------------------------------------------------------------

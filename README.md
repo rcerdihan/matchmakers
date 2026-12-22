@@ -113,10 +113,10 @@ Current pages:
 | `/me/sports` | My sports: add, edit level / position / looking for a team, remove | C/R/U/D-PS-1 (FR-15) |
 | `/me/stats` | My statistics per sport and the reliability leaderboard of a sport | `complex_queries_m2.sql` Q-08 (`v_player_stats`), Q-09 (FR-19) |
 | `/matches/<id>/lineup` | Organizer only: balanced A/B sides (suggested by level, or set per player), remove a player before the start, record attendance | R-MP-3, U-MP-3 – U-MP-6 (FR-18) |
-| `/teams` | Team search by sport, city, district, average member level and recruiting flag; admins can expire old join requests | `teams.sql` R1, U8 (FR-22, FR-30) |
+| `/teams` | Team search by sport, city, district, average member level and recruiting flag, 20 per page with keyset pagination; admins can expire old join requests | `teams.sql` R1, U8 (FR-22, FR-30) |
 | `/teams/for-me` | Recruiting teams for me: closest average level first, marks teams that miss my position | complex query Q-10 (FR-22) |
 | `/teams/new` | Create a team (creator becomes captain) | C1 (FR-20) |
-| `/teams/<id>` | Team page: members, recent matches together, join request / cancel / leave; for the captain: approve / reject requests, remove members, edit, transfer captaincy, delete; admins can delete any team | R2–R4, U1–U7, D1, D2, complex query Q-11 (FR-21 – FR-24) |
+| `/teams/<id>` | Team page: active and former members, recent matches together, join request / cancel / leave; for the captain: approve / reject requests, remove members, edit, transfer captaincy, delete; admins can delete any team | R2–R4, U1–U7, D1, D2, complex query Q-11 (FR-21 – FR-24) |
 | `/me/teams` | My teams, requests and their history | R5 (FR-24, FR-30) |
 | `/venues` | Browse venues by district, sport, indoor/outdoor, status and name | `venues_matches_crud.sql` R-V-1 (FR-10) |
 | `/venues/popular` | Venue popularity ranking: completed matches and average fill rate in the last 90 days | complex query Q-06 of `complex_queries_m2.sql` (FR-10) |

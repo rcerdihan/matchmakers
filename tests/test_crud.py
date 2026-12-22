@@ -1,7 +1,9 @@
 """Create, read, update and delete through the pages of every area."""
+import re
 from datetime import datetime, timedelta
+from html import unescape
 
-from conftest import FOOTBALL
+from conftest import FOOTBALL, TENNIS
 
 
 def test_accounts_register_login_edit_logout(world):
@@ -120,6 +122,44 @@ def test_team_life_cycle(world):
     assert world.one("SELECT 1 FROM teams WHERE team_id = %s", team)
     admin.post(f"/teams/{team}/delete")
     assert world.one("SELECT 1 FROM teams WHERE team_id = %s", team) is None
+
+
+def test_former_members_are_listed(world):
+    captain, leaver, kicked = world.user(), world.user(), world.user()
+    boss = world.browser(captain)
+    boss.post("/teams/new", name="History FC", sport_id="1", city="İstanbul", max_members="10",
+              is_recruiting="on")
+    team = world.one("SELECT team_id FROM teams WHERE captain_id = %s", captain)["team_id"]
+    assert "Former members" not in boss.get(f"/teams/{team}").text
+    for user in (leaver, kicked):
+        world.browser(user).post(f"/teams/{team}/join")
+        boss.post(f"/teams/{team}/approve/{user}")
+    world.browser(leaver).post(f"/teams/{team}/leave")
+    boss.post(f"/teams/{team}/remove/{kicked}")
+    former = boss.get(f"/teams/{team}").text.split("Former members")[1].split("</table>")[0]
+    for user in (leaver, kicked):
+        name = world.one("SELECT last_name FROM player_profiles WHERE user_id = %s", user)["last_name"]
+        assert name in former
+
+
+def test_team_search_pages(world):
+    """45 teams of different sizes: every team is on exactly one of the three pages."""
+    for i in range(45):
+        members = [world.user(sport=TENNIS) for _ in range(1 + i % 3)]
+        with world.conn.transaction():
+            team = world.one("INSERT INTO teams (name, sport_id, captain_id, city) VALUES (%s, %s, %s, 'Bursa') "
+                             "RETURNING team_id", f"Çift & Tek {i}", TENNIS, members[0])["team_id"]
+            for user in members:
+                world.conn.execute("INSERT INTO team_members (team_id, user_id, status, joined_at) "
+                                   "VALUES (%s, %s, 'active', now())", (team, user))
+    player, url, pages = world.browser(world.user()), f"/teams?sport_id={TENNIS}&city=Bursa", []
+    while url:
+        page = player.get(url).text
+        pages.append(re.findall(r'href="/teams/(\d+)"', page))
+        link = re.search(r'href="([^"]*)">Next 20', page)
+        url = unescape(link[1]) if link else None
+    assert [len(p) for p in pages] == [20, 20, 5]
+    assert len({team for page in pages for team in page}) == 45
 
 
 def test_old_team_requests_expire(app, world):

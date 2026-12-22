@@ -31,14 +31,31 @@ def test_50_joins_for_one_spot(world):
                      "AND status = 'confirmed'", match)["n"] == 2
 
 
-def test_10_bookings_of_the_same_court_slot(world):
+def test_20_bookings_of_the_same_court_slot(world):
     court = world.court()
     start = (datetime.now() + timedelta(days=9)).strftime("%Y-%m-%dT20:00")
-    players = [world.browser(world.user()) for _ in range(10)]
+    players = [world.browser(world.user()) for _ in range(20)]
     pages = at_once([lambda p=p: p.post("/matches/new", court_id=court, title="Same slot", starts_at=start,
                                         duration_min="60", capacity="10", court_cost="500").text for p in players])
     assert sum("Match created" in page for page in pages) == 1
+    assert sum("already booked" in page for page in pages) == 19
     assert world.one("SELECT count(*) AS n FROM matches WHERE court_id = %s", court)["n"] == 1
+
+
+def test_10_approvals_for_two_places(world):
+    """The captain approves ten requests at once, but the team has room for two (BR-14)."""
+    captain, players = world.user(), [world.user() for _ in range(10)]
+    world.browser(captain).post("/teams/new", name="Busy FC", sport_id="1", city="İstanbul", max_members="3")
+    team = world.one("SELECT team_id FROM teams WHERE captain_id = %s", captain)["team_id"]
+    for player in players:
+        world.conn.execute("INSERT INTO team_members (team_id, user_id) VALUES (%s, %s)", (team, player))
+    pages = at_once([lambda p=p, b=world.browser(captain): b.post(f"/teams/{team}/approve/{p}").text
+                     for p in players])
+    assert sum("is now a member" in page for page in pages) == 2
+    assert sum("the team is full" in page for page in pages) == 8
+    count = "SELECT count(*) AS n FROM team_members WHERE team_id = %s AND status = %s"
+    assert world.one(count, team, "active")["n"] == 3
+    assert world.one(count, team, "pending")["n"] == 8
 
 
 def test_deadlock_is_retried(world):

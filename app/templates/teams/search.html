@@ -35,7 +35,7 @@
   <button type="submit">Search</button>
 </form>
 
-<p class="muted">{{ rows|length }} team{{ '' if rows|length == 1 else 's' }}{% if rows|length == 50 %} (first 50){% endif %}.</p>
+<p class="muted">Largest teams first, 20 per page. Page {{ page }}: {{ rows|length }} team{{ '' if rows|length == 1 else 's' }}.</p>
 
 <div class="table-wrap">
 <table>
@@ -56,6 +56,10 @@
   </tbody>
 </table>
 </div>
+<p>
+  {% if page > 1 %}<a href="{{ url_for('teams.search', **first) }}">« First page</a>{% endif %}
+  {% if following %}{% if page > 1 %} · {% endif %}<a href="{{ url_for('teams.search', **following) }}">Next 20 »</a>{% endif %}
+</p>
 
 {% if admin %}
 <h2>Admin</h2>

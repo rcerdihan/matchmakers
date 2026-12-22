@@ -284,7 +284,7 @@ CREATE TABLE teams (
     created_at     TIMESTAMPTZ   NOT NULL DEFAULT now(),
     CONSTRAINT teams_max_members_chk CHECK (max_members BETWEEN 2 AND 40)                -- BR-14
 );
-CREATE UNIQUE INDEX teams_name_uq     ON teams (sport_id, lower(name));                  -- BR-14, FR-20
+CREATE UNIQUE INDEX teams_name_uq     ON teams (sport_id, name_key(name));               -- BR-14, FR-20
 CREATE INDEX        teams_search_idx  ON teams (sport_id, city) WHERE is_recruiting;        -- FR-22, Q-10
 CREATE INDEX        teams_captain_idx ON teams (captain_id);                                -- FR-21
 

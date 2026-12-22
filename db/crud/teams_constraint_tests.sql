@@ -36,11 +36,11 @@ SELECT count(*) AS tm_before FROM team_members \gset
 SELECT count(*) AS msg_before FROM messages \gset
 
 \echo
-\echo '[T1] BR-14 teams_name_uq: the same team name in lower case, same sport'
+\echo '[T1] BR-14 teams_name_uq: the same team name in lower case with i and ı swapped, same sport'
 BEGIN;
 WITH t AS (
     INSERT INTO teams (name, sport_id, captain_id, city)
-    VALUES (lower(:'t_name'), :t_sport, :outsider, 'İstanbul') RETURNING team_id, captain_id)
+    VALUES (translate(lower(:'t_name'), 'iı', 'ıi'), :t_sport, :outsider, 'İstanbul') RETURNING team_id, captain_id)
 INSERT INTO team_members (team_id, user_id, status, joined_at) SELECT team_id, captain_id, 'active', now() FROM t;
 ROLLBACK;
 

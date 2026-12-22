@@ -150,6 +150,18 @@ def match_page(match_id):
     )
 
 
+GUESTS_NOT_CONFIRMED = ("To bring guests, tick the box: you are responsible for your "
+                        "guests under 18 (BR-25).")
+
+
+def _guest_form():
+    """Guest fields of the join and guest forms (FR-28, BR-25)."""
+    count = to_int(request.form.get("guest_count")) or 0
+    return {"guest_count": count,
+            "guest_note": (request.form.get("guest_note", "").strip() or None) if count else None,
+            "guests_ok": request.form.get("guest_responsibility") == "yes"}
+
+
 def _join_refusal(conn, m, p):
     """C-MP-1b returned 0 rows: find which FR-16 / BR-11 rule failed."""
     mine = conn.execute(MY_PARTICIPATION_SQL, p).fetchone()
@@ -157,6 +169,8 @@ def _join_refusal(conn, m, p):
         return "You have already joined this match."
     if mine and mine["status"] == "removed":
         return "The organizer removed you from this match; you cannot rejoin."
+    if p["guest_count"] and not p["guests_ok"]:
+        return GUESTS_NOT_CONFIRMED
     if m["status"] != "scheduled":
         return f"The match is {m['status']}."
     if m["starts_at"] <= datetime.now(timezone.utc):
@@ -182,12 +196,8 @@ def _join_refusal(conn, m, p):
 @bp.post("/matches/<int:match_id>/join")
 def join(match_id):
     """C-MP-1a (lock match row) + C-MP-1b (checked insert) in one transaction."""
-    p = {"match_id": match_id, "user_id": me_id(),
-         "guest_count": to_int(request.form.get("guest_count")) or 0,
-         "guest_note": request.form.get("guest_note", "").strip() or None,
+    p = {"match_id": match_id, "user_id": me_id(), **_guest_form(),
          "position_id": to_int(request.form.get("position_id"))}
-    if p["guest_count"] == 0:
-        p["guest_note"] = None
 
     def work(conn):
         m = conn.execute(P()["C-MP-1a"], p).fetchone()
@@ -210,9 +220,7 @@ def join(match_id):
 @bp.post("/matches/<int:match_id>/guests")
 def change_guests(match_id):
     """C-MP-1a + U-MP-1: change +1 guests (FR-28)."""
-    p = {"match_id": match_id, "user_id": me_id(),
-         "guest_count": to_int(request.form.get("guest_count")) or 0,
-         "guest_note": request.form.get("guest_note", "").strip() or None}
+    p = {"match_id": match_id, "user_id": me_id(), **_guest_form()}
 
     def work(conn):
         conn.execute(P()["C-MP-1a"], p)
@@ -224,7 +232,8 @@ def change_guests(match_id):
         flash_db_error(err)
     else:
         flash_result(rows, "Guests updated.",
-                     "Not changed: not enough free spots, or the match has started.")
+                     GUESTS_NOT_CONFIRMED if p["guest_count"] and not p["guests_ok"]
+                     else "Not changed: not enough free spots, or the match has started.")
     return _back(match_id)
 
 

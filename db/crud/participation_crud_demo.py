@@ -116,7 +116,8 @@ def main():
 
         print("  before join:", spots())
         show("C-MP-1a lock match row (FOR UPDATE)", cur.execute(sql["C-MP-1a"], m).fetchall())
-        join = {**m, "guest_count": 1, "guest_note": "Arkadaşım Ali", "position_id": None}
+        join = {**m, "guest_count": 1, "guest_note": "Arkadaşım Ali", "position_id": None,
+                "guests_ok": True}
         show("C-MP-1b join with 1 guest", cur.execute(sql["C-MP-1b"], join).fetchall())
         print("  after join:", spots(), " (trigger added 1 + 1 guest)")
 
@@ -127,7 +128,7 @@ def main():
 
         cur.execute(sql["C-MP-1a"], m)
         show("U-MP-1  guests 1 -> 2",
-             cur.execute(sql["U-MP-1"], {**m, "guest_count": 2, "guest_note": "Ali ve kızı (12)"}).fetchall())
+             cur.execute(sql["U-MP-1"], {**m, "guest_count": 2, "guest_note": "Ali ve kızı (12)", "guests_ok": True}).fetchall())
         print("  after guest change:", spots())
 
         cur.execute(sql["C-MP-1a"], m)

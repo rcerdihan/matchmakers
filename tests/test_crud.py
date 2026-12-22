@@ -80,7 +80,7 @@ def test_join_guests_leave(world):
     taken = "SELECT confirmed_count AS n FROM matches WHERE match_id = %s"
     assert "You joined the match" in player.post(f"/matches/{match}/join", guest_count="0").text
     assert "already joined" in player.post(f"/matches/{match}/join", guest_count="0").text
-    player.post(f"/matches/{match}/guests", guest_count="2")
+    player.post(f"/matches/{match}/guests", guest_count="2", guest_responsibility="yes")
     assert world.one(taken, match)["n"] == 4
     assert "Not enough free spots" in world.browser(world.user()).post(f"/matches/{match}/join").text
     player.post(f"/matches/{match}/leave")

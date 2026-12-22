@@ -93,6 +93,8 @@ SELECT m.match_id, m.status, m.starts_at, m.ends_at, m.capacity, m.confirmed_cou
 --             (guests use the host's level, FR-28)
 --           - no overlapping confirmed match of the same player (BR-11)
 --           - a chosen position belongs to the match's sport (BR-12)
+--           - a player who brings guests confirms that they are responsible
+--             for guests under 18 (BR-25, FR-28): guests_ok must be true
 --           Re-joining after "left" reactivates the same row; a
 --           "removed" player cannot come back (BR-09).
 INSERT INTO match_participants AS mp (match_id, user_id, status, guest_count, guest_note, position_id)
@@ -104,6 +106,7 @@ SELECT m.match_id, %(user_id)s, 'confirmed', %(guest_count)s, %(guest_note)s, %(
    AND m.status   = 'scheduled'
    AND m.starts_at > now()
    AND m.capacity - m.confirmed_count >= 1 + %(guest_count)s
+   AND (%(guest_count)s = 0 OR %(guests_ok)s)
    AND (m.min_skill IS NULL OR ps.skill_level BETWEEN m.min_skill AND m.max_skill)
    AND (%(position_id)s::int IS NULL OR EXISTS (
           SELECT 1 FROM positions p
@@ -165,6 +168,8 @@ SELECT m.match_id, m.title, s.name AS sport, v.name AS venue, v.district,
 --          Run after @C-MP-1a (match row locked). The free-spot check uses
 --          the difference to the current guest count; the trigger updates
 --          confirmed_count and its CHECK is the final guard (BR-10).
+--          Keeping or adding guests needs the responsibility confirmation
+--          for guests under 18 again (guests_ok, BR-25).
 UPDATE match_participants mp
    SET guest_count = %(guest_count)s,
        guest_note  = CASE WHEN %(guest_count)s = 0 THEN NULL ELSE %(guest_note)s END
@@ -176,6 +181,7 @@ UPDATE match_participants mp
    AND m.status    = 'scheduled'
    AND m.starts_at > now()
    AND m.capacity - m.confirmed_count >= %(guest_count)s - mp.guest_count
+   AND (%(guest_count)s = 0 OR %(guests_ok)s)
 RETURNING mp.match_id, mp.user_id, mp.guest_count, mp.guest_note;
 
 -- @U-MP-2  UPDATE (soft delete): leave a match before it starts (FR-17).

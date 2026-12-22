@@ -71,3 +71,17 @@ def test_attendance_only_after_the_start(world):
                               (match,)).fetchall()
     assert {r["user_id"]: r["attended"] for r in came} == {
         organizer: True, players[0]: True, players[1]: False, players[2]: False}
+
+
+def test_guests_need_the_responsibility_box(world):
+    """BR-25, FR-28: guests only when the host takes responsibility for minors."""
+    match, user = world.match(world.user(), capacity=6), world.user()
+    player = world.browser(user)
+    taken = "SELECT confirmed_count AS n FROM matches WHERE match_id = %s"
+    assert "tick the box" in player.post(f"/matches/{match}/join", guest_count="1").text
+    assert world.one(taken, match)["n"] == 1
+    assert "with 1 guest" in player.post(f"/matches/{match}/join", guest_count="1",
+                                         guest_responsibility="yes").text
+    assert "tick the box" in player.post(f"/matches/{match}/guests", guest_count="2").text
+    player.post(f"/matches/{match}/guests", guest_count="0")              # no guests, no box
+    assert world.one(taken, match)["n"] == 2

@@ -4,14 +4,17 @@ match page; the 95th percentile of the server response time must be <= 300 ms.
 Standard library only (no Locust needed). Start the app first, then in a
 second terminal:
 
-    python tools/nfr04_load_test.py                      # 20 users x 25 requests
+    python tools/nfr04_load_test.py                      # 20 users x 25 requests (after 2 warm-up requests each)
     python tools/nfr04_load_test.py --users 20 --requests 50 --url http://127.0.0.1:5000
 
 Each virtual user opens the open match finder (/matches/find, the first page
 and the "Next 20" page) and match pages (/matches/<id>) as a guest - both
 pages are public (FR-12). The server time is read from the Server-Timing
 header that app/venues.py adds to every response (request received -> HTML
-ready); the client time (incl. network) is printed next to it.
+ready); the client time (incl. network) is printed next to it. Before the
+measured run every user sends a few warm-up requests that are not counted,
+so the first database connections of a freshly started app (the pool opens
+them on demand) do not distort the result; the test measures steady use.
 """
 import argparse
 import random
@@ -46,6 +49,7 @@ def main():
     ap.add_argument("--url", default="http://127.0.0.1:5000")
     ap.add_argument("--users", type=int, default=20)
     ap.add_argument("--requests", type=int, default=25, help="requests per user")
+    ap.add_argument("--warmup", type=int, default=2, help="uncounted warm-up requests per user")
     args = ap.parse_args()
     base = args.url.rstrip("/")
 
@@ -75,7 +79,18 @@ def main():
             out.append((kind, server_ms, client_ms, None if status == 200 else f"HTTP {status}"))
         return out
 
+    def warm(n):
+        for i in range(args.warmup):
+            try:
+                fetch(finder_urls[0] if i % 2 == 0 else f"{base}/matches/{ids[(n + i) % len(ids)]}")
+            except Exception:
+                pass
+
     print(f"NFR-04 load test: {args.users} concurrent users x {args.requests} requests on {base}")
+    if args.warmup:
+        with ThreadPoolExecutor(max_workers=args.users) as pool:
+            list(pool.map(warm, range(args.users)))
+        print(f"warm-up: {args.users * args.warmup} requests (not counted)")
     started = time.perf_counter()
     with ThreadPoolExecutor(max_workers=args.users) as pool:
         results = [r for rows in pool.map(user, range(args.users)) for r in rows]

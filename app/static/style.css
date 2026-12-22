@@ -35,8 +35,9 @@ main { padding-bottom: 48px; }
 header nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 header nav a { text-decoration: none; font-weight: 500; padding: 10px 14px; border-radius: 22px; }
 header nav a:hover { background: #ffdf80; color: var(--fg); }
-header nav .brand { font-size: 24px; font-weight: 800; line-height: 1; padding: 10px 0; margin-right: 18px; }
+header nav .brand { display: flex; align-items: center; gap: 9px; font-size: 24px; font-weight: 800; line-height: 1; padding: 3px 0; margin-right: 18px; }
 header nav .brand:hover { background: none; }
+header nav .brand img { flex: none; }
 header nav a.on, header nav a.on:hover { background: var(--fg); color: #fff; }
 header .user { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 header button.link { min-height: 44px; padding: 0 8px; }
@@ -136,7 +137,8 @@ td .row { align-items: center; }
   header nav { gap: 0; }
   header nav a { font-size: 15px; padding: 9px 7px; order: 2; }
   header nav a.on { padding: 9px 12px; }
-  header nav .brand { font-size: 21px; margin-right: 8px; order: 0; }
+  header nav .brand { gap: 7px; font-size: 21px; padding: 3px 0; margin-right: 8px; order: 0; }
+  header nav .brand img { width: 38px; height: 32px; }
   header .user { order: 1; gap: 0; }
   header .sub { gap: 0 13px; }
   header .sub a, header .sub a.on { padding: 7px 0 4px; }

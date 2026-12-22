@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100">
+  <!-- A match ticket that is also a football pitch. -->
+  <g transform="rotate(-6 60 50)">
+  <path d="M16 14H51A9 9 0 0 0 69 14H104A12 12 0 0 1 116 26V74A12 12 0 0 1 104 86H69A9 9 0 0 0 51 86H16A12 12 0 0 1 4 74V26A12 12 0 0 1 16 14Z" fill="#1c7c4c"/>
+  <path d="M4 33H20V67H4M116 33H100V67H116" fill="none" stroke="#fff" stroke-width="5"/>
+  <g transform="translate(37 27) scale(0.46)">
+    <circle cx="50" cy="50" r="46" fill="#fff" stroke="#231a3d" stroke-width="8"/>
+    <path d="M50 30 69 44 62 66H38L31 44ZM36 6 50 15 64 6ZM96 40 85 36 87 20ZM4 40 15 36 13 20ZM82 88 72 81 60 96ZM18 88 28 81 40 96Z" fill="#231a3d" stroke="#231a3d" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M50 30V13M69 44 87 36M62 66 73 82M38 66 27 82M31 44 13 36" stroke="#231a3d" stroke-width="6"/>
+  </g>
+  </g>
+</svg>

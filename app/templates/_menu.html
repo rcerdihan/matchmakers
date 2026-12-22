@@ -30,7 +30,7 @@
 {% set here = namespace(pages=[]) %}
 <header>
   <nav aria-label="Main">
-    <a class="brand" href="{{ url_for('main.matches') }}">MatchMakers</a>
+    <a class="brand" href="{{ url_for('main.matches') }}"><img src="{{ url_for('static', filename='logo.svg') }}" alt="" width="46" height="38">MatchMakers</a>
     {% for name, pages, others in sections %}
       {% set on = request.endpoint in pages|map('first')|list + others %}
       {% if on %}{% set here.pages = pages %}{% endif %}

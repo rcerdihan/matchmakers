@@ -34,7 +34,7 @@
   <button type="submit">Search</button>
 </form>
 
-<p class="muted">Largest teams first, 20 per page. Page {{ page }}: {{ rows|length }} team{{ '' if rows|length == 1 else 's' }}.</p>
+<p class="muted">Largest teams first, 20 per page. <span class="page-badge">Page {{ page }} · {{ rows|length }} team{{ '' if rows|length == 1 else 's' }}</span></p>
 
 <div class="table-wrap">
 <table>

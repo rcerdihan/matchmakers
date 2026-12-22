@@ -47,7 +47,7 @@
 {% endif %}
 <p class="muted">Upcoming matches, earliest first, 20 per page.
   {% if me and my_level is none %}The sport is not in your profile, so the level filter is off.{% endif %}
-  Page {{ page }}: {{ rows|length }} match{{ '' if rows|length == 1 else 'es' }}.</p>
+  <span class="page-badge">Page {{ page }} · {{ rows|length }} match{{ '' if rows|length == 1 else 'es' }}</span></p>
 
 {% set sport_name = (sports|selectattr('sport_id', 'equalto', f.sport_id)|map(attribute='name')|first)|default('') %}
 <div class="tickets">

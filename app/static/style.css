@@ -47,11 +47,19 @@ header .sub a:hover { background: none; border-color: #fff; }
 header .sub a.on, header .sub a.on:hover { background: none; color: var(--fg); font-weight: 700; border-color: var(--fg); }
 
 /* --------------------------------------------------------------- panels */
+.page-badge { display: inline-block; margin-left: 6px; padding: 4px 12px; border-radius: 999px; background: var(--fg); color: #fff; font-weight: 700; font-size: 15px; }
 .card { background: #fff; border-radius: 16px; padding: 18px 20px; margin-bottom: 20px; }
 .card a, table a { color: var(--accent); }
 .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: end; }
 .badge { display: inline-block; font-size: 14px; font-weight: 500; line-height: 1.3; letter-spacing: 0; padding: 3px 10px; border-radius: 12px; background: #e6dffa; color: #35217f; vertical-align: middle; }
-.flash { padding: 13px 18px; margin-bottom: 18px; border-radius: 12px; font-weight: 500; color: #fff; background: var(--fg); }
+/* messages after an action: a toast that starts above the page title and stays
+   at the top of the window while the page is scrolled, until it is closed or
+   another page is opened */
+.flashes { position: sticky; top: 12px; z-index: 50; display: grid; gap: 8px; margin-bottom: 18px; }
+.flash { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 14px 13px 18px; border-radius: 14px; font-weight: 500; color: #fff; background: var(--fg); box-shadow: 0 10px 28px rgba(36, 27, 66, .28); animation: flash-in .25s ease-out; }
+.flash button.close { flex: none; min-height: 0; width: 32px; height: 32px; padding: 0; border-radius: 50%; background: rgba(255, 255, 255, .18); color: #fff; font-size: 22px; line-height: 1; font-weight: 500; }
+.flash button.close:hover { background: rgba(255, 255, 255, .32); }
+@keyframes flash-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
 .flash.ok { background: var(--ok); }
 .flash.error { background: var(--danger); }
 
@@ -84,7 +92,7 @@ button.link.danger { color: var(--danger); }
 header button.link { color: var(--fg); }
 form.inline { display: inline; margin: 0; }
 form.stack { display: grid; gap: 14px; max-width: 600px; }
-form.stack > label > input, form.stack > label > textarea { width: 100%; }
+form.stack > label > input:not([type=checkbox]), form.stack > label > textarea { width: 100%; }
 .field-error { color: var(--danger); font-weight: 500; }
 form.filters { display: flex; flex-wrap: wrap; gap: 12px 14px; align-items: end; background: var(--fg); border-radius: 18px; padding: 18px 20px; margin-bottom: 18px; }
 form.filters label { flex: 1 1 124px; color: #fff; }
@@ -152,4 +160,21 @@ td .row { align-items: center; }
   .ticket.big svg { width: 62px; height: 62px; }
   .facts { gap: 8px 20px; }
   .facts dd { font-size: 19px; }
+}
+
+/* ------------------------------------------------------ page transitions */
+/* Moving between pages of the site fades the content in place of a hard
+   switch, and the dark menu pill and the sub-menu underline slide to the new
+   tab (CSS view transitions: Chrome and Edge; other browsers just switch). */
+@view-transition { navigation: auto; }
+header { view-transition-name: site-header; }
+header nav:not(.sub) > a.on { view-transition-name: menu-pill; }
+header .sub a.on { view-transition-name: sub-underline; }
+::view-transition-old(root) { animation: page-out .16s ease-in both; }
+::view-transition-new(root) { animation: page-in .24s ease-out both; }
+::view-transition-group(menu-pill), ::view-transition-group(sub-underline) { animation-duration: .28s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+@keyframes page-out { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes page-in { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
